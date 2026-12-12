@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isrcDistance, matchRows } from "../src/match.js";
+import { isrcDistance, matchRows, splitAuthors } from "../src/match.js";
 import { extractVersion, fold, normalizeRow, splitArtists } from "../src/normalize.js";
 import type { Track, UnidentifiedRow } from "../src/types.js";
 
@@ -120,4 +120,15 @@ test("matchRows: fără artist, titlul identic merge doar la confirmare", () => 
   const { matches } = matchRows([workRow("u4", "Doina Doina")], works);
   assert.equal(matches[0]?.trackId, "w2");
   assert.equal(matches[0]?.status, "pending");
+});
+
+test("matchRows: titlu doar asemănător și autori străini („Dulce Drama” ≠ „Dulce amară”) nu e potrivire", () => {
+  const tracks: Track[] = [{ id: "w3", isrc: "", title: "Dulce amară", artists: ["Irina Rimes"], featured: [], producerShare: 100 }];
+  const { matches } = matchRows([workRow("u5", "Dulce Drama", undefined, "Sorina Ceugea X Daniela Gyorfi")], tracks);
+  assert.equal(matches.length, 0);
+});
+
+test("splitAuthors desparte autorii pe /, |, X, &", () => {
+  assert.deepEqual(splitAuthors("Sorina Ceugea X Daniela Gyorfi"), ["Sorina Ceugea", "Daniela Gyorfi"]);
+  assert.deepEqual(splitAuthors("Sacultan Maxim / Rimes Irina | Rimes Irina"), ["Sacultan Maxim", "Rimes Irina"]);
 });

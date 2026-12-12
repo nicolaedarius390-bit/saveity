@@ -23,6 +23,7 @@ export interface Track {
   iswc?: string;
   writers?: Writer[];
   producerShare: number; // cota labelului pe master, procent 0-100
+  source?: string; // de unde vine: "spotify", "csv", numele fișierului...
   simulated?: boolean;
 }
 

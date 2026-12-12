@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { api, fmtMoney, type Assumptions, type ScanStatus, type Summary } from "../api";
+import { api, fmtMoney, type Assumptions, type CatalogImport, type ScanStatus, type Summary } from "../api";
 import { useView } from "../App";
 
 export default function Panou() {
@@ -102,6 +102,7 @@ export default function Panou() {
             <button className="underline" onClick={() => setShowAssumptions((x) => !x)}>ipoteze de calcul</button>
           </p>
           {showAssumptions && <AssumptionsPanel onSaved={bump} />}
+          <CatalogPanel onImported={bump} />
         </section>
 
         <section className="card flex max-h-[420px] flex-col p-5">
@@ -156,3 +157,62 @@ function AssumptionsPanel({ onSaved }: { onSaved: () => void }) {
     </div>
   );
 }
+
+function CatalogPanel({ onImported }: { onImported: () => void }) {
+  const [count, setCount] = useState<number>();
+  const [replace, setReplace] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<{ ok?: CatalogImport; error?: string; errors?: CatalogImport["errors"] }>();
+  const { version } = useView();
+  const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    fetch("/api/catalog").then((r) => r.json()).then((c: unknown[]) => setCount(c.length)).catch(() => {});
+  }, [version]);
+
+  async function upload(file?: File) {
+    if (!file) return;
+    setBusy(true);
+    setResult(undefined);
+    try {
+      const ok = await api.importCatalog(file, replace);
+      setResult({ ok, errors: ok.errors });
+      onImported();
+    } catch (e) {
+      setResult({ error: (e as Error).message, errors: (e as { errors?: CatalogImport["errors"] }).errors });
+    } finally {
+      setBusy(false);
+      if (input.current) input.current.value = "";
+    }
+  }
+
+  return (
+    <div className="mt-4 rounded-lg border border-line p-4 text-xs">
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="text-muted">Catalog: <span className="font-medium text-slate-200">{count ?? "—"} piese</span></span>
+        <a className="underline" href={api.catalogCsvUrl}>descarcă CSV</a>
+        <label className="flex items-center gap-1 text-muted">
+          <input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} />
+          înlocuiește tot catalogul
+        </label>
+        <button className="btn-ghost" disabled={busy} onClick={() => input.current?.click()}>
+          {busy ? "Import…" : "Importă CSV"}
+        </button>
+        <input ref={input} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => upload(e.target.files?.[0])} />
+      </div>
+      {result?.ok && (
+        <p className="mt-2 text-accent">
+          {result.ok.imported} piese importate, catalog: {result.ok.total}. Apasă „Scanează” ca să le cauți pe liste.
+        </p>
+      )}
+      {result?.error && <p className="mt-2 text-danger">Import eșuat: {result.error}</p>}
+      {result?.errors && result.errors.length > 0 && (
+        <ul className="mt-2 list-disc pl-4 text-warn">
+          {result.errors.slice(0, 5).map((e) => <li key={e.line}>linia {e.line}: {e.message}</li>)}
+          {result.errors.length > 5 && <li>… încă {result.errors.length - 5}</li>}
+        </ul>
+      )}
+    </div>
+  );
+}
+

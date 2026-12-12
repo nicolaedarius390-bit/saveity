@@ -73,6 +73,7 @@ export async function fetchCatalog(artistIds: string[], labelFilter?: string): P
               label: album.label,
               releaseYear: album.release_date ? Number(album.release_date.slice(0, 4)) : undefined,
               producerShare: 100,
+              source: "spotify",
             });
           }
         }

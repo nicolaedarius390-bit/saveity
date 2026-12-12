@@ -1,69 +1,373 @@
 # Royalty Radar – plan
 
 HackStage 2026, challenge **Tools for Artists & Talents**. Termen livrabil: **13 dec, ora 10:00**.
+Plan actualizat: 12 dec, 16:40. Rămân ~17 ore, din care ~5 de somn.
 
-## Ce construim
+Legendă stare: ✅ gata și testat · 🟡 merge, cu lipsuri · ⬜ de făcut · ✂️ tăiat (slide „next steps”)
 
-Un SaaS de audit pentru labeluri și artiști. Găsește piesele labelului pe listele publice de
-fonograme neidentificate ale OGC-urilor și pregătește revendicarea înainte să expire termenul.
+---
 
-Flux:
+## 1. Problema și produsul
 
-1. **Crawler**: parcurge site-urile OGC (`data/sources.json`) și găsește listele publice (HTML, Excel, PDF).
-2. **Scraper**: scoate rândurile din fiecare document. Fiecare rând păstrează URL, pagină, rând și ID-ul din listă.
-   PDF-urile cu text (ex. lista UCMR-ADA de 181 de pagini) se citesc din coordonatele textului, fără AI; Claude citește doar PDF-uri scanate mici.
-3. **Normalizare**: număr de la început, versiune (A Cappella, Remix, Live), diacritice ş/ș ţ/ț, feat., chirilică.
-4. **Potrivire în 3 straturi**: ISRC (exact sau 1 caracter diferit) → fuzzy pe titlu, artiști și autori → Claude pentru scorurile 0,6–0,9.
-   Listele reale au mii de rânduri, majoritatea fără interpret: un rând doar cu titlu nu e niciodată automat, iar la Claude merg doar rândurile care pomenesc catalogul (max. 150 pe scanare, în loturi de 30).
-   - peste 0,9: potrivire automată;
-   - 0,6–0,9: un om confirmă dintr-un click.
-5. **Valoare și termen**: suma din listă × cotă, sau estimare din ipoteze afișate în UI; termen pe țară (`data/deadline-rules.json`).
-6. **Cerere**: PDF pe formularul fiecărui OGC. Cifrele le completează codul, scrisoarea o scrie AI-ul și e etichetată.
+Organismele de gestiune colectivă (OGC: UCMR-ADA, UPFR, CREDIDAM în România; GVL, Gramex, ZPAV în străinătate)
+încasează bani pentru muzica difuzată la radio, TV și în cablu. Când nu pot lega o difuzare de un titular, piesa ajunge
+pe o **listă publică de opere / fonograme neidentificate**. Dacă nimeni nu o revendică în termen (în România, 3 ani),
+banii se redistribuie altora.
 
-Vederi: **Label** (tot catalogul) și **Artist** (doar piesele și cota lui, alertă pentru feat-urile nerevendicate).
+Labelurile nu citesc aceste liste: sunt PDF-uri de sute de pagini, cu titluri scrise greșit, artiști lipiți de titlu,
+fără ISRC. **Royalty Radar** le citește automat, găsește piesele din catalogul labelului, estimează suma, arată câte zile
+mai sunt și pregătește cererea de revendicare.
 
-Ecrane: Panou · Potriviri · Confirmare · Cereri · Termene.
+Utilizatori:
+- **Labelul** (ex. Global Records): vede tot catalogul, toate OGC-urile, toate cererile.
+- **Artistul**: vede doar piesele lui, partea lui și alertele pentru piesele pe care e invitat (feat.) și nu le revendică nimeni.
 
-## Date reale
+Ce NU face: nu depune cereri în numele nimănui, nu încasează bani, nu intră în conturi cu login.
 
-- `data/lists/ucmr-ada_neidentificate_2026-160.pdf`: lista UCMR-ADA de opere muzicale neidentificate, distribuția 2026-160
-  (cablu ProTV International, T1 2026), 181 de pagini, 3.430 de rânduri. Coloane: ID, titlu, autor, interpret, textier, producător,
-  emisiune, minute, secunde, execuții, post. Conține piese Irina Rimes („5 Chiperi”, „Hutulca”, „Doina Doina” cu interpretul scris „Irima Rimes”).
-- De făcut: URL-ul public al listei și data publicării (acum e data creării PDF-ului, 3 iul. 2026); catalogul real, ca să apară potrivirile pe lista reală.
+---
 
-## Momentul „wow” din demo
+## 2. Arhitectură
 
-Apăsăm „Scanează”. Crawler-ul găsește lista reală pe site-ul OGC, scraper-ul extrage rândurile, iar pe ecran apar
-piesele Global Records găsite, cu suma și zilele rămase. Rezultatul e salvat dinainte în `data/cache` ca rezervă.
+```
+data/sources.json ──► crawler ──► documente (HTML/XLSX/CSV/PDF) ─┐
+data/lists/*      ──► liste locale (reale + SIMULAT) ────────────┤
+upload din UI     ──► (de făcut) ─────────────────────────────────┤
+                                                                  ▼
+                              extract/ (tabel → rânduri comune) ──► normalize ──► match (ISRC → fuzzy → Claude)
+                                                                                     │
+data/catalog.json ◄── Spotify / import CSV                                           ▼
+                                                     value (sumă, termen) ──► API Hono ──► web React (5 ecrane)
+                                                                                     │
+                                                                     claims (PDF cerere + scrisoare AI + dovezi)
+```
 
-## Împărțire
+- **Monorepo npm**: `server/` (Node 26, TypeScript, Hono, rulat cu tsx) și `web/` (React 19, Vite 7, Tailwind 4, react-router 7).
+- **Starea** e un singur fișier JSON: `data/state.json` (ignorat de git). `npm run reset` îl reface din `data/`.
+- **Contractul de date** e `server/src/types.ts`; web-ul îl importă direct (`web/src/api.ts`).
+- **AI**: `server/src/ai.ts` pornește `claude -p --json-schema` (Claude Code, abonamentul contului logat), model
+  `claude-opus-5-5`. Fiecare răspuns e validat cu zod și salvat în `data/cache/ai/<task>-<hash>.json`.
+  Cu `AI_OFFLINE=1` se citește doar din cache (demo fără internet).
 
-| Ore | Dev A (server) | Dev B (web) | Design + pitch |
+### Modelul de date (`server/src/types.ts`)
+
+| Tip | Ce ține | Câmpuri cheie |
+|---|---|---|
+| `Track` | o piesă din catalog | `isrc`, `title`, `version`, `artists`, `featured`, `writers[]`, `iswc`, `producerShare`, `label` |
+| `SourceSeed` | un site OGC de parcurs | `ogc`, `country`, `rightType`, `startUrls`, `keywords`, `enabled` |
+| `SourceDocument` | o listă găsită | `url`, `format`, `publishedAt`, `period`, `hash`, `simulated` |
+| `UnidentifiedRow` | un rând din listă | `ref` (ID OGC), `rawTitle`, `rawArtist`, `rawAuthor`, `isrc`, `plays`, `hours`, `durationSec`, `amount`, `location` |
+| `Match` | rând ↔ piesă | `score` 0–1, `layer` (isrc/fuzzy/llm), `reasons[]`, `status` (auto/pending/confirmed/rejected) |
+| `Estimate` | valoarea | `low`, `high`, `basis` (list_amount/assumption), `assumption` (textul calculului) |
+| `Deadline` | termenul | `date`, `daysLeft`, `rule` |
+| `Claim` | o cerere | `matchIds[]`, `holder`, `holderRole`, `share`, `estimate`, `deadline`, `status`, `coverLetter` |
+
+### API (`server/src/index.ts`, prefix `/api`)
+
+| Metodă | Rută | Ce face | Stare |
 |---|---|---|---|
-| 0–1 | contract API (`server/src/types.ts`) | structura și navigarea | catalog Spotify |
-| 1–6 | extractoare + normalizare + straturile 1–2 | cele 5 ecrane | liste reale + simulate cu capcane |
-| 6–10 | Claude: separare, decizie, PDF; valori și termene | legare la API, comutator Label/Artist | formulare OGC, script demo |
-| 10–14 | generare cereri, cache demo | finisare, alerte | slide-uri, cifre verificate |
-| 14+ | fără funcții noi: repetiții, video de rezervă | | |
+| GET | `/summary?artist=` | cifrele de pe Panou | ✅ |
+| GET | `/matches?artist=&status=` | potrivirile îmbogățite (piesă, rând, valoare, termen) | ✅ |
+| POST | `/matches/:id/confirm` · `/reject` | decizia omului | ✅ |
+| GET | `/deadlines?artist=` | potrivirile ordonate după zile rămase | ✅ |
+| GET/POST | `/claims` | lista / generarea cererilor | 🟡 (o cerere per rând, vezi F8) |
+| POST | `/claims/:id/approve` | aprobare | ✅ |
+| GET | `/claims/:id/pdf` | PDF-ul cererii | 🟡 (fără diacritice, model generic) |
+| POST/GET | `/scan` | pornește scanarea / starea + jurnalul | ✅ |
+| GET | `/catalog`, `/artists` | catalogul și artiștii | ✅ |
+| POST | `/catalog/sync` | catalog din Spotify | 🟡 netestat |
+| POST | `/catalog/import` | catalog din CSV | ⬜ F2 |
+| POST | `/lists/upload` | listă încărcată din UI | ⬜ F3 |
+| GET | `/sources` | site-urile și documentele găsite | ✅ |
+| GET/PUT | `/assumptions` | ipotezele de calcul | ✅ |
+| GET | `/deadline-rules` | regulile de termen | ✅ |
+| POST | `/reset` | starea de pornire | ✅ |
 
-## În afara scope-ului (slide „next steps”)
+---
 
-- depunere automată la OGC (labelul depune din contul lui);
-- API MLC live, liste din spatele login-urilor (doar cu mandatul labelului);
-- monitorizare UGC (TikTok etc.);
-- alerte pe email.
+## 3. Funcții: stare și implementare
 
-## Reguli
+### F1. Citirea listelor (extract) ✅
 
-- Cod scris doar în timpul evenimentului. Declarăm tool-urile AI și librăriile (secțiunea de mai jos).
+Fișiere: `server/src/extract/index.ts`, `columns.ts`, `pdfTable.ts`.
+
+- **HTML**: cheerio, fiecare `<table>` devine o grilă de celule.
+- **Excel**: exceljs, fiecare foaie devine o grilă.
+- **CSV**: papaparse.
+- **PDF cu text** (`pdfTable.ts`, pdfjs-dist):
+  1. citește fiecare text de pe pagină cu poziția lui (x, y);
+  2. găsește antetul: o linie cu „titlu” și cel puțin încă 2 coloane cunoscute (altfel „Titlu Nespecificat” dintr-o celulă ar trece drept antet);
+  3. coloanele = pozițiile x ale antetului, păstrate pe paginile următoare (antetul apare doar pe prima);
+  4. un rând începe la fiecare text din prima coloană (ID); celulele rupte pe mai multe linii aparțin rândului până la jumătatea distanței față de vecini.
+- **PDF scanat** (fără text sau fără antet): îl citește Claude cu tool-ul Read, doar până la 20 de pagini.
+- **Coloane → câmpuri** (`columns.ts`, sinonime RO/EN/DE/FI): ID, titlu, interpret, autor, textier, ISRC, post, difuzări/execuții,
+  ore, minute, secunde, sumă. Fără coloană de ore: `ore = execuții × durată / 3600`.
+- Fiecare rând păstrează dovada: URL, pagina, rândul, ID-ul din listă.
+
+Rezultat pe lista reală UCMR-ADA 2026-160: 3.431 de rânduri (toate ID-urile din PDF) în ~1,5 s, fără AI.
+Rândurile rupte între pagini se lipesc la loc (celulele sunt centrate pe ID: ce depășește înălțimea rândului trece la vecinul de pe
+cealaltă pagină); rămân 2 cazuri-limită, ambele cu muzică de bibliotecă.
+Test: `server/test/extract.test.ts`.
+
+**Rămas:** nimic obligatoriu. Opțional: coloana „Emisiune” ca dovadă suplimentară (5 min, `columns.ts` + `types.ts`).
+
+### F2. Catalogul labelului 🟡 → prioritatea 1 (importul CSV e gata; lipsesc datele reale)
+
+Fără catalog real, lista reală nu dă nicio potrivire, iar demo-ul arată doar date SIMULAT. Asta e cea mai importantă lipsă.
+
+**Acum:** `data/catalog.json` are 5 piese fictive (`simulated: true`). `server/src/spotify.ts` aduce catalogul din Spotify
+(Client Credentials: albumele artiștilor din `SPOTIFY_ARTIST_IDS` → piese cu ISRC, versiune și feat. separate din titlu),
+dar n-a rulat niciodată.
+
+**De făcut:**
+1. **Spotify** (Design + pitch face rost de chei, Dev A rulează): `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_ARTIST_IDS`
+   (Irina Rimes, INNA, The Motans, Carla's Dreams, Alexandra Stan...) în `.env`, apoi `POST /api/catalog/sync?label=Global`.
+   De verificat la primul apel: albumele au câmpul `label`; piesele au `external_ids.isrc`. Dacă Spotify refuză un endpoint,
+   trecem pe varianta 2.
+2. ✅ **Import CSV** (făcut 12 dec, 18:00), varianta sigură:
+   - fișier `data/catalog.csv` cu coloanele `isrc,title,version,artists,featured,writers,iswc,label,producerShare`
+     (`artists`/`featured`/`writers` separate cu `;`, autorii cu cotă `Nume:50`);
+   - `server/src/catalog.ts`: `importCatalogCsv(text): Track[]` cu papaparse; validare zod; ISRC normalizat (fără cratime, majuscule);
+   - rută `POST /api/catalog/import` (corp CSV) + script `npm run catalog:import`;
+   - piesele de test rămân doar în teste, nu în date;
+   - făcut în plus: export `GET /api/catalog.csv`, butoane „Importă CSV” / „descarcă CSV” pe Panou, câmp `source` pe piesă,
+     id stabil pentru piesele fără ISRC, erori raportate pe linie; teste în `server/test/catalog.test.ts`.
+3. **Autorii** (Spotify nu îi dă): pentru lista UCMR-ADA potrivirea pe autori contează. Completăm `writers` de mână pentru
+   piesele din demo, din surse publice (creditele de pe Spotify/YouTube, baza de date UCMR-ADA). Doar nume, fără CNP/IPI personal.
+4. **Piesele din lista reală**: verificăm dacă „5 Chiperi”, „Hutulca”, „Doina Doina” sunt lansări Global Records
+   (căutarea publică din 12 dec nu le-a confirmat creditele; MusicBrainz nu le are, deci rămân Spotify sau introducere manuală). Dacă nu sunt,
+   nu le prezentăm ca fiind ale labelului: în vederea Artist (Irina Rimes) ele rămân valabile, pentru că artistul are partea lui
+   indiferent de label.
+
+Verificat 12 dec: MusicBrainz are 110 înregistrări Irina Rimes, dar doar ~8% cu ISRC, fără autori și fără piesele din lista reală;
+nu l-am integrat. Testat pe lista reală: 0 potriviri false cu acest catalog (după întărirea regulii „nume care nu se potrivesc”).
+
+Criteriu de gata: după `npm run reset` + Scanează, lista reală UCMR-ADA dă cel puțin 3 potriviri reale, iar
+„Irima Rimes” ajunge la Confirmare.
+
+### F3. Încărcarea unei liste din UI ⬜ (Dev A + Dev B, ~1 h)
+
+Pentru demo e mai sigur decât crawler-ul live: tragi PDF-ul pe ecran și vezi rândurile apărând.
+
+- Server: `POST /api/lists/upload` (multipart, Hono `c.req.parseBody()`): fișier + `ogc`, `country`, `rightType`, `url`, `publishedAt`.
+  Salvează în `data/lists/`, adaugă în `index.json`, apoi reutilizează `addDocument` + `runMatching` din `pipeline.ts`
+  (de extras într-o funcție `ingestBuffer(buf, meta)` comună cu `ingestLocalLists`).
+  Format după extensie; deduplicare după hash (există deja).
+- Web: zonă „Trage aici lista OGC” pe Panou; formular mic cu OGC (listă din `sources.json`), țară, tip drept, data publicării;
+  la încărcare pornește polling-ul pe `/api/scan`, la fel ca butonul Scanează.
+- Limită: 30 MB, doar `.pdf .xlsx .xls .csv .html`.
+
+### F4. Crawler-ul 🟡 (UCMR-ADA gata, 12 dec 17:00, Darius; rămân UPFR și CREDIDAM)
+
+**Acum:** `server/src/crawler.ts` parcurge doar domeniul de start, adâncime ≤ 2, max. 40 de pagini, 800 ms între cereri,
+respectă `robots.txt` (`User-agent: *`), User-Agent propriu. Urmează linkurile al căror text conține cuvintele-cheie;
+PDF/XLSX/CSV cu cuvinte-cheie devin candidați, iar Claude confirmă dacă e într-adevăr o listă de neidentificate
+(`classifyDocument`). Toate cele 4 surse sunt `enabled: false`.
+
+**De făcut:**
+1. ✅ Sursa **UCMR-ADA** în `data/sources.json`, activă: pagina https://ucmr-ada.ro/membri/opere-muzicale-neidentificate/,
+   linkuri `download.php?cod=...` recunoscute cu `documentLinkPattern`, formatul aflat din primii octeți, data din titlul de lună
+   („Iunie 2026”), max. 3 liste noi pe scanare (`maxDocuments`), listele deja citite sunt sărite. Lista 2026-160 are acum URL-ul public real.
+2. Design + pitch găsește URL-ul exact al paginii cu listele pentru UCMR-ADA, UPFR și CREDIDAM; le punem în `startUrls` și `enabled: true`
+   doar pe cele publice, fără login.
+3. Data publicării: din `Last-Modified` al fișierului, altfel din pagină (Claude o întoarce în `classifyDocument`), altfel lipsă
+   (termenul apare atunci „lipsește data publicării”).
+4. Test manual: crawl pe UCMR-ADA trebuie să găsească PDF-ul 2026-160 (același hash ca cel local → nu se dublează).
+
+Dacă URL-urile nu se găsesc până la ora 22:00, crawler-ul rămâne în demo doar ca bifă „crawl live” oprită, iar lista vine din F3.
+
+### F5. Normalizare ✅
+
+`server/src/normalize.ts`: scoate numărul de la început („37 Inna Te Vas”), eticheta de versiune (Radio Edit, A Cappella,
+Remix, Live...), feat. din titlu, separă artiștii (feat., ft., &, x, și, virgulă), artistul lipit de titlu (cu artiștii
+cunoscuți din catalog sau „Artist - Titlu”), și pliază textul pentru comparare: litere mici, fără diacritice (ş/ș, ţ/ț),
+chirilică → latină, fără punctuație.
+
+**Rămas (opțional, 20 min):** „Magnat & Feoctist” e un singur act, nu doi artiști; lista de artiști cunoscuți din catalog
+ar trebui verificată înainte de a despărți la „&”.
+
+### F6. Potrivire în 3 straturi ✅
+
+`server/src/match.ts` + `pipeline.ts` + `ai.ts`.
+
+1. **ISRC**: identic → scor 1. Diferă un singur caracter și titlul seamănă ≥ 0,9 → 0,95 („probabil greșeală de tipar”).
+2. **Fuzzy**: scor ponderat din
+   - titlu (0,5): Jaro-Winkler pe textul pliat, penalizat cu √(lungime mică / lungime mare);
+   - artiști (0,3): nume identic = 1, apropiat (JW ≥ 0,85) = 0,7 × JW, comparat indiferent de ordinea cuvintelor;
+   - autori (0,15–0,3): unul dintre autorii din listă apare printre autorii sau artiștii piesei;
+   - versiune (0,1).
+
+   Reguli dure: titlu sub 0,8 → niciodată peste prag; versiune diferită → niciodată automat;
+   rând fără artist și fără autor → doar titlu aproape identic (≥ 0,92), și atunci tot la confirmare.
+3. **Claude**:
+   - separă artistul de titlu pe rândurile lipite (`splitArtistTitle`), doar pe cele care pomenesc un titlu sau artist din catalog;
+   - decide cazurile 0,6–0,9 (`adjudicate`): același → scorul crește, diferit → respins, cu motive în română.
+   - max. 150 de rânduri pe scanare, loturi de 30.
+
+Praguri: ≥ 0,9 automat · 0,6–0,9 confirmare umană · sub 0,6 ignorat.
+Rezultat pe lista reală cu catalogul fictiv: 0 potriviri false (înainte de corecție: 2.113). Teste: 15 în `server/test/match.test.ts`.
+
+**Rămas:**
+- ⬜ (30 min) Index pe titlu pliat ca să nu comparăm fiecare rând cu tot catalogul: la un catalog de 2.000 de piese × 3.430 de rânduri
+  sunt ~7 milioane de comparații JW (câteva secunde). Prefiltru: rândul și piesa au cel puțin un cuvânt de ≥ 3 litere în comun.
+- ⬜ (15 min) Rândurile duplicate (aceeași piesă, ID-uri consecutive) se grupează în UI: „5 Chiperi × 2 difuzări”.
+
+### F7. Valoare și termen 🟡
+
+`server/src/value.ts`.
+
+- **Valoare**: dacă lista are sumă → sumă × cotă (exact). Altfel estimare: ore × tarif pe oră al OGC-ului (sau difuzări × tarif)
+  × cotă, afișată ca interval (×0,6 – ×1,4). Tarifele sunt ipoteze în `data/assumptions.json`, editabile pe Panou, iar
+  calculul apare în clar la fiecare potrivire.
+- **Cotă**: producător → `producerShare`; interpret → `defaultPerformerShare` (50%); autor → suma cotelor `writers`.
+- **Termen**: regula după țară + OGC + tip drept din `data/deadline-rules.json`; data = `publishedAt` + ani. `years: null`
+  = dreptul nu se stinge.
+
+**De făcut:**
+- ⬜ (Design + pitch, 1 h) Tarife credibile pentru TV/cablu la UCMR-ADA (metodologiile ORDA sunt publice). Acum 3,5 EUR/oră e o ipoteză;
+  pe lista reală iese ~0,18 EUR pe difuzare. Spunem asta deschis în pitch: valoarea unei singure liste e mică, valoarea vine din
+  volum (zeci de liste pe an × toate OGC-urile × tot catalogul).
+- ⬜ (Dev A, 20 min) Câmp `tvRate` separat de radio în ipoteze, după `Spatiu emisie`/post.
+- ⬜ (Design + pitch, 30 min) Articolele de lege verificate în `deadline-rules.json` (Legea 8/1996 republicată, termenul de 3 ani
+  de la notificare / publicare). Nota „de verificat” dispare doar după verificare.
+
+### F8. Cereri de revendicare 🟡
+
+`server/src/claims.ts`, ruta `POST /api/claims`, ecranul Cereri.
+
+**Acum:** o cerere per potrivire și per titular. Titularul vine din tipul de drept: producător → labelul; interpret → artistul
+(vederea Artist) sau artistul principal; autor → autorii. PDF-ul (pdf-lib) are: antet „MODEL – nu este formularul oficial”,
+titular, tip drept, cotă, valoare, termen, piesele cu ISRC, scrisoarea de însoțire scrisă de Claude (etichetată
+„Generat cu AI”, fără sume sau date inventate, max. 150 de cuvinte) și anexa cu dovezi (URL, pagină, rând, ID, scor, motive).
+
+**De făcut:**
+1. ⬜ (Dev A, 45 min) **O cerere per titular + OGC + listă**, cu toate piesele găsite (tipul `Claim` are deja `matchIds[]`).
+   În `POST /api/claims`: grupează potrivirile după `(holder, ogc, sourceId)`; valoarea = suma estimărilor; termenul = cel mai apropiat.
+   Scrisoarea primește toate piesele.
+2. ⬜ (Dev A, 30 min) **Diacritice în PDF**: `@pdf-lib/fontkit` + un TTF liber (Noto Sans sau DejaVu Sans) în `data/fonts/`;
+   scoatem funcția `ascii()`. De declarat în lista de librării.
+3. ⬜ (Design + pitch găsește formularele, Dev A le copiază structura, 1,5 h) **Formularul fiecărui OGC**: câmpurile din
+   formularele publice UCMR-ADA / UPFR / CREDIDAM, într-un fișier `data/forms/<ogc>.json`
+   (`{ title, fields: [{ label, from }] }`); `claimPdf` desenează câmpurile după el. Rămâne marcat „MODEL” cât timp nu e
+   formularul oficial.
+4. ⬜ (Dev B, 30 min) Ecranul Cereri: o carte per cerere cu lista pieselor, suma totală, butoanele PDF / Aprob / Export CSV.
+5. ⬜ (Dev A, 15 min) `GET /api/claims/:id/csv`: anexa ca tabel (ID OGC, titlu pe listă, piesă, ISRC, autori) pentru
+   OGC-urile care cer Excel.
+6. Datele titularului (adresă, CNP, IBAN) **nu** le cerem și nu le trimitem la Claude: în PDF rămân câmpuri goale de completat de mână.
+
+### F9. Vederile Label și Artist ✅ / 🟡
+
+- Comutatorul din bara laterală (`web/src/App.tsx`); vederea Artist trimite `?artist=` la toate rutele.
+- Filtrarea pe artist compară cu `toLowerCase` → ⬜ (10 min) trecem pe `fold()`, ca „Inna” = „INNA” = „Инна”.
+- **Alerta feat.**: artistul e invitat pe o piesă găsită și nu există cerere de interpret pe numele lui → bandă galbenă pe Panou
+  cu link la Cereri. ✅
+
+### F10. Ecranele (web) ✅ / 🟡
+
+| Ecran | Ce arată | Stare | De făcut |
+|---|---|---|---|
+| **Panou** | valoare găsită, potriviri, de confirmat, expiră < 30 zile; bare pe OGC/țară; jurnalul scanării; ipoteze editabile | ✅ | zona de upload (F3); numărul de rânduri citite animat în timpul scanării |
+| **Potriviri** | tabel cu piesa, rândul de pe listă, scor, valoare, termen, stare; detaliu cu motive și dovadă | ✅ | filtru pe OGC și stare; căutare; grupare duplicate (F6) |
+| **Confirmare** | potrivirile 0,6–0,9, cu motive (cele AI în culoarea AI), butoane „Confirm” / „Nu e piesa” | ✅ | scurtături de tastatură (Y/N); „confirmă toate pentru piesa X” |
+| **Cereri** | cererile pe titular, scrisoarea AI, PDF, aprobare | 🟡 | F8 |
+| **Termene** | grupe: < 30 zile, < 90, mai târziu, fără termen, expirate | ✅ | — |
+
+Toate textele în română; datele fictive au eticheta SIMULAT, textul AI eticheta „Generat cu AI”.
+
+### F11. Demo fără internet ⬜ (Dev A, 30 min)
+
+- Script `npm run warm`: reset → scan complet cu AI → generează cererile → toate răspunsurile Claude ajung în `data/cache/ai/`.
+  Commit pe cache.
+- Pe scenă: `AI_OFFLINE=1 npm run dev`. Dacă o cerere nu e în cache, pasul AI e sărit și scrie în jurnal, nu cade.
+- Rezervă: `data/state.json` după o scanare bună, copiat ca `data/demo-state.json`; `POST /api/reset?demo=1` îl încarcă.
+- Video de rezervă cu tot fluxul (2 min), înregistrat dimineața.
+
+### F12. Teste ✅ / ⬜
+
+`npm test` (node:test prin tsx), acum 16:
+- normalizare: diacritice, chirilică, versiuni, feat., artist lipit;
+- potrivire: A Cappella vs original, ISRC cu o cifră greșită, artist scris greșit → confirmare, alt artist → nu automat,
+  Radio Edit → nu automat, rânduri reale UCMR-ADA (autori „Nume Prenume”, „Irima Rimes”, titluri doar asemănătoare);
+- extragere: PDF-ul UCMR-ADA, 3.430 de rânduri, rândul „5 Chiperi”.
+
+De adăugat odată cu funcțiile: import CSV catalog (F2), grupare cereri (F8), termen și valoare (`value.ts`: sumă din listă,
+estimare, regulă lipsă, `years: null`).
+
+---
+
+## 4. Program până la predare
+
+Ore reale, 12–13 dec. Regula: **după 03:00 nu mai intră funcții noi.**
+
+| Interval | Dev A (server) | Dev B (web) | Design + pitch |
+|---|---|---|---|
+| **16:45–19:00** | F2 import CSV catalog + rută; rulare Spotify sync | F3 zona de upload pe Panou (cu ruta mock) | chei Spotify, ID-uri artiști Global Records; verifică piesele Irina Rimes din lista reală; autorii lor |
+| **19:00–21:00** | F3 `POST /lists/upload` + `ingestBuffer`; F6 prefiltru pe cuvinte | F9 `fold` în filtrul pe artist; Potriviri: filtre + grupare duplicate | URL-urile paginilor cu liste (UCMR-ADA, UPFR, CREDIDAM); formularele OGC |
+| **21:00–23:00** | F8 cereri grupate + font cu diacritice + CSV anexă | F8 ecranul Cereri | tarife TV/cablu (F7), articolele de lege (F7); schița slide-urilor |
+| **23:00–01:00** | F4 sursa UCMR-ADA + crawl test; F8 formulare din `data/forms/` | Confirmare: tastatură, „confirmă toate”; finisare vizuală | scriptul demo (secțiunea 5), cifrele pentru pitch |
+| **01:00–03:00** | F11 `npm run warm`, cache, `demo-state.json`; teste noi | test complet al fluxului în browser, bug-uri | slide-uri |
+| **03:00–07:00** | somn | somn | somn |
+| **07:00–09:00** | doar bug-uri; repetiție cu AI_OFFLINE=1 | doar bug-uri | video de rezervă; repetiții pitch |
+| **09:00–09:30** | commit final pe `main`, tag `v1-demo` | | predare (link repo + video + slide-uri) |
+| **09:30–10:00** | rezervă | | |
+
+Dacă rămânem în urmă, tăiem în ordinea asta: F4 crawler live → formularele OGC (rămâne modelul generic) → CSV anexă →
+filtrele din Potriviri. Nu tăiem: catalogul real (F2), upload (F3), cererile grupate cu diacritice (F8), demo offline (F11).
+
+---
+
+## 5. Scriptul demo (3 minute)
+
+1. **Problema** (30 s): „UCMR-ADA a publicat lista 2026-160: 181 de pagini, 3.430 de difuzări fără titular. Cine o citește?”
+   Arătăm PDF-ul real.
+2. **Scanarea** (40 s): vederea Label, tragem PDF-ul pe Panou (sau „Scanează”). Jurnalul arată: 3.430 de rânduri citite,
+   N potriviri, M de confirmat. Apare valoarea și zilele rămase.
+3. **Capcanele** (40 s): Potriviri → „Soapta” fără diacritice, „37 Inna Te Vas A Cappella” legată de versiunea A Cappella, nu de
+   original, ISRC cu o cifră greșită. Confirmare → „Irima Rimes Damian Draghici”: motivele, inclusiv cele de la Claude; un click pe Confirm.
+4. **Cererea** (40 s): Cereri → Generează → PDF-ul cu piesele, ID-urile din listă, scrisoarea marcată „Generat cu AI” și anexa cu dovezi.
+5. **Artistul** (20 s): comutăm pe Irina Rimes → doar piesele ei; alerta „ești invitată pe X, nimeni nu revendică partea de interpret”.
+6. **Încheiere** (10 s): „Labelul depune din contul lui. Noi îi spunem unde sunt banii și cât timp mai are.”
+
+Plan B: `AI_OFFLINE=1` + `demo-state.json`; plan C: video.
+
+---
+
+## 6. Riscuri
+
+| Risc | Probabilitate | Ce facem |
+|---|---|---|
+| Spotify nu dă ISRC / label pentru aplicații noi | medie | import CSV (F2.2) |
+| Piesele din lista reală nu sunt Global Records | medie | demo pe vederea Artist (Irina Rimes) + liste SIMULAT pentru label, spus deschis |
+| Site-urile OGC nu au listele publice / au login | mare | upload manual (F3); crawler-ul doar menționat |
+| Claude Code lent sau limită de utilizare atinsă în demo | mică | cache + `AI_OFFLINE=1` |
+| Sumele estimate par mici | mare | le spunem deschis; argumentul e volumul și termenul care expiră |
+| Termenele legale greșite | medie | „de verificat” vizibil până la verificare; nu promitem termene în pitch |
+
+---
+
+## 7. În afara scope-ului (slide „next steps”)
+
+- ✂️ depunere automată la OGC (labelul depune din contul lui);
+- ✂️ API MLC live, liste din spatele login-urilor (doar cu mandatul labelului);
+- ✂️ monitorizare UGC (TikTok, YouTube);
+- ✂️ alerte pe email când apare o listă nouă sau un termen se apropie;
+- ✂️ conturi și mai mulți utilizatori (acum: o singură stare locală);
+- ✂️ în producție, AI prin cheie API (acum: Claude Code pe abonament, potrivit pentru prototip local).
+
+---
+
+## 8. Reguli
+
+- Cod scris doar în timpul evenimentului. Declarăm tool-urile AI și librăriile (secțiunea 9).
 - Doar date publice sau fictive. Datele fictive sunt marcate `SIMULAT`.
 - Textul generat de AI e etichetat „Generat cu AI”.
-- La Claude nu trimitem CNP, IBAN sau alte date personale: doar titluri, artiști, posturi de radio.
+- La Claude nu trimitem CNP, IBAN sau alte date personale: doar titluri, artiști, autori, posturi.
 - Nu ocolim login-uri, respectăm robots.txt, pauză între cereri.
+- Commit direct pe `main`, mesaje în română.
 
-## Declarație tool-uri și librării
+## 9. Declarație tool-uri și librării
 
 - AI: Claude Code (asistență la scrierea codului și, prin `claude -p` pe abonament, toate apelurile AI din aplicație), model `claude-opus-5-5`
-  (extragere PDF scanat, separare artist/titlu, decizie pe potriviri, scrisoarea de însoțire).
+  (extragere PDF scanat, separare artist/titlu, decizie pe potriviri, clasificarea documentelor găsite, scrisoarea de însoțire).
 - Server: Node, TypeScript, Hono, cheerio, exceljs, papaparse, pdf-lib, pdfjs-dist, zod.
 - Web: React, Vite, Tailwind CSS, react-router.
+- De adăugat când intră: @pdf-lib/fontkit, fontul TTF (licență OFL).

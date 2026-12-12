@@ -10,6 +10,12 @@ export interface Assumptions {
   defaultPerformerShare: number;
 }
 
+export interface CatalogImport {
+  imported: number;
+  total: number;
+  errors: { line: number; message: string }[];
+}
+
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api${path}`, {
     ...init,
@@ -43,6 +49,15 @@ export const api = {
   assumptions: () => req<Assumptions>("/assumptions"),
   saveAssumptions: (a: Assumptions) => req<Assumptions>("/assumptions", { method: "PUT", body: JSON.stringify(a) }),
   reset: () => req("/reset", { method: "POST" }),
+  catalogCsvUrl: "/api/catalog.csv",
+  importCatalog: async (file: File, replace: boolean) => {
+    const body = new FormData();
+    body.append("file", file);
+    const res = await fetch(`/api/catalog/import${replace ? "?mode=replace" : ""}`, { method: "POST", body });
+    const json = (await res.json()) as CatalogImport & { error?: string };
+    if (!res.ok) throw Object.assign(new Error(json.error ?? `${res.status}`), { errors: json.errors ?? [] });
+    return json;
+  },
 };
 
 export const fmtMoney = (low: number, high: number, cur: string) => {

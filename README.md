@@ -30,6 +30,7 @@ Instalează Claude Code și rulează `claude` o dată ca să te loghezi. Fără 
 | `server/src/pipeline.ts` | Scanarea: liste locale → crawl → extragere → potrivire → decizie AI |
 | `server/src/value.ts` | Valoare (sumă din listă sau ipoteze) și termen pe țară |
 | `server/src/claims.ts` | PDF-ul cererii + scrisoarea AI + anexa cu dovezi |
+| `server/src/catalog.ts` | Import / export catalog CSV (`/api/catalog/import`, `/api/catalog.csv`, `npm run catalog:import`) |
 | `server/src/spotify.ts` | Sincronizare catalog (Client Credentials) |
 | `server/src/types.ts` | Contractul de date, folosit și de web |
 | `web/src/pages/` | Panou, Potriviri, Confirmare, Cereri, Termene |
@@ -38,8 +39,14 @@ Instalează Claude Code și rulează `claude` o dată ca să te loghezi. Fără 
 ## Ce e de făcut de echipă
 
 - `data/sources.json`: URL-urile exacte ale paginilor cu liste, apoi `enabled: true`.
-- `data/lists/`: listele reale descărcate (adaugă-le în `index.json`). Prima e deja acolo: `ucmr-ada_neidentificate_2026-160.pdf` (UCMR-ADA, opere muzicale neidentificate, distribuția 2026-160, 3.430 de rânduri). Lipsește URL-ul public al listei.
-- `data/catalog.json`: catalogul real (`POST /api/catalog/sync` cu `SPOTIFY_ARTIST_IDS`).
+- `data/lists/`: listele reale descărcate (adaugă-le în `index.json`). Prima e deja acolo: `ucmr-ada_neidentificate_2026-160.pdf` (UCMR-ADA, opere muzicale neidentificate, distribuția 2026-160, 3.431 de rânduri), publicată în iunie 2026 la https://ucmr-ada.ro/neidentificate/download.php?cod=2026-160.
+- Catalogul real, în una din variantele:
+  - **CSV** (sigur, singura care aduce autorii): completează `data/catalog.csv` (șablon cu antetul și 5 piese SIMULAT), apoi
+    `npm run catalog:import` (adaugă) sau `npm run catalog:import -- fisier.csv --replace` (înlocuiește). Din UI: Panou → „Importă CSV”.
+    Coloane: `isrc,title,version,artists,featured,writers,iswc,label,producerShare,album,releaseYear,durationSec,simulated,source`;
+    listele din celulă cu `;`, autorii cu cotă opțională: `Irina Rimes:50;Denis Roabeș:50`. Rândurile greșite sunt raportate cu numărul liniei.
+  - **Spotify**: `POST /api/catalog/sync` cu `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_ARTIST_IDS` în `.env` (netestat încă).
+  - După import: Scanează (potrivirile pentru piesele noi apar fără reset).
 - `data/deadline-rules.json`: articolele de lege verificate.
 - Formularele oficiale ale OGC-urilor (acum PDF-ul e un model marcat ca atare).
 - Font TTF cu diacritice pentru PDF (pdf-lib cu fonturile standard nu are ș/ț).

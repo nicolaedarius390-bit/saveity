@@ -1,5 +1,6 @@
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
+import { exportCatalogCsv, importCatalogCsv, mergeCatalog } from "./catalog.js";
 import { buildClaimText, claimPdf, holderFor } from "./claims.js";
 import { runScan, scan } from "./pipeline.js";
 import { fetchCatalog } from "./spotify.js";
@@ -152,6 +153,34 @@ app.post("/scan", async (c) => {
 app.get("/scan", (c) => c.json(scan));
 
 app.get("/catalog", (c) => c.json(getState().catalog));
+app.get("/catalog.csv", (c) =>
+  c.body(exportCatalogCsv(getState().catalog), 200, {
+    "content-type": "text/csv; charset=utf-8",
+    "content-disposition": 'attachment; filename="catalog.csv"',
+  }),
+);
+
+/** Import CSV. ?mode=merge (implicit) păstrează piesele existente; ?mode=replace le înlocuiește pe toate. */
+app.post("/catalog/import", async (c) => {
+  const ct = c.req.header("content-type") ?? "";
+  let text: string;
+  if (ct.includes("multipart/form-data")) {
+    const file = (await c.req.parseBody())["file"];
+    if (!(file instanceof File)) return c.json({ error: "lipsește fișierul (câmpul „file”)" }, 400);
+    text = await file.text();
+  } else text = await c.req.text();
+  const { tracks, errors } = importCatalogCsv(text);
+  if (tracks.length === 0) return c.json({ error: "niciun rând valid", errors }, 400);
+  const s = getState();
+  const replace = c.req.query("mode") === "replace";
+  s.catalog = replace ? tracks : mergeCatalog(s.catalog, tracks);
+  // Potrivirile spre piese care nu mai există dispar; deciziile umane pe piesele rămase se păstrează.
+  const ids = new Set(s.catalog.map((t) => t.id));
+  s.matches = s.matches.filter((m) => ids.has(m.trackId));
+  writeJson("catalog.json", s.catalog);
+  saveState();
+  return c.json({ imported: tracks.length, total: s.catalog.length, errors });
+});
 app.get("/artists", (c) => {
   const names = new Set(getState().catalog.flatMap((t) => [...t.artists, ...t.featured]));
   return c.json([...names].sort((x, y) => x.localeCompare(y)));

@@ -1,4 +1,4 @@
-import { fold, normalizeRow } from "./normalize.js";
+import { fold, normalizeRow, splitArtists } from "./normalize.js";
 import type { Match, MatchLayer, NormalizedText, Track, UnidentifiedRow } from "./types.js";
 
 export const AUTO_THRESHOLD = 0.9;
@@ -66,7 +66,7 @@ function nameKey(s: string): string {
 /** Autorii dintr-o listă de opere: „Sacultan Maxim / Rimes Irina | ...” → nume separate. */
 export function splitAuthors(raw?: string): string[] {
   if (!raw) return [];
-  return [...new Set(raw.split(/\s*[/|;]\s*/).map((x) => x.trim()).filter(Boolean))];
+  return [...new Set(raw.split(/\s*[/|;]\s*/).flatMap(splitArtists).map((x) => x.trim()).filter(Boolean))];
 }
 
 /** Nume identic (după fold, în orice ordine) = 1. Nume apropiat („Ina” ~ „INNA”) primește doar credit parțial, ca să ajungă la confirmare. */
@@ -103,6 +103,7 @@ export interface Scored {
 /** Fără artist și fără autori în rând, titlul singur trebuie să fie aproape identic, și tot decide un om. */
 const TITLE_ONLY_MIN = 0.92;
 const TITLE_ONLY_SCORE = 0.7;
+const NOBODY_TITLE_MIN = 0.97;
 
 export function scoreFuzzy(n: NormalizedText, row: UnidentifiedRow, track: Track): Scored {
   const reasons: string[] = [];
@@ -126,12 +127,14 @@ export function scoreFuzzy(n: NormalizedText, row: UnidentifiedRow, track: Track
   }
 
   const parts: { w: number; v: number }[] = [{ w: 0.5, v: titleSim }];
+  let anyPerson = false;
   const performers = [...track.artists, ...track.featured];
   const people = [...performers, ...(track.writers ?? []).map((w) => w.name)];
 
   if (rowArtists.length > 0) {
     const ov = nameOverlap(rowArtists, people);
     parts.push({ w: 0.3, v: ov.score });
+    anyPerson ||= ov.matched.length + ov.near.length > 0;
     if (ov.matched.length > 0) reasons.push(`artist găsit în catalog: ${ov.matched.join(", ")}`);
     if (ov.near.length > 0) reasons.push(`artist scris aproape la fel: ${ov.near.join(", ")} (de verificat)`);
     if (ov.matched.length + ov.near.length === 0) reasons.push("niciun artist din rând nu apare la piesă");
@@ -140,6 +143,7 @@ export function scoreFuzzy(n: NormalizedText, row: UnidentifiedRow, track: Track
     // Lista de opere dă autorii; ajunge să găsim unul dintre ei printre autorii sau artiștii piesei.
     const ov = nameOverlap(rowAuthors, people);
     const v = ov.matched.length > 0 ? 1 : ov.near.length > 0 ? 0.6 : 0;
+    anyPerson ||= v > 0;
     parts.push({ w: rowArtists.length > 0 ? 0.15 : 0.3, v });
     if (ov.matched.length > 0) reasons.push(`autor găsit în catalog: ${ov.matched.join(", ")}`);
     else if (ov.near.length > 0) reasons.push(`autor scris aproape la fel: ${ov.near.join(", ")} (de verificat)`);
@@ -153,6 +157,8 @@ export function scoreFuzzy(n: NormalizedText, row: UnidentifiedRow, track: Track
   let score = parts.reduce((s, p) => s + p.w * p.v, 0) / totalW;
   // Titlul trebuie să semene oricum: aceiași artiști pe altă piesă nu înseamnă aceeași operă.
   if (titleSim < 0.8) score = Math.min(score, REVIEW_THRESHOLD - 0.05);
+  // Rândul are nume, dar niciunul nu e al piesei: trece la confirmare doar cu titlul practic identic.
+  if (!anyPerson && titleSim < NOBODY_TITLE_MIN) score = Math.min(score, REVIEW_THRESHOLD - 0.05);
   // O versiune diferită (Radio Edit vs original) e de obicei altă înregistrare, cu alt ISRC: decide un om.
   if (!versionOk) score = Math.min(score, AUTO_THRESHOLD - 0.05);
   return { track, score, layer: "fuzzy", reasons };

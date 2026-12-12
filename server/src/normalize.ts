@@ -15,7 +15,7 @@ const VERSION_TAGS = [
   "remix", "remastered", "live", "edit", "version",
 ];
 
-const FEAT_SPLIT = /\s+(?:feat\.?|ft\.?|featuring|with|vs\.?|x|&|si|și|și)\s+|\s*,\s*/i;
+const FEAT_SPLIT = /\s+(?:feat\.?|ft\.?|featuring|with|vs\.?|x|&|si|și|și)\s+|\s*[,|]\s*/i;
 
 export function transliterate(s: string): string {
   return [...s].map((ch) => {

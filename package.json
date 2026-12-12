@@ -9,7 +9,8 @@
     "dev": "concurrently -n server,web -c blue,magenta \"npm run dev -w server\" \"npm run dev -w web\"",
     "test": "npm test -w server",
     "reset": "npm run reset -w server",
-    "typecheck": "npm run typecheck -w server && npm run typecheck -w web"
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
+    "catalog:import": "npm run catalog:import -w server --"
   },
   "devDependencies": {
     "concurrently": "^9.1.0"

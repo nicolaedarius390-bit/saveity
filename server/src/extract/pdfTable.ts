@@ -51,6 +51,8 @@ export async function pdfTable(buf: Buffer): Promise<{ table: PdfTable | null; p
   const doc = await task.promise;
   let header: { y: number; cols: { x: number; name: string }[] } | null = null;
   const rows: PdfTable["rows"] = [];
+  // începutul unui rând rupt la final de pagină; se lipește de primul rând al paginii următoare
+  let carry: string[][] | null = null;
 
   for (let p = 1; p <= doc.numPages; p++) {
     const page = await doc.getPage(p);
@@ -80,15 +82,46 @@ export async function pdfTable(buf: Buffer): Promise<{ table: PdfTable | null; p
     for (let r = 0; r < anchors.length; r++) {
       const upper = r === 0 ? top : (anchors[r - 1] + anchors[r]) / 2;
       const lower = r === anchors.length - 1 ? -Infinity : (anchors[r] + anchors[r + 1]) / 2;
+      const inRow = body.filter((i) => i.y <= upper && i.y > lower).sort((a, b) => b.y - a.y || a.x - b.x);
+      let mine = inRow;
+      let next: Item[] = [];
+      if (r === 0 && !h && rows.length > 0) {
+        // Invers: ce urcă deasupra primului ID mai mult decât coboară rândul sub el e finalul
+        // rândului de pe pagina anterioară.
+        const down = Math.max(0, ...mine.filter((i) => i.y <= anchors[r]).map((i) => anchors[r] - i.y));
+        const limit = anchors[r] + down + 4;
+        const tail = mine.filter((i) => i.y > limit);
+        if (tail.length > 0 && anchors.length > 1) {
+          mine = mine.filter((i) => i.y <= limit);
+          const prev = rows[rows.length - 1];
+          for (const it of tail) {
+            const c = columnOf(it.x, cols);
+            if (c >= 0) prev.cells[c] = `${prev.cells[c]} ${it.str}`.trim();
+          }
+        }
+      }
+      if (r === anchors.length - 1) {
+        // Celulele stau centrate pe ID. Ce coboară sub ultimul ID mai mult decât urcă rândul deasupra lui
+        // e începutul rândului următor, al cărui ID a ajuns pe pagina următoare.
+        const up = Math.max(0, ...inRow.map((i) => i.y - anchors[r]));
+        const limit = anchors[r] - up - 4;
+        mine = inRow.filter((i) => i.y >= limit);
+        next = inRow.filter((i) => i.y < limit);
+      }
       const cells: string[][] = cols.map(() => []);
-      const inRow = body
-        .filter((i) => i.y <= upper && i.y > lower)
-        .sort((a, b) => b.y - a.y || a.x - b.x);
-      for (const it of inRow) {
+      if (r === 0 && carry) carry.forEach((parts, c) => cells[c].push(...parts));
+      for (const it of mine) {
         const c = columnOf(it.x, cols);
         if (c >= 0) cells[c].push(it.str);
       }
       rows.push({ cells: cells.map((parts) => parts.join(" ").replace(/\s+/g, " ").trim()), page: p });
+      if (r === anchors.length - 1) {
+        carry = next.length > 0 ? cols.map(() => [] as string[]) : null;
+        for (const it of next) {
+          const c = columnOf(it.x, cols);
+          if (c >= 0) carry![c].push(it.str);
+        }
+      }
     }
   }
 
