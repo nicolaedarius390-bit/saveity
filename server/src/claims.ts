@@ -1,4 +1,8 @@
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import fontkit from "@pdf-lib/fontkit";
+import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { coverLetter } from "./ai.js";
 import { getState } from "./store.js";
 import type { Claim, Deadline, Estimate, HolderRole, Match } from "./types.js";
@@ -27,8 +31,28 @@ export async function buildClaimText(claim: Claim): Promise<string | undefined> 
   }
 }
 
-// pdf-lib cu fonturile standard nu are ș/ț; le înlocuim pentru PDF. TODO: încarcă un font TTF cu diacritice.
-const ascii = (s: string) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^\x20-\x7E\n]/g, "");
+// Noto Sans (SIL OFL, server/assets/fonts/OFL.txt): latină cu ă â î ș ț, plus chirilică și greacă.
+const FONT_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "assets", "fonts");
+let fontBytes: { regular: Buffer; bold: Buffer } | undefined;
+export function loadFonts() {
+  fontBytes ??= {
+    regular: fs.readFileSync(path.join(FONT_DIR, "NotoSans-Regular.ttf")),
+    bold: fs.readFileSync(path.join(FONT_DIR, "NotoSans-Bold.ttf")),
+  };
+  return fontBytes;
+}
+
+/** ş/ţ cu sedilă devin ș/ț cu virgulă; caracterele pe care fontul nu le are (emoji, CJK) devin varianta fără accent sau dispar. */
+export function printable(s: string, font: PDFFont): string {
+  const has = new Set(font.getCharacterSet());
+  return [...s.replace(/ş/g, "ș").replace(/Ş/g, "Ș").replace(/ţ/g, "ț").replace(/Ţ/g, "Ț")]
+    .map((ch) => {
+      if (ch === "\n" || has.has(ch.codePointAt(0)!)) return ch;
+      const base = ch.normalize("NFKD").replace(/[̀-ͯ]/g, "");
+      return [...base].every((c) => has.has(c.codePointAt(0)!)) ? base : "";
+    })
+    .join("");
+}
 
 function wrap(text: string, font: PDFFont, size: number, width: number): string[] {
   const out: string[] = [];
@@ -53,13 +77,16 @@ const dl = (d: Deadline) => (d.date ? `${d.date} (${d.daysLeft} zile)` : d.rule)
 export async function claimPdf(claim: Claim): Promise<Uint8Array> {
   const state = getState();
   const pdf = await PDFDocument.create();
-  const font = await pdf.embedFont(StandardFonts.Helvetica);
-  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  pdf.registerFontkit(fontkit);
+  const { regular, bold: boldBytes } = loadFonts();
+  // subset: în PDF intră doar literele folosite, nu tot fontul (~600 KB).
+  const font = await pdf.embedFont(regular, { subset: true });
+  const bold = await pdf.embedFont(boldBytes, { subset: true });
   let page: PDFPage = pdf.addPage([595, 842]);
   let y = 800;
   const write = (t: string, opts: { size?: number; f?: PDFFont; color?: [number, number, number] } = {}) => {
     const size = opts.size ?? 10;
-    for (const line of wrap(ascii(t), opts.f ?? font, size, 495)) {
+    for (const line of wrap(printable(t, opts.f ?? font), opts.f ?? font, size, 495)) {
       if (y < 60) {
         page = pdf.addPage([595, 842]);
         y = 800;
@@ -69,12 +96,12 @@ export async function claimPdf(claim: Claim): Promise<Uint8Array> {
     }
   };
 
-  write("MODEL - nu este formularul oficial al OGC", { size: 8, color: [0.7, 0.1, 0.1] });
+  write("MODEL – nu este formularul oficial al OGC", { size: 8, color: [0.7, 0.1, 0.1] });
   y -= 10;
-  write(`Cerere de revendicare - ${claim.ogc} (${claim.country})`, { size: 16, f: bold });
+  write(`Cerere de revendicare – ${claim.ogc} (${claim.country})`, { size: 16, f: bold });
   y -= 6;
   write(`Titular: ${claim.holder} (${claim.holderRole})`);
-  write(`Tip drept: ${claim.rightType}   Cota revendicata: ${claim.share}%`);
+  write(`Tip drept: ${claim.rightType}   Cota revendicată: ${claim.share}%`);
   write(`Valoare: ${money(claim.estimate)}   Termen: ${dl(claim.deadline)}`);
   y -= 10;
 
@@ -84,24 +111,24 @@ export async function claimPdf(claim: Claim): Promise<Uint8Array> {
     const t = state.catalog.find((x) => x.id === m.trackId)!;
     const r = state.rows.find((x) => x.id === m.rowId)!;
     write(`- ${[...t.artists, ...t.featured].join(", ")} - ${t.title}${t.version ? ` (${t.version})` : ""}   ISRC ${t.isrc}`, { f: bold });
-    write(`  Pe lista: "${r.rawTitle}"${r.rawArtist ? ` / ${r.rawArtist}` : ""}${r.rawAuthor ? ` / autori: ${r.rawAuthor}` : ""}${r.broadcaster ? `, ${r.broadcaster}` : ""}${r.period ? `, ${r.period}` : ""}`);
+    write(`  Pe listă: „${r.rawTitle}”${r.rawArtist ? ` / ${r.rawArtist}` : ""}${r.rawAuthor ? ` / autori: ${r.rawAuthor}` : ""}${r.broadcaster ? `, ${r.broadcaster}` : ""}${r.period ? `, ${r.period}` : ""}`);
   }
   y -= 10;
 
   if (claim.coverLetter) {
-    write("Scrisoare de insotire", { size: 12, f: bold });
-    write("Generat cu AI - verificati inainte de depunere", { size: 8, color: [0.4, 0.3, 0.7] });
+    write("Scrisoare de însoțire", { size: 12, f: bold });
+    write("Generat cu AI – verificați înainte de depunere", { size: 8, color: [0.4, 0.3, 0.7] });
     write(claim.coverLetter);
     y -= 10;
   }
 
-  write("Anexa: dovezi", { size: 12, f: bold });
+  write("Anexă: dovezi", { size: 12, f: bold });
   for (const id of claim.matchIds) {
     const m = state.matches.find((x) => x.id === id)!;
     const r = state.rows.find((x) => x.id === m.rowId)!;
-    write(`Sursa: ${r.location.url}${r.location.page ? `, pagina ${r.location.page}` : ""}${r.location.row ? `, randul ${r.location.row}` : ""}${r.ref ? `, ID ${r.ref}` : ""}`, { size: 8 });
+    write(`Sursa: ${r.location.url}${r.location.page ? `, pagina ${r.location.page}` : ""}${r.location.row ? `, rândul ${r.location.row}` : ""}${r.ref ? `, ID ${r.ref}` : ""}`, { size: 8 });
     write(`Potrivire ${Math.round(m.score * 100)}% (${m.layer}): ${m.reasons.join("; ")}`, { size: 8 });
-    if (r.simulated) write("[SIMULAT] date fictive pentru demonstratie", { size: 8, color: [0.7, 0.1, 0.1] });
+    if (r.simulated) write("[SIMULAT] date fictive pentru demonstrație", { size: 8, color: [0.7, 0.1, 0.1] });
   }
   return pdf.save();
 }

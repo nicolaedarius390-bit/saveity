@@ -71,7 +71,7 @@ data/catalog.json ◄── Spotify / import CSV                                
 | GET | `/deadlines?artist=` | potrivirile ordonate după zile rămase | ✅ |
 | GET/POST | `/claims` | lista / generarea cererilor | 🟡 (o cerere per rând, vezi F8) |
 | POST | `/claims/:id/approve` | aprobare | ✅ |
-| GET | `/claims/:id/pdf` | PDF-ul cererii | 🟡 (fără diacritice, model generic) |
+| GET | `/claims/:id/pdf` | PDF-ul cererii | 🟡 (cu diacritice; model generic, nu formularul OGC) |
 | POST/GET | `/scan` | pornește scanarea / starea + jurnalul | ✅ |
 | GET | `/catalog`, `/artists` | catalogul și artiștii | ✅ |
 | POST | `/catalog/sync` | catalog din Spotify | 🟡 netestat |
