@@ -10,13 +10,13 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "latest",
     "@hono/node-server": "^1.13.0",
     "cheerio": "^1.0.0",
     "exceljs": "^4.4.0",
     "hono": "^4.6.0",
     "papaparse": "^5.4.1",
     "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
     "zod": "^4.1.0"
   },
   "devDependencies": {

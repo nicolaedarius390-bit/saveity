@@ -80,3 +80,44 @@ test("matchRows: ISRC cu o cifră greșită e potrivit, cu motiv", () => {
   assert.equal(matches[0]?.layer, "isrc");
   assert.match(matches[0]!.reasons[0], /singur caracter/);
 });
+
+// Cazuri din lista reală UCMR-ADA 2026-160 (opere muzicale neidentificate)
+
+function workRow(id: string, rawTitle: string, rawArtist?: string, rawAuthor?: string): UnidentifiedRow {
+  return { ...row(id, rawTitle, rawArtist), ogc: "UCMR-ADA", rightType: "author", rawAuthor };
+}
+
+const works: Track[] = [
+  { id: "w1", isrc: "ROXXX2500001", title: "5 Chiperi", artists: ["Irina Rimes"], featured: ["Magnat", "Feoctist"], producerShare: 100,
+    writers: [{ name: "Irina Rimes", share: 50 }, { name: "Maxim Sacultan", share: 50 }] },
+  { id: "w2", isrc: "ROXXX2500002", title: "Doina Doina", artists: ["Irina Rimes"], featured: [], producerShare: 100 },
+  ...catalog,
+];
+
+test("matchRows: operă cu interpret și autori scriși „Nume Prenume” se potrivește automat", () => {
+  const { matches } = matchRows(
+    [workRow("u1", "5 Chiperi", "Magnat & Feoctist X Irina Rimes", "Sacultan Maxim / Canatui Feoctist / Rimes Irina / Sinulescu Benone")],
+    works,
+  );
+  assert.equal(matches[0]?.trackId, "w1");
+  assert.equal(matches[0]?.status, "auto");
+  assert.ok(matches[0]!.reasons.some((r) => r.startsWith("autor găsit")));
+});
+
+test("matchRows: interpret scris greșit și lipit („Irima Rimes Damian Draghici”) ajunge la confirmare", () => {
+  const { matches } = matchRows([workRow("u2", "Doina Doina", "Irima Rimes Damian Draghici")], works);
+  assert.equal(matches[0]?.trackId, "w2");
+  assert.equal(matches[0]?.status, "pending");
+});
+
+test("matchRows: rânduri fără artist și cu titlu doar asemănător nu devin potriviri", () => {
+  const rows = ["1 Sneaky Pizzicato Comedy Wav Wav", "Are Are", "Upm Rcal1062 47 Laughter Main", "Body And Soul Superfemei", "Titlu Nespecificat"]
+    .map((t, i) => workRow(`u3${i}`, t));
+  assert.equal(matchRows(rows, works).matches.length, 0);
+});
+
+test("matchRows: fără artist, titlul identic merge doar la confirmare", () => {
+  const { matches } = matchRows([workRow("u4", "Doina Doina")], works);
+  assert.equal(matches[0]?.trackId, "w2");
+  assert.equal(matches[0]?.status, "pending");
+});

@@ -84,7 +84,7 @@ export async function claimPdf(claim: Claim): Promise<Uint8Array> {
     const t = state.catalog.find((x) => x.id === m.trackId)!;
     const r = state.rows.find((x) => x.id === m.rowId)!;
     write(`- ${[...t.artists, ...t.featured].join(", ")} - ${t.title}${t.version ? ` (${t.version})` : ""}   ISRC ${t.isrc}`, { f: bold });
-    write(`  Pe lista: "${r.rawTitle}"${r.rawArtist ? ` / ${r.rawArtist}` : ""}${r.broadcaster ? `, ${r.broadcaster}` : ""}${r.period ? `, ${r.period}` : ""}`);
+    write(`  Pe lista: "${r.rawTitle}"${r.rawArtist ? ` / ${r.rawArtist}` : ""}${r.rawAuthor ? ` / autori: ${r.rawAuthor}` : ""}${r.broadcaster ? `, ${r.broadcaster}` : ""}${r.period ? `, ${r.period}` : ""}`);
   }
   y -= 10;
 
@@ -99,7 +99,7 @@ export async function claimPdf(claim: Claim): Promise<Uint8Array> {
   for (const id of claim.matchIds) {
     const m = state.matches.find((x) => x.id === id)!;
     const r = state.rows.find((x) => x.id === m.rowId)!;
-    write(`Sursa: ${r.location.url}${r.location.page ? `, pagina ${r.location.page}` : ""}${r.location.row ? `, randul ${r.location.row}` : ""}`, { size: 8 });
+    write(`Sursa: ${r.location.url}${r.location.page ? `, pagina ${r.location.page}` : ""}${r.location.row ? `, randul ${r.location.row}` : ""}${r.ref ? `, ID ${r.ref}` : ""}`, { size: 8 });
     write(`Potrivire ${Math.round(m.score * 100)}% (${m.layer}): ${m.reasons.join("; ")}`, { size: 8 });
     if (r.simulated) write("[SIMULAT] date fictive pentru demonstratie", { size: 8, color: [0.7, 0.1, 0.1] });
   }

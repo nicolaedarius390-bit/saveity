@@ -82,7 +82,9 @@ export default function Potriviri() {
                           <div className="space-y-1 text-muted">
                             <div className="font-medium">Dovadă</div>
                             <div className="break-all">{m.row.location.url}</div>
-                            <div>{m.row.location.page && `pagina ${m.row.location.page} · `}rândul {m.row.location.row}</div>
+                            <div>{m.row.location.page && `pagina ${m.row.location.page} · `}rândul {m.row.location.row}{m.row.ref && ` · ID ${m.row.ref}`}</div>
+                            {m.row.rawAuthor && <div>Autori pe listă: {m.row.rawAuthor}</div>}
+                            {m.row.durationSec != null && <div>Durată: {Math.floor(m.row.durationSec / 60)}:{String(m.row.durationSec % 60).padStart(2, "0")} × {m.row.plays ?? 1} difuzări</div>}
                             {m.estimate.assumption && <div>Calcul: {m.estimate.assumption}</div>}
                             <div>Termen: {m.deadline.rule}</div>
                           </div>

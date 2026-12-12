@@ -1,21 +1,20 @@
+import { spawn } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
-import Anthropic from "@anthropic-ai/sdk";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { DATA_DIR } from "./store.js";
 
+// Toate apelurile la Claude trec prin Claude Code (`claude -p`), pe abonamentul celui logat cu `claude`.
+// Nu folosim cheie API. Fiecare apel: fără tool-uri (doar Read pentru PDF), fără MCP, fără setări locale, fără sesiune salvată.
+
 export const MODEL = "claude-opus-5-5";
 const CACHE_DIR = path.join(DATA_DIR, "cache", "ai");
+const CLAUDE_BIN = process.env.CLAUDE_BIN || "claude";
+const TIMEOUT_MS = 5 * 60_000;
 
 export class AiUnavailable extends Error {}
-
-let client: Anthropic | null = null;
-function getClient(): Anthropic {
-  client ??= new Anthropic();
-  return client;
-}
 
 function offline(): boolean {
   return process.env.AI_OFFLINE === "1";
@@ -33,22 +32,78 @@ async function cached<T>(task: string, input: unknown, run: () => Promise<T>): P
   return result;
 }
 
+interface CliResult {
+  is_error?: boolean;
+  subtype?: string;
+  result?: string;
+  structured_output?: unknown;
+}
+
+function runClaude(args: string[], stdin: string, cwd: string): Promise<CliResult> {
+  // Fără ANTHROPIC_API_KEY în mediu: CLI-ul folosește contul Claude Code (abonamentul), nu facturarea API.
+  const env = { ...process.env };
+  delete env.ANTHROPIC_API_KEY;
+  return new Promise((resolve, reject) => {
+    const child = spawn(CLAUDE_BIN, args, { cwd, env, stdio: ["pipe", "pipe", "pipe"] });
+    let out = "";
+    let err = "";
+    const timer = setTimeout(() => {
+      child.kill("SIGTERM");
+      reject(new Error(`claude -p a depășit ${TIMEOUT_MS / 1000}s`));
+    }, TIMEOUT_MS);
+    child.stdout.on("data", (d) => (out += d));
+    child.stderr.on("data", (d) => (err += d));
+    child.on("error", (e: NodeJS.ErrnoException) => {
+      clearTimeout(timer);
+      reject(e.code === "ENOENT" ? new AiUnavailable(`nu găsesc „${CLAUDE_BIN}” (instalează Claude Code și rulează \`claude\` o dată ca să te loghezi)`) : e);
+    });
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      try {
+        resolve(JSON.parse(out) as CliResult);
+      } catch {
+        reject(new Error(`claude -p a ieșit cu codul ${code}: ${(err || out).slice(0, 500)}`));
+      }
+    });
+    child.stdin.end(stdin);
+  });
+}
+
+/** Schema JSON din zod, fără cheia $schema (CLI-ul nu o acceptă). */
+function jsonSchema(schema: z.ZodTypeAny): string {
+  const { $schema: _ignored, ...rest } = z.toJSONSchema(schema) as Record<string, unknown>;
+  return JSON.stringify(rest);
+}
+
 async function ask<S extends z.ZodTypeAny>(
   schema: S,
   system: string,
-  content: Anthropic.MessageParam["content"],
-  effort: "low" | "medium" | "high" = "low",
+  prompt: string,
+  opts: { effort?: "low" | "medium" | "high"; files?: { name: string; data: Buffer }[] } = {},
 ): Promise<z.infer<S>> {
-  const response = await getClient().messages.parse({
-    model: MODEL,
-    max_tokens: 16000,
-    system,
-    messages: [{ role: "user", content }],
-    output_config: { format: zodOutputFormat(schema), effort },
-  });
-  if (response.stop_reason === "refusal") throw new Error("Claude a refuzat cererea");
-  if (!response.parsed_output) throw new Error("Răspuns JSON invalid de la Claude");
-  return response.parsed_output as z.infer<S>;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "royalty-radar-"));
+  try {
+    for (const f of opts.files ?? []) fs.writeFileSync(path.join(dir, f.name), f.data);
+    const args = [
+      "-p",
+      "--model", MODEL,
+      "--effort", opts.effort ?? "low",
+      "--output-format", "json",
+      "--json-schema", jsonSchema(schema),
+      "--system-prompt", system,
+      "--no-session-persistence",
+      "--strict-mcp-config",
+      "--setting-sources", "",
+      ...(opts.files?.length ? ["--tools", "Read", "--allowedTools", "Read"] : ["--tools", ""]),
+    ];
+    const res = await runClaude(args, prompt, dir);
+    if (res.is_error) throw new Error(`Claude Code: ${res.subtype ?? "eroare"} ${res.result ?? ""}`.trim());
+    const parsed = schema.safeParse(res.structured_output);
+    if (!parsed.success) throw new Error("Răspuns JSON invalid de la Claude");
+    return parsed.data as z.infer<S>;
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 // 1. Separă artistul de titlu în rândurile de radio scrise prost
@@ -95,8 +150,8 @@ export type Verdict = z.infer<typeof VerdictSchema>["verdicts"][number];
 
 export interface PairInput {
   id: string;
-  row: { title: string; artist?: string; isrc?: string; broadcaster?: string };
-  track: { title: string; artists: string[]; featured: string[]; version?: string; isrc: string };
+  row: { title: string; artist?: string; authors?: string; isrc?: string; broadcaster?: string };
+  track: { title: string; artists: string[]; featured: string[]; version?: string; isrc: string; writers?: string[] };
   fuzzyScore: number;
 }
 
@@ -105,7 +160,7 @@ export function adjudicate(pairs: PairInput[]): Promise<Verdict[]> {
     const out = await ask(
       VerdictSchema,
       "Ești auditor de drepturi muzicale. Pentru fiecare pereche decide dacă rândul din lista de fonograme neidentificate " +
-        "este aceeași înregistrare ca piesa din catalog. Ține cont de diacritice, transliterări, feat., greșeli de tipar și versiuni " +
+        "este aceeași înregistrare (sau, în listele de opere cu autori, aceeași operă) ca piesa din catalog. Ține cont de diacritice, transliterări, feat., greșeli de tipar și versiuni " +
         "(un remix sau un live NU este aceeași înregistrare ca originalul). confidence între 0 și 1. " +
         "reasons: 1-3 motive scurte, în română, pe care le poate citi un om.",
       JSON.stringify(pairs),
@@ -120,6 +175,7 @@ const PdfRowsSchema = z.object({
   rows: z.array(
     z.object({
       page: z.number(),
+      ref: z.string().nullable(),
       title: z.string(),
       artist: z.string().nullable(),
       isrc: z.string().nullable(),
@@ -141,11 +197,8 @@ export function extractPdfRows(pdf: Buffer, hint: string): Promise<PdfRows> {
       "Extragi tabelul dintr-o listă publică de fonograme sau opere neidentificate a unui organism de gestiune colectivă. " +
         "Un obiect per rând de tabel, cu numărul paginii. Copiază titlul și artistul exact cum apar, cu greșeli cu tot. " +
         "Câmpurile care lipsesc sunt null. period = perioada de difuzare la care se referă lista; publishedAt = data publicării (YYYY-MM-DD) dacă apare.",
-      [
-        { type: "document", source: { type: "base64", media_type: "application/pdf", data: pdf.toString("base64") } },
-        { type: "text", text: `Sursă: ${hint}` },
-      ],
-      "medium",
+      `Citește fișierul document.pdf din directorul curent și extrage tabelul. Sursă: ${hint}`,
+      { effort: "medium", files: [{ name: "document.pdf", data: pdf }] },
     ),
   );
 }

@@ -5,8 +5,9 @@ import { AiUnavailable, adjudicate, classifyDocument, splitArtistTitle } from ".
 import { crawl, download } from "./crawler.js";
 import { extract, type Extracted } from "./extract/index.js";
 import { AUTO_THRESHOLD, bestCandidates, knownArtists, matchRows, REVIEW_THRESHOLD } from "./match.js";
+import { fold } from "./normalize.js";
 import { DATA_DIR, getState, readJson, saveState } from "./store.js";
-import type { Match, ScanStatus, SourceDocument, SourceFormat, SourceSeed, UnidentifiedRow } from "./types.js";
+import type { Match, ScanStatus, SourceDocument, SourceFormat, SourceSeed, Track, UnidentifiedRow } from "./types.js";
 
 export const scan: ScanStatus = { running: false, events: [] };
 
@@ -41,12 +42,15 @@ function addDocument(doc: SourceDocument, ex: Extracted): number {
     ogc: doc.ogc,
     country: doc.country,
     rightType: doc.rightType,
+    ref: r.ref,
     rawTitle: r.title,
     rawArtist: r.artist,
+    rawAuthor: r.author,
     isrc: r.isrc,
     broadcaster: r.broadcaster,
     plays: r.plays,
     hours: r.hours,
+    durationSec: r.durationSec,
     amount: r.amount,
     period: ex.period ?? doc.period,
     publishedAt: ex.publishedAt ?? doc.publishedAt,
@@ -137,6 +141,23 @@ async function crawlSeeds() {
   }
 }
 
+/** Câte rânduri trimitem la Claude într-un apel și maximum pe o scanare (listele reale au mii de rânduri). */
+const AI_BATCH = 30;
+const AI_MAX_ROWS = 150;
+
+function chunks<T>(xs: T[], n: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < xs.length; i += n) out.push(xs.slice(i, i + n));
+  return out;
+}
+
+/** Rândul pomenește un titlu sau un artist din catalog? Doar pe acestea merită să le separe Claude. */
+function mentionsCatalog(text: string, catalog: Track[], known: string[]): boolean {
+  const t = ` ${fold(text)} `;
+  const needles = [...known, ...catalog.map((x) => x.title)].map(fold).filter((x) => x.length >= 4);
+  return needles.some((n) => t.includes(` ${n} `));
+}
+
 async function runMatching() {
   const state = getState();
   const known = knownArtists(state.catalog);
@@ -145,12 +166,16 @@ async function runMatching() {
   const { matches, needsSplit } = matchRows(fresh, state.catalog);
 
   // Rânduri în care artistul și titlul sunt lipite și nu le-am putut separa cu catalogul: Claude le separă.
-  const unmatchedSplit = needsSplit.filter((r) => !matches.some((m) => m.rowId === r.id));
-  if (unmatchedSplit.length > 0) {
+  const matchedRows = new Set(matches.map((m) => m.rowId));
+  const unmatchedSplit = needsSplit
+    .filter((r) => !matchedRows.has(r.id) && mentionsCatalog(r.rawTitle, state.catalog, known))
+    .slice(0, AI_MAX_ROWS);
+  if (needsSplit.length > 0) log("info", `${needsSplit.length} rânduri fără artist; ${unmatchedSplit.length} pomenesc catalogul și merg la Claude`);
+  for (const batch of chunks(unmatchedSplit, AI_BATCH)) {
     try {
-      const split = await splitArtistTitle(unmatchedSplit.map((r) => ({ id: r.id, text: r.rawTitle })), known);
+      const split = await splitArtistTitle(batch.map((r) => ({ id: r.id, text: r.rawTitle })), known);
       for (const s of split) {
-        const row = unmatchedSplit.find((r) => r.id === s.id);
+        const row = batch.find((r) => r.id === s.id);
         if (!row) continue;
         const n = { title: s.title, artists: s.artists, featured: s.featured, version: s.version ?? undefined };
         const [best] = bestCandidates(row, n, state.catalog);
@@ -172,17 +197,17 @@ async function runMatching() {
   }
 
   // Stratul 3: Claude decide cazurile nesigure.
-  const pending = matches.filter((m) => m.status === "pending");
-  if (pending.length > 0) {
+  const pending = matches.filter((m) => m.status === "pending").slice(0, AI_MAX_ROWS);
+  for (const batch of chunks(pending, AI_BATCH)) {
     try {
       const verdicts = await adjudicate(
-        pending.map((m) => {
+        batch.map((m) => {
           const row = state.rows.find((r) => r.id === m.rowId)!;
           const t = state.catalog.find((x) => x.id === m.trackId)!;
           return {
             id: m.id,
-            row: { title: row.rawTitle, artist: row.rawArtist, isrc: row.isrc, broadcaster: row.broadcaster },
-            track: { title: t.title, artists: t.artists, featured: t.featured, version: t.version, isrc: t.isrc },
+            row: { title: row.rawTitle, artist: row.rawArtist, authors: row.rawAuthor, isrc: row.isrc, broadcaster: row.broadcaster },
+            track: { title: t.title, artists: t.artists, featured: t.featured, version: t.version, isrc: t.isrc, writers: t.writers?.map((w) => w.name) },
             fuzzyScore: m.score,
           };
         }),
