@@ -69,12 +69,15 @@ export interface UnidentifiedRow {
   ogc: string;
   country: string;
   rightType: RightType;
+  ref?: string; // ID-ul rândului în lista OGC
   rawTitle: string;
   rawArtist?: string;
+  rawAuthor?: string; // autori / textieri, în listele de opere (UCMR-ADA)
   isrc?: string;
   broadcaster?: string;
   plays?: number;
   hours?: number;
+  durationSec?: number;
   amount?: number;
   currency?: string;
   period?: string;

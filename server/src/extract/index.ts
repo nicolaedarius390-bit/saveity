@@ -4,6 +4,10 @@ import Papa from "papaparse";
 import { extractPdfRows } from "../ai.js";
 import type { SourceFormat } from "../types.js";
 import { rowsFromTable, type RawRow } from "./columns.js";
+import { pdfTable } from "./pdfTable.js";
+
+/** Peste atâtea pagini nu trimitem PDF-ul la Claude: trebuie să aibă tabel cu text. */
+const MAX_AI_PDF_PAGES = 20;
 
 export interface Extracted {
   rows: RawRow[];
@@ -47,9 +51,22 @@ export function fromCsv(text: string): Extracted {
 }
 
 export async function fromPdf(buf: Buffer, hint: string): Promise<Extracted> {
+  // 1. PDF cu text și tabel: îl citim din coordonate, fără AI (exact, rapid, gratuit).
+  const { table, pages } = await pdfTable(buf);
+  if (table) {
+    const rows = rowsFromTable([table.header, ...table.rows.map((r) => r.cells)]).map((r) => ({
+      ...r,
+      page: table.rows[r.row - 2]?.page,
+      row: r.row - 1,
+    }));
+    if (rows.length > 0) return { rows };
+  }
+  // 2. Scanat sau fără antet recunoscut: îl citește Claude (doar PDF-uri mici).
+  if (pages > MAX_AI_PDF_PAGES) throw new Error(`PDF de ${pages} pagini fără tabel recunoscut; prea mare pentru citirea cu AI`);
   const out = await extractPdfRows(buf, hint);
   return {
     rows: out.rows.map((r, i) => ({
+      ref: r.ref ?? undefined,
       title: r.title,
       artist: r.artist ?? undefined,
       isrc: r.isrc ?? undefined,

@@ -1,0 +1,31 @@
+[
+  {
+    "id": "m_doc_286165592c66a9d4_0_5_t_ROSIM2500001",
+    "same": true,
+    "confidence": 0.9,
+    "reasons": [
+      "Titlul este identic, diferă doar majusculele",
+      "„Ina” pare o greșeală de tipar pentru „INNA”",
+      "Radio ZU este un post românesc, deci difuzarea unei piese INNA e plauzibilă"
+    ]
+  },
+  {
+    "id": "m_doc_286165592c66a9d4_0_6_t_ROSIM2500005",
+    "same": false,
+    "confidence": 0.85,
+    "reasons": [
+      "Titlul este identic, dar artistul diferă complet („Alt Artist” față de Irina Rimes)",
+      "„Visele” este un titlu comun, deci poate fi o altă piesă"
+    ]
+  },
+  {
+    "id": "m_doc_838a356e70ee61ec_0_2_t_ROSIM2500001",
+    "same": true,
+    "confidence": 0.6,
+    "reasons": [
+      "Același artist și același titlu de bază",
+      "Un radio edit este de obicei o versiune scurtată a aceleiași înregistrări, nu un remix",
+      "Totuși, un radio edit poate avea un ISRC separat, deci trebuie verificat"
+    ]
+  }
+]

@@ -10,9 +10,11 @@ fonograme neidentificate ale OGC-urilor și pregătește revendicarea înainte s
 Flux:
 
 1. **Crawler**: parcurge site-urile OGC (`data/sources.json`) și găsește listele publice (HTML, Excel, PDF).
-2. **Scraper**: scoate rândurile din fiecare document. Fiecare rând păstrează URL, pagină și rând.
+2. **Scraper**: scoate rândurile din fiecare document. Fiecare rând păstrează URL, pagină, rând și ID-ul din listă.
+   PDF-urile cu text (ex. lista UCMR-ADA de 181 de pagini) se citesc din coordonatele textului, fără AI; Claude citește doar PDF-uri scanate mici.
 3. **Normalizare**: număr de la început, versiune (A Cappella, Remix, Live), diacritice ş/ș ţ/ț, feat., chirilică.
-4. **Potrivire în 3 straturi**: ISRC (exact sau 1 caracter diferit) → fuzzy pe titlu și artiști → Claude pentru scorurile 0,6–0,9.
+4. **Potrivire în 3 straturi**: ISRC (exact sau 1 caracter diferit) → fuzzy pe titlu, artiști și autori → Claude pentru scorurile 0,6–0,9.
+   Listele reale au mii de rânduri, majoritatea fără interpret: un rând doar cu titlu nu e niciodată automat, iar la Claude merg doar rândurile care pomenesc catalogul (max. 150 pe scanare, în loturi de 30).
    - peste 0,9: potrivire automată;
    - 0,6–0,9: un om confirmă dintr-un click.
 5. **Valoare și termen**: suma din listă × cotă, sau estimare din ipoteze afișate în UI; termen pe țară (`data/deadline-rules.json`).
@@ -21,6 +23,13 @@ Flux:
 Vederi: **Label** (tot catalogul) și **Artist** (doar piesele și cota lui, alertă pentru feat-urile nerevendicate).
 
 Ecrane: Panou · Potriviri · Confirmare · Cereri · Termene.
+
+## Date reale
+
+- `data/lists/ucmr-ada_neidentificate_2026-160.pdf`: lista UCMR-ADA de opere muzicale neidentificate, distribuția 2026-160
+  (cablu ProTV International, T1 2026), 181 de pagini, 3.430 de rânduri. Coloane: ID, titlu, autor, interpret, textier, producător,
+  emisiune, minute, secunde, execuții, post. Conține piese Irina Rimes („5 Chiperi”, „Hutulca”, „Doina Doina” cu interpretul scris „Irima Rimes”).
+- De făcut: URL-ul public al listei și data publicării (acum e data creării PDF-ului, 3 iul. 2026); catalogul real, ca să apară potrivirile pe lista reală.
 
 ## Momentul „wow” din demo
 
@@ -54,6 +63,7 @@ piesele Global Records găsite, cu suma și zilele rămase. Rezultatul e salvat 
 
 ## Declarație tool-uri și librării
 
-- AI: Claude Code (asistență la scrierea codului), Claude API `claude-opus-5-5` (extragere PDF, separare artist/titlu, decizie pe potriviri, scrisoarea de însoțire).
-- Server: Node, TypeScript, Hono, cheerio, exceljs, papaparse, pdf-lib, zod, @anthropic-ai/sdk.
+- AI: Claude Code (asistență la scrierea codului și, prin `claude -p` pe abonament, toate apelurile AI din aplicație), model `claude-opus-5-5`
+  (extragere PDF scanat, separare artist/titlu, decizie pe potriviri, scrisoarea de însoțire).
+- Server: Node, TypeScript, Hono, cheerio, exceljs, papaparse, pdf-lib, pdfjs-dist, zod.
 - Web: React, Vite, Tailwind CSS, react-router.
