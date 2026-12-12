@@ -1,6 +1,6 @@
-import type { Claim, Deadline, MatchView, ScanStatus, Summary } from "../../server/src/types";
+import type { Claim, Deadline, MatchView, PriorClaim, ScanStatus, Summary } from "../../server/src/types";
 
-export type { Claim, Deadline, MatchView, ScanStatus, Summary };
+export type { Claim, Deadline, MatchView, PriorClaim, ScanStatus, Summary };
 
 export interface Assumptions {
   currency: string;
@@ -49,6 +49,19 @@ export const api = {
   assumptions: () => req<Assumptions>("/assumptions"),
   saveAssumptions: (a: Assumptions) => req<Assumptions>("/assumptions", { method: "PUT", body: JSON.stringify(a) }),
   reset: () => req("/reset", { method: "POST" }),
+  ogcs: () => req<string[]>("/ogcs"),
+  priorClaims: (artist?: string) => req<PriorClaim[]>(`/prior-claims${q(artist)}`),
+  deletePriorClaim: (id: string) => req(`/prior-claims/${id}`, { method: "DELETE" }),
+  uploadPriorClaim: async (file: File, ogc?: string, artist?: string) => {
+    const body = new FormData();
+    body.append("file", file);
+    if (ogc) body.append("ogc", ogc);
+    if (artist) body.append("artist", artist);
+    const res = await fetch("/api/prior-claims", { method: "POST", body });
+    const json = (await res.json()) as PriorClaim & { error?: string; duplicate?: boolean };
+    if (!res.ok) throw new Error(json.error ?? `${res.status}`);
+    return json;
+  },
   catalogCsvUrl: "/api/catalog.csv",
   importCatalog: async (file: File, replace: boolean) => {
     const body = new FormData();

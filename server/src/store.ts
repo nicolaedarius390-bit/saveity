@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Claim, Match, SourceDocument, Track, UnidentifiedRow } from "./types.js";
+import type { Claim, Match, PriorClaim, SourceDocument, Track, UnidentifiedRow } from "./types.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const DATA_DIR = path.resolve(here, "../../data");
@@ -23,6 +23,8 @@ export interface State {
   rows: UnidentifiedRow[];
   matches: Match[];
   claims: Claim[];
+  /** cereri depuse deja (PDF încărcat); doar piesele recunoscute, fără textul PDF-ului */
+  priorClaims: PriorClaim[];
 }
 
 let state: State | null = null;
@@ -34,12 +36,14 @@ export function initialState(): State {
     rows: [],
     matches: [],
     claims: [],
+    priorClaims: [],
   };
 }
 
 export function getState(): State {
   if (!state) {
     state = fs.existsSync(STATE_FILE) ? (JSON.parse(fs.readFileSync(STATE_FILE, "utf8")) as State) : initialState();
+    state.priorClaims ??= [];
   }
   return state;
 }

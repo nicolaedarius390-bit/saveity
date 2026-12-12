@@ -8,7 +8,8 @@ export default function Confirmare() {
   const [rows, setRows] = useState<MatchView[]>([]);
 
   useEffect(() => {
-    api.matches(artist, "pending").then(setRows);
+    // piesele revendicate deja printr-o cerere veche nu mai trebuie confirmate
+    api.matches(artist, "pending").then((r) => setRows(r.filter((m) => !m.priorClaimId)));
   }, [artist, version]);
 
   async function act(id: string, ok: boolean) {

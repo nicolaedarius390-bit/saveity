@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, fmtMoney, type Claim, type MatchView } from "../api";
+import { api, fmtMoney, type Claim, type MatchView, type PriorClaim } from "../api";
 import { useView } from "../App";
 import { AiTag, DaysLeft, Empty, TrackCell } from "../components/ui";
 
@@ -13,7 +13,8 @@ export default function Cereri() {
     Promise.all([api.matches(artist), api.claims()]).then(([m, c]) => {
       setClaims(c);
       const claimed = new Set(c.filter((x) => !artist || x.holder === artist).flatMap((x) => x.matchIds));
-      setReady(m.filter((x) => (x.status === "auto" || x.status === "confirmed") && !claimed.has(x.id)));
+      // piesele din cererile depuse deja nu intră în cererea nouă
+      setReady(m.filter((x) => (x.status === "auto" || x.status === "confirmed") && !claimed.has(x.id) && !x.priorClaimId));
     });
   }, [artist, version]);
 
@@ -42,6 +43,8 @@ export default function Cereri() {
           {busy ? "Generez…" : `Generează ${ready.length} ${ready.length === 1 ? "cerere" : "cereri"}`}
         </button>
       </header>
+
+      <PriorClaims />
 
       {visible.length === 0 ? (
         <Empty>Nicio cerere încă. Confirmă potrivirile, apoi generează.</Empty>
@@ -88,5 +91,102 @@ function ClaimCard({ c, onChange }: { c: Claim; onChange: () => void }) {
         )}
       </div>
     </div>
+  );
+}
+
+/** Cereri depuse deja: PDF-ul vechi se citește în cod (fără AI, poate avea date personale), iar piesele din el sunt sărite. */
+function PriorClaims() {
+  const { artist, version, bump } = useView();
+  const [list, setList] = useState<PriorClaim[]>([]);
+  const [ogcs, setOgcs] = useState<string[]>([]);
+  const [ogc, setOgc] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ text: string; error?: boolean }>();
+
+  useEffect(() => {
+    api.priorClaims(artist).then(setList);
+    api.ogcs().then(setOgcs);
+  }, [artist, version]);
+
+  async function upload(file: File) {
+    setBusy(true);
+    setMsg(undefined);
+    try {
+      const pc = await api.uploadPriorClaim(file, ogc || undefined, artist);
+      setMsg({
+        text: pc.duplicate
+          ? `„${pc.fileName}” e deja încărcată.`
+          : pc.hits.length === 0
+            ? `${pc.ogc}: n-am recunoscut nicio piesă din catalog în „${pc.fileName}”.`
+            : `${pc.ogc}: ${pc.hits.length} ${pc.hits.length === 1 ? "piesă revendicată deja" : "piese revendicate deja"}; nu mai intră în cereri noi.`,
+        error: !pc.duplicate && pc.hits.length === 0,
+      });
+      bump();
+    } catch (e) {
+      setMsg({ text: (e as Error).message, error: true });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="card space-y-3 p-5">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="font-semibold">Cereri depuse deja</h2>
+          <p className="mt-1 text-xs text-muted">
+            Încarcă PDF-ul unei cereri vechi {artist ? `a lui ${artist}` : "a labelului"}. Piesele din ea nu mai intră în cererile noi la
+            același organism. PDF-ul se citește local, nu ajunge la AI, și nu îl păstrăm: rămân doar piesele recunoscute.
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <select className="rounded-lg border border-line bg-ink px-2 py-1.5 text-sm" value={ogc} onChange={(e) => setOgc(e.target.value)}>
+            <option value="">Organism: din PDF</option>
+            {ogcs.map((o) => (
+              <option key={o}>{o}</option>
+            ))}
+          </select>
+          <label className={`btn-ghost cursor-pointer ${busy ? "pointer-events-none opacity-50" : ""}`}>
+            {busy ? "Citesc…" : "Încarcă PDF"}
+            <input
+              type="file"
+              accept="application/pdf,.pdf"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = "";
+                if (f) void upload(f);
+              }}
+            />
+          </label>
+        </div>
+      </div>
+      {msg && <p className={`text-xs ${msg.error ? "text-warn" : "text-accent"}`}>{msg.text}</p>}
+      {list.length > 0 && (
+        <ul className="space-y-2 text-sm">
+          {list.map((pc) => (
+            <li key={pc.id} className="rounded-lg border border-line p-3">
+              <div className="flex items-center justify-between">
+                <span>
+                  <span className="font-medium">{pc.ogc}</span> <span className="text-muted">· {pc.fileName} · {pc.hits.length} piese</span>
+                </span>
+                <button
+                  className="text-xs text-muted hover:text-slate-200"
+                  onClick={() => api.deletePriorClaim(pc.id).then(bump)}
+                  title="Piesele din ea intră din nou în cererile noi"
+                >
+                  Șterge
+                </button>
+              </div>
+              {pc.hits.length > 0 && (
+                <div className="mt-1 text-xs text-muted">
+                  {pc.hits.map((h) => `${h.evidence} (p. ${h.page})`).join(" · ")}
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

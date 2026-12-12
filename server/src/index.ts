@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { exportCatalogCsv, importCatalogCsv, mergeCatalog } from "./catalog.js";
 import { buildClaimText, claimPdf, holderFor } from "./claims.js";
 import { runScan, scan } from "./pipeline.js";
+import { coveringPriorClaim, parsePriorClaim, priorClaimsFor } from "./priorClaims.js";
 import { fetchCatalog } from "./spotify.js";
 import { getState, readJson, resetState, saveState, writeJson } from "./store.js";
 import type { Claim, MatchView, SourceSeed, Summary, Track } from "./types.js";
@@ -21,17 +22,21 @@ function matchViews(artist?: string): MatchView[] {
   const a = loadAssumptions();
   const rules = loadDeadlineRules();
   return s.matches
-    .map((m) => {
-      const row = s.rows.find((r) => r.id === m.rowId)!;
-      const track = s.catalog.find((t) => t.id === m.trackId)!;
-      return { ...m, row, track, estimate: estimate(row, track, a), deadline: deadlineFor(row, rules) };
+    .map((m): MatchView | null => {
+      const row = s.rows.find((r) => r.id === m.rowId);
+      const track = s.catalog.find((t) => t.id === m.trackId);
+      if (!row || !track) return null;
+      const prior = coveringPriorClaim(s.priorClaims, track.id, row.ogc, artist);
+      return { ...m, row, track, estimate: estimate(row, track, a), deadline: deadlineFor(row, rules), priorClaimId: prior?.id };
     })
-    .filter((v) => v.row && v.track && (!artist || isArtistOf(v.track, artist)));
+    .filter((v): v is MatchView => !!v && (!artist || isArtistOf(v.track, artist)));
 }
 
 app.get("/summary", (c) => {
   const artist = c.req.query("artist") || undefined;
-  const views = matchViews(artist).filter((v) => v.status !== "rejected");
+  const all = matchViews(artist).filter((v) => v.status !== "rejected");
+  // Piesele revendicate deja (cerere veche încărcată) nu mai sunt bani de găsit.
+  const views = all.filter((v) => !v.priorClaimId);
   const claims = getState().claims;
   const byKey = new Map<string, Summary["byCountry"][number]>();
   for (const v of views) {
@@ -56,6 +61,7 @@ app.get("/summary", (c) => {
     foundHigh: views.reduce((s, v) => s + v.estimate.high, 0),
     currency: loadAssumptions().currency,
     matches: views.length,
+    alreadyClaimed: all.length - views.length,
     pending: views.filter((v) => v.status === "pending").length,
     expiringSoon: views.filter((v) => v.deadline.daysLeft != null && v.deadline.daysLeft < 30).length,
     byCountry: [...byKey.values()].sort((x, y) => y.high - x.high),
@@ -101,6 +107,8 @@ app.post("/claims", async (c) => {
     if (!m || m.status === "rejected" || m.status === "pending") continue;
     const row = s.rows.find((r) => r.id === m.rowId)!;
     const track = s.catalog.find((t) => t.id === m.trackId)!;
+    // Revendicată deja printr-o cerere veche: nu intră în cererea nouă și nici în scrisoarea AI.
+    if (coveringPriorClaim(s.priorClaims, track.id, row.ogc, body.artist)) continue;
     const { holder, role } = holderFor(m, row.rightType, body.artist);
     if (s.claims.some((cl) => cl.matchIds.includes(m.id) && cl.holder === holder)) continue;
     const claim: Claim = {
@@ -143,6 +151,45 @@ app.get("/claims/:id/pdf", async (c) => {
   return new Response(Buffer.from(bytes), {
     headers: { "content-type": "application/pdf", "content-disposition": `inline; filename="cerere-${cl.ogc}-${cl.id}.pdf"` },
   });
+});
+
+/** Cererile depuse deja, în vederea curentă (Label sau artistul ales). */
+app.get("/prior-claims", (c) => c.json(priorClaimsFor(getState().priorClaims, c.req.query("artist") || undefined)));
+
+/** PDF-ul unei cereri depuse deja (multipart: file, ogc opțional, artist opțional). Se citește în cod, nu cu AI. */
+app.post("/prior-claims", async (c) => {
+  const body = await c.req.parseBody();
+  const file = body["file"];
+  if (!(file instanceof File)) return c.json({ error: "lipsește fișierul (câmpul „file”)" }, 400);
+  if (file.size > 30 * 1024 * 1024) return c.json({ error: "fișier prea mare (max. 30 MB)" }, 400);
+  const str = (k: string) => (typeof body[k] === "string" && (body[k] as string).trim()) || undefined;
+  const s = getState();
+  const knownOgcs = [...new Set([...readJson<SourceSeed[]>("sources.json").map((x) => x.ogc), ...s.sources.map((x) => x.ogc)])];
+  const { claim, error } = await parsePriorClaim(
+    Buffer.from(await file.arrayBuffer()),
+    { fileName: file.name, ogc: str("ogc"), artist: str("artist"), knownOgcs },
+    s.catalog,
+  );
+  if (!claim) return c.json({ error }, 400);
+  const dup = s.priorClaims.find((pc) => pc.hash === claim.hash && pc.ogc === claim.ogc && pc.artist === claim.artist);
+  if (dup) return c.json({ ...dup, duplicate: true });
+  s.priorClaims.push(claim);
+  saveState();
+  return c.json(claim);
+});
+
+app.delete("/prior-claims/:id", (c) => {
+  const s = getState();
+  const before = s.priorClaims.length;
+  s.priorClaims = s.priorClaims.filter((pc) => pc.id !== c.req.param("id"));
+  if (s.priorClaims.length === before) return c.json({ error: "cerere veche inexistentă" }, 404);
+  saveState();
+  return c.json({ ok: true });
+});
+
+app.get("/ogcs", (c) => {
+  const s = getState();
+  return c.json([...new Set([...readJson<SourceSeed[]>("sources.json").map((x) => x.ogc), ...s.sources.map((x) => x.ogc)])].sort());
 });
 
 app.post("/scan", async (c) => {

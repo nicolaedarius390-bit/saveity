@@ -65,7 +65,10 @@ export default function Potriviri() {
                       {m.estimate.basis === "assumption" && <div className="text-[10px] text-muted">estimare</div>}
                     </td>
                     <td><DaysLeft d={m.deadline} /></td>
-                    <td><span className={`tag ${STATUS[m.status][1]}`}>{STATUS[m.status][0]}</span></td>
+                    <td>
+                      <span className={`tag ${STATUS[m.status][1]}`}>{STATUS[m.status][0]}</span>
+                      {m.priorClaimId && <div className="mt-1"><span className="tag bg-white/5 text-muted" title="Piesa e într-o cerere depusă deja la acest organism (vezi Cereri)">revendicat deja</span></div>}
+                    </td>
                   </tr>
                   {open === m.id && (
                     <tr>

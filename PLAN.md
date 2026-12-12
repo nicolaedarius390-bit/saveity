@@ -75,8 +75,9 @@ data/catalog.json ◄── Spotify / import CSV                                
 | POST/GET | `/scan` | pornește scanarea / starea + jurnalul | ✅ |
 | GET | `/catalog`, `/artists` | catalogul și artiștii | ✅ |
 | POST | `/catalog/sync` | catalog din Spotify | 🟡 netestat |
-| POST | `/catalog/import` | catalog din CSV | ⬜ F2 |
+| POST | `/catalog/import` | catalog din CSV | ✅ |
 | POST | `/lists/upload` | listă încărcată din UI | ⬜ F3 |
+| GET/POST/DELETE | `/prior-claims` | cereri depuse deja (PDF vechi) | ✅ |
 | GET | `/sources` | site-urile și documentele găsite | ✅ |
 | GET/PUT | `/assumptions` | ipotezele de calcul | ✅ |
 | GET | `/deadline-rules` | regulile de termen | ✅ |
@@ -207,8 +208,8 @@ Praguri: ≥ 0,9 automat · 0,6–0,9 confirmare umană · sub 0,6 ignorat.
 Rezultat pe lista reală cu catalogul fictiv: 0 potriviri false (înainte de corecție: 2.113). Teste: 15 în `server/test/match.test.ts`.
 
 **Rămas:**
-- ⬜ (30 min) Index pe titlu pliat ca să nu comparăm fiecare rând cu tot catalogul: la un catalog de 2.000 de piese × 3.430 de rânduri
-  sunt ~7 milioane de comparații JW (câteva secunde). Prefiltru: rândul și piesa au cel puțin un cuvânt de ≥ 3 litere în comun.
+- ✅ (12 dec, Darius) Prefiltru `CatalogIndex` în `match.ts`: un rând se compară doar cu piesele cu un început de cuvânt comun
+  (3 litere). 69.000 de rânduri în 1,5 s cu catalogul actual; aceleași potriviri ca fără prefiltru.
 - ⬜ (15 min) Rândurile duplicate (aceeași piesă, ID-uri consecutive) se grupează în UI: „5 Chiperi × 2 difuzări”.
 
 ### F7. Valoare și termen 🟡
@@ -243,7 +244,7 @@ titular, tip drept, cotă, valoare, termen, piesele cu ISRC, scrisoarea de înso
 1. ⬜ (Dev A, 45 min) **O cerere per titular + OGC + listă**, cu toate piesele găsite (tipul `Claim` are deja `matchIds[]`).
    În `POST /api/claims`: grupează potrivirile după `(holder, ogc, sourceId)`; valoarea = suma estimărilor; termenul = cel mai apropiat.
    Scrisoarea primește toate piesele.
-2. ⬜ (Dev A, 30 min) **Diacritice în PDF**: `@pdf-lib/fontkit` + un TTF liber (Noto Sans sau DejaVu Sans) în `data/fonts/`;
+2. ✅ (12 dec, Darius) **Diacritice în PDF**: `@pdf-lib/fontkit` + un TTF liber (Noto Sans sau DejaVu Sans) în `data/fonts/`;
    scoatem funcția `ascii()`. De declarat în lista de librării.
 3. ⬜ (Design + pitch găsește formularele, Dev A le copiază structura, 1,5 h) **Formularul fiecărui OGC**: câmpurile din
    formularele publice UCMR-ADA / UPFR / CREDIDAM, într-un fișier `data/forms/<ogc>.json`
@@ -253,6 +254,12 @@ titular, tip drept, cotă, valoare, termen, piesele cu ISRC, scrisoarea de înso
 5. ⬜ (Dev A, 15 min) `GET /api/claims/:id/csv`: anexa ca tabel (ID OGC, titlu pe listă, piesă, ISRC, autori) pentru
    OGC-urile care cer Excel.
 6. Datele titularului (adresă, CNP, IBAN) **nu** le cerem și nu le trimitem la Claude: în PDF rămân câmpuri goale de completat de mână.
+7. ✅ (12 dec) **Cereri depuse deja**: pe ecranul Cereri se încarcă PDF-ul unei cereri vechi (`POST /api/prior-claims`,
+   `server/src/priorClaims.ts`). Piesele se recunosc în cod, fără AI (PDF-ul are de obicei CNP/IBAN): după ISRC, altfel după
+   titlu + artist/autor pe linie (titlurile lungi ajung singure), cu versiunea respectată. OGC-ul se ia din PDF sau se alege.
+   Piesa e sărită la cererile noi doar la același OGC și în aceeași vedere (Label / artistul); nu intră nici în sumele de pe Panou,
+   iar în Potriviri are eticheta „revendicat deja”. Din PDF păstrăm doar piesele recunoscute. `npm run reset` le șterge.
+   Nu merge pe PDF-uri scanate (fără text).
 
 ### F9. Vederile Label și Artist ✅ / 🟡
 
@@ -371,3 +378,86 @@ Plan B: `AI_OFFLINE=1` + `demo-state.json`; plan C: video.
 - Server: Node, TypeScript, Hono, cheerio, exceljs, papaparse, pdf-lib, pdfjs-dist, zod.
 - Web: React, Vite, Tailwind CSS, react-router.
 - De adăugat când intră: @pdf-lib/fontkit, fontul TTF (licență OFL).
+
+---
+
+## 10. Checklist
+
+Toți pașii din plan, într-un singur loc. **Când termini un pas, îl bifezi aici (`[x]`, cu data și cine l-a făcut)** și
+actualizezi starea din secțiunea funcției (⬜ → ✅). Un pas nou intră aici în momentul în care îl adaugi în plan.
+
+### F1. Citirea listelor
+- [x] HTML, Excel, CSV, PDF cu text (pe coordonate), PDF scanat prin Claude
+- [x] Rândurile rupte între pagini lipite la loc (lista 2026-160: 3.431 de rânduri)
+- [ ] (opțional) Coloana „Emisiune” ca dovadă suplimentară
+
+### F2. Catalogul labelului
+- [x] Import CSV: `POST /api/catalog/import`, `npm run catalog:import`, butoanele de pe Panou (12 dec)
+- [ ] Cheile Spotify în `.env` și `POST /api/catalog/sync` rulat o dată
+- [ ] Piesele Global Records reale în `data/catalog.csv`, cu ISRC
+- [ ] Autorii (`writers`) completați pentru piesele din demo
+- [ ] Verificat dacă „5 Chiperi”, „Hutulca”, „Doina Doina” sunt lansări Global Records
+- [ ] Criteriu de gata: „5 Chiperi” se potrivește automat, „Irima Rimes” ajunge la Confirmare
+
+### F3. Încărcarea unei liste din UI
+- [ ] `POST /api/lists/upload` + `ingestBuffer` comun cu `ingestLocalLists`
+- [ ] Zona „Trage aici lista OGC” pe Panou, cu formularul mic (OGC, țară, tip drept, data publicării)
+
+### F4. Crawler-ul
+- [x] Sursa UCMR-ADA activă (`download.php?cod=`, luna publicării, cele mai noi 3 liste)
+- [ ] Descărcările mari UCMR-ADA (2026-271 cade cu `terminated`): reîncercare cu `Range` sau limită de mărime
+- [ ] Pagina cu listele UPFR în `sources.json`
+- [ ] Pagina cu listele CREDIDAM în `sources.json`
+- [ ] Data publicării din `Last-Modified`
+- [ ] Test manual: crawl-ul găsește 2026-160 fără să o dubleze
+
+### F5. Normalizare
+- [x] Număr de la început, versiune, feat., artist lipit, pliere (diacritice, chirilică)
+- [ ] (opțional) „Magnat & Feoctist” tratat ca un singur act
+
+### F6. Potrivire
+- [x] Cele 3 straturi (ISRC, fuzzy, Claude) și pragurile
+- [x] Prefiltrul `CatalogIndex` (12 dec, Darius)
+- [ ] Rândurile duplicate grupate în UI („5 Chiperi × 2 difuzări”)
+
+### F7. Valoare și termen
+- [x] Valoare din listă sau estimare din ipoteze; termen din `deadline-rules.json`
+- [ ] Tarife credibile TV/cablu la UCMR-ADA
+- [ ] Câmp `tvRate` separat de radio
+- [ ] Articolele de lege verificate; nota „de verificat” scoasă
+
+### F8. Cereri de revendicare
+- [ ] O cerere per titular + OGC + listă, cu toate piesele
+- [x] Diacritice în PDF (`@pdf-lib/fontkit` + Noto Sans, `server/assets/fonts/`) (12 dec, Darius)
+- [ ] Formularul fiecărui OGC (`data/forms/<ogc>.json`); UCMR-ADA: declarația se generează pe platforma pentru membri
+- [ ] Ecranul Cereri: o carte per cerere, lista pieselor, suma totală, PDF / Aprob / Export CSV
+- [ ] `GET /api/claims/:id/csv`: anexa ca tabel
+- [x] Cereri depuse deja: PDF vechi încărcat, piesele din el sărite la cererile noi (12 dec)
+
+### F9. Vederile Label și Artist
+- [x] Comutatorul și `?artist=` pe toate rutele
+- [x] Alerta feat.
+- [ ] Filtrul pe artist cu `fold()` în loc de `toLowerCase`
+
+### F10. Ecranele
+- [ ] Panou: numărul de rânduri citite, animat în timpul scanării
+- [ ] Potriviri: filtru pe OGC, căutare
+- [ ] Confirmare: scurtături Y/N, „confirmă toate pentru piesa X”
+
+### F11. Demo fără internet
+- [ ] Scriptul `npm run warm` (reset → scanare cu AI → cereri)
+- [ ] Cache-ul AI pus în git
+- [ ] `data/demo-state.json` și `POST /api/reset?demo=1`
+- [ ] Video de rezervă cu tot fluxul (2 min)
+
+### F12. Teste
+- [x] Normalizare, potrivire, extragere, import catalog, cereri depuse deja
+- [ ] Gruparea cererilor (F8)
+- [ ] `value.ts`: sumă din listă, estimare, regulă lipsă, `years: null`
+
+### Predare
+- [ ] Declarația de librării actualizată (`@pdf-lib/fontkit`, fontul)
+- [ ] Slide-urile
+- [ ] Scriptul demo repetat de 2–3 ori cu `AI_OFFLINE=1`
+- [ ] Commit final pe `main`, tag `v1-demo`
+- [ ] Predarea: link repo + video + slide-uri

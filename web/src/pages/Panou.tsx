@@ -63,6 +63,11 @@ export default function Panou() {
         <Stat label="De confirmat" value={s?.pending ?? "—"} warn={!!s?.pending} link="/confirmare" />
         <Stat label="Expiră în < 30 zile" value={s?.expiringSoon ?? "—"} danger={!!s?.expiringSoon} link="/termene" />
       </section>
+      {s && s.alreadyClaimed > 0 && (
+        <p className="-mt-3 text-xs text-muted">
+          {s.alreadyClaimed} {s.alreadyClaimed === 1 ? "potrivire e" : "potriviri sunt"} în cereri depuse deja (pagina Cereri) și nu intră în cifrele de mai sus.
+        </p>
+      )}
 
       {artist && s && s.featAlerts > 0 && (
         <div className="card border-warn/40 bg-warn/5 p-4 text-sm">

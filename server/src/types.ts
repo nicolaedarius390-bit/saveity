@@ -151,6 +151,27 @@ export interface Claim {
   createdAt: string;
 }
 
+/** O piesă găsită într-o cerere depusă deja. */
+export interface PriorClaimHit {
+  trackId: string;
+  by: "isrc" | "titlu";
+  /** ce s-a potrivit, scris din datele catalogului (nu textul PDF-ului, care poate avea date personale) */
+  evidence: string;
+  page: number;
+}
+
+/** O cerere depusă deja de label sau artist, încărcată ca PDF. Piesele din ea nu mai intră în cereri noi la același OGC. */
+export interface PriorClaim {
+  id: string;
+  fileName: string;
+  hash: string;
+  ogc: string;
+  /** undefined = cererea labelului (vederea Label); altfel artistul (vederea Artist) */
+  artist?: string;
+  hits: PriorClaimHit[];
+  uploadedAt: string;
+}
+
 export interface ScanEvent {
   at: string;
   kind: "crawl" | "found" | "extract" | "match" | "done" | "error" | "info";
@@ -171,6 +192,8 @@ export interface MatchView extends Match {
   track: Track;
   estimate: Estimate;
   deadline: Deadline;
+  /** id-ul cererii vechi care acoperă deja piesa la acest OGC, în vederea cerută */
+  priorClaimId?: string;
 }
 
 export interface Summary {
@@ -180,6 +203,8 @@ export interface Summary {
   foundHigh: number;
   currency: string;
   matches: number;
+  /** potriviri acoperite de cereri depuse deja; nu intră în sume și nici în celelalte numere */
+  alreadyClaimed: number;
   pending: number;
   expiringSoon: number; // sub 30 de zile
   byCountry: { country: string; ogc: string; low: number; high: number; matches: number }[];
