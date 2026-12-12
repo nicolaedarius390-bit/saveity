@@ -26,6 +26,8 @@ interface LocalList {
   publishedAt?: string;
   period?: string;
   simulated?: boolean;
+  /** Lista are măcar o potrivire cu catalogul; doar acestea intră în scanarea „mini demo”. Le marchează `npm run lists:demo`. */
+  demo?: boolean;
 }
 
 function hashOf(buf: Buffer): string {
@@ -93,13 +95,21 @@ async function ingestBuffer(buf: Buffer, l: LocalList, format: SourceFormat, rea
   return n;
 }
 
-async function ingestLocalLists() {
+async function ingestLocalLists(mini: boolean) {
   const indexFile = path.join(DATA_DIR, "lists", "index.json");
   if (!fs.existsSync(indexFile)) return;
-  const lists = readJson<LocalList[]>("lists/index.json");
+  const all = readJson<LocalList[]>("lists/index.json");
+  const lists = mini ? all.filter((l) => l.demo) : all;
+  if (mini) log("info", `mini demo: ${lists.length} din ${all.length} liste (doar cele cu piese din catalog)`);
   for (const l of lists) {
+    const file = path.join(DATA_DIR, "lists", l.file);
+    // Listele mari (zeci de MB) nu sunt în git: cine nu le are local le încarcă din UI.
+    if (!fs.existsSync(file)) {
+      log("info", `${l.file}: nu e în data/lists (listă mare, ținută în afara git-ului); o încarci din UI`);
+      continue;
+    }
     try {
-      const buf = fs.readFileSync(path.join(DATA_DIR, "lists", l.file));
+      const buf = fs.readFileSync(file);
       await ingestBuffer(buf, l, sniffFormat(buf), "listă încărcată local");
     } catch (e) {
       log("error", `${l.file}: ${(e as Error).message}`);
@@ -115,6 +125,15 @@ export interface UploadMeta {
   url?: string;
   publishedAt?: string;
   period?: string;
+}
+
+/** Intrarea din data/lists/index.json al cărei fișier are exact acest conținut (același hash). */
+function sameFileInIndex(hash: string): LocalList | undefined {
+  if (!fs.existsSync(path.join(DATA_DIR, "lists", "index.json"))) return undefined;
+  return readJson<LocalList[]>("lists/index.json").find((l) => {
+    const f = path.join(DATA_DIR, "lists", l.file);
+    return fs.existsSync(f) && hashOf(fs.readFileSync(f)) === hash;
+  });
 }
 
 /** Un nume de fișier sigur pentru data/lists (fără căi, fără caractere ciudate), unic. */
@@ -143,6 +162,11 @@ export async function runUpload(buf: Buffer, originalName: string, meta: UploadM
     const existing = getState().sources.find((s) => s.hash === hash);
     if (existing) {
       log("info", `„${originalName}” e deja în aplicație (${existing.ogc}, ${existing.title ?? existing.url})`);
+    } else if (sameFileInIndex(hash)) {
+      // Fișierul e deja în data/lists (de la o încărcare de dinainte de Resetează): nu-l mai copiem încă o dată.
+      const entry = sameFileInIndex(hash)!;
+      log("found", `${meta.ogc}: „${originalName}” e deja salvată ca ${entry.file}; o citesc de acolo`);
+      await ingestBuffer(buf, entry, format, "listă încărcată din aplicație");
     } else {
       const file = safeListName(originalName, meta.ogc);
       fs.writeFileSync(path.join(DATA_DIR, "lists", file), buf);
@@ -264,11 +288,15 @@ function chunks<T>(xs: T[], n: number): T[][] {
   return out;
 }
 
-/** Rândul pomenește un titlu sau un artist din catalog? Doar pe acestea merită să le separe Claude. */
-function mentionsCatalog(text: string, catalog: Track[], known: string[]): boolean {
+/** Rândul pomenește un titlu sau un artist din catalog? Doar pe acestea merită să le separe Claude. Acele = `catalogNeedles`. */
+function mentionsCatalog(text: string, needles: string[]): boolean {
   const t = ` ${fold(text)} `;
-  const needles = [...known, ...catalog.map((x) => x.title)].map(fold).filter((x) => x.length >= 4);
   return needles.some((n) => t.includes(` ${n} `));
+}
+
+/** Artiștii și titlurile din catalog, normalizate o singură dată (listele mari au zeci de mii de rânduri). */
+function catalogNeedles(catalog: Track[], known: string[]): string[] {
+  return [...new Set([...known, ...catalog.map((x) => x.title)].map(fold).filter((x) => x.length >= 4))];
 }
 
 async function runMatching() {
@@ -280,8 +308,9 @@ async function runMatching() {
 
   // Rânduri în care artistul și titlul sunt lipite și nu le-am putut separa cu catalogul: Claude le separă.
   const matchedRows = new Set(matches.map((m) => m.rowId));
+  const needles = catalogNeedles(state.catalog, known);
   const unmatchedSplit = needsSplit
-    .filter((r) => !matchedRows.has(r.id) && mentionsCatalog(r.rawTitle, state.catalog, known))
+    .filter((r) => !matchedRows.has(r.id) && mentionsCatalog(r.rawTitle, needles))
     .slice(0, AI_MAX_ROWS);
   if (needsSplit.length > 0) log("info", `${needsSplit.length} rânduri fără artist; ${unmatchedSplit.length} pomenesc catalogul și merg la Claude`);
   for (const batch of chunks(unmatchedSplit, AI_BATCH)) {
@@ -344,7 +373,8 @@ async function runMatching() {
   log("match", `${ok.length} potriviri noi (${ok.filter((m) => m.status === "pending").length} de confirmat)`);
 }
 
-export async function runScan(opts: { crawl: boolean }) {
+/** `mini`: doar listele locale marcate `demo` (cu piese din catalog), ca scanarea din demo să fie scurtă. */
+export async function runScan(opts: { crawl: boolean; mini?: boolean }) {
   if (scan.running) return;
   scan.running = true;
   scan.startedAt = new Date().toISOString();
@@ -352,7 +382,7 @@ export async function runScan(opts: { crawl: boolean }) {
   scan.events = [];
   scan.progress = { sources: getState().sources.length, rows: getState().rows.length };
   try {
-    await ingestLocalLists();
+    await ingestLocalLists(opts.mini ?? false);
     if (opts.crawl) await crawlSeeds();
     await runMatching();
     saveState();

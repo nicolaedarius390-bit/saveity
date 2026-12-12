@@ -1,0 +1,47 @@
+[
+  {
+    "id": "m_doc_286165592c66a9d4_0_5_t_ROSIM2500001",
+    "same": true,
+    "confidence": 0.9,
+    "reasons": [
+      "Titlul este identic",
+      "„Ina” pare o greșeală de tipar pentru INNA"
+    ]
+  },
+  {
+    "id": "m_doc_838a356e70ee61ec_0_2_t_ROSIM2500001",
+    "same": true,
+    "confidence": 0.8,
+    "reasons": [
+      "Un radio edit este de obicei înregistrarea originală, doar scurtată",
+      "Titlul și artistul se potrivesc"
+    ]
+  },
+  {
+    "id": "m_doc_5d0452540432a3ec_18_387_t_ROGRA1800520",
+    "same": true,
+    "confidence": 0.75,
+    "reasons": [
+      "Lista de opere: titlul și autorii (inclusiv Irina Rimes) se potrivesc",
+      "Interpretul diferă (Minelli), dar opera este aceeași"
+    ]
+  },
+  {
+    "id": "m_doc_5d0452540432a3ec_27_584_t_BEIW12300399",
+    "same": false,
+    "confidence": 0.85,
+    "reasons": [
+      "Titlurile diferă: Break vs Freak",
+      "Autorul Tchami nu apare în piesa din catalog"
+    ]
+  },
+  {
+    "id": "m_doc_0003d20ea769153e_963_26261_t_ROGRA2400212",
+    "same": true,
+    "confidence": 0.9,
+    "reasons": [
+      "Toți cei trei artiști se potrivesc, diferă doar diacriticele",
+      "„Original Mix” este versiunea de bază"
+    ]
+  }
+]

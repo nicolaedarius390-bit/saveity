@@ -458,6 +458,7 @@ numi scurt: „F2.B” = al doilea pas din F2. Un pas nou se adaugă la final, c
 - [ ] **B.** Cache-ul AI pus în git (după `npm run warm` rulat cu AI pornit)
 - [x] **C.** `data/demo-state.json` și `POST /api/reset?demo=1`, buton „Resetează la demo” pe Panou (12 dec, Darius)
 - [ ] **D.** Video de rezervă cu tot fluxul (2 min)
+- [x] **E.** Mini demo: bifa „mini demo” pe Panou și `npm run warm -- --mini` scanează doar listele marcate `demo` în `data/lists/index.json` (cele cu potriviri în catalog; `npm run lists:demo` le marchează): 5 din 10 liste, 14 s în loc de 34 s, aceleași potriviri (12 dec)
 
 ### F12. Teste
 - [x] **A.** Normalizare, potrivire, extragere, import catalog, cereri depuse deja

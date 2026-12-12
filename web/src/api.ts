@@ -58,7 +58,7 @@ export const api = {
   approveClaim: (id: string) => req(`/claims/${id}/approve`, { method: "POST" }),
   pdfUrl: (id: string) => `/api/claims/${id}/pdf`,
   csvUrl: (id: string) => `/api/claims/${id}/csv`,
-  scan: (crawl: boolean) => req("/scan", { method: "POST", body: JSON.stringify({ crawl }) }),
+  scan: (crawl: boolean, mini = false) => req("/scan", { method: "POST", body: JSON.stringify({ crawl, mini }) }),
   scanStatus: () => req<ScanStatus>("/scan"),
   artists: () => req<string[]>("/artists"),
   assumptions: () => req<Assumptions>("/assumptions"),

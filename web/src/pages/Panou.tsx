@@ -8,6 +8,7 @@ export default function Panou() {
   const [s, setS] = useState<Summary>();
   const [scan, setScan] = useState<ScanStatus>();
   const [crawl, setCrawl] = useState(false);
+  const [mini, setMini] = useState(true);
   const [showAssumptions, setShowAssumptions] = useState(false);
   const timer = useRef<number>(undefined);
 
@@ -24,7 +25,7 @@ export default function Panou() {
   }, [scan?.events.length]);
 
   async function startScan() {
-    await api.scan(crawl);
+    await api.scan(crawl, mini);
     poll();
   }
 
@@ -70,6 +71,10 @@ export default function Panou() {
           <label className="flex items-center gap-2 whitespace-nowrap text-xs text-muted">
             <input type="checkbox" checked={crawl} onChange={(e) => setCrawl(e.target.checked)} />
             crawl live pe site-urile OGC
+          </label>
+          <label className="flex items-center gap-2 whitespace-nowrap text-xs text-muted" title="Scanează doar listele în care catalogul are potriviri (marcate cu npm run lists:demo)">
+            <input type="checkbox" checked={mini} onChange={(e) => setMini(e.target.checked)} />
+            mini demo
           </label>
           <button className="btn-ghost" onClick={reset}>Resetează</button>
           <button className="btn-ghost" onClick={resetDemo} title="Încarcă starea pregătită cu npm run warm (potriviri și cereri gata)">Resetează la demo</button>

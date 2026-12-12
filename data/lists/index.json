@@ -7,7 +7,8 @@
     "url": "https://example.org/SIMULAT/upfr-fonograme-neidentificate-2023.csv",
     "publishedAt": "2024-01-05",
     "period": "2023",
-    "simulated": true
+    "simulated": true,
+    "demo": true
   },
   {
     "file": "simulat_credidam_2023.csv",
@@ -17,7 +18,8 @@
     "url": "https://example.org/SIMULAT/credidam-difuzari-neidentificate-s1-2023.csv",
     "publishedAt": "2024-03-01",
     "period": "S1 2023",
-    "simulated": true
+    "simulated": true,
+    "demo": true
   },
   {
     "file": "simulat_gvl_2022.csv",
@@ -27,7 +29,8 @@
     "url": "https://example.org/SIMULAT/gvl-nicht-identifiziert-2022.csv",
     "publishedAt": "2023-06-30",
     "period": "2022",
-    "simulated": true
+    "simulated": true,
+    "demo": true
   },
   {
     "file": "ucmr-ada_neidentificate_2026-160.pdf",
@@ -58,7 +61,8 @@
     "url": "https://ucmr-ada.ro/neidentificate/download.php?cod=2026-004",
     "publishedAt": "2026-01-01",
     "simulated": false,
-    "note": "Listă reală UCMR-ADA 2026-004, încărcată din UI; publicată în luna 2026-01 pe https://ucmr-ada.ro/membri/opere-muzicale-neidentificate/."
+    "note": "Listă reală UCMR-ADA 2026-004, încărcată din UI; publicată în luna 2026-01 pe https://ucmr-ada.ro/membri/opere-muzicale-neidentificate/.",
+    "demo": true
   },
   {
     "file": "ucmr-ada_2026-156.pdf",
@@ -69,5 +73,30 @@
     "publishedAt": "2026-06-01",
     "simulated": false,
     "note": "Listă reală UCMR-ADA 2026-156, încărcată din UI; publicată în luna 2026-06 pe https://ucmr-ada.ro/membri/opere-muzicale-neidentificate/."
+  },
+  {
+    "file": "ucmr-ada_2026-024.pdf",
+    "ogc": "UCMR-ADA",
+    "country": "RO",
+    "rightType": "author",
+    "url": "încărcată manual: 2026-024.pdf",
+    "simulated": false,
+    "demo": true
+  },
+  {
+    "file": "ucmr-ada_2026-106.pdf",
+    "ogc": "UCMR-ADA",
+    "country": "RO",
+    "rightType": "author",
+    "url": "încărcată manual: 2026-106.pdf",
+    "simulated": false
+  },
+  {
+    "file": "ucmr-ada_2026-107.pdf",
+    "ogc": "UCMR-ADA",
+    "country": "RO",
+    "rightType": "author",
+    "url": "încărcată manual: 2026-107.pdf",
+    "simulated": false
   }
 ]

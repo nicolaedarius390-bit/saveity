@@ -188,8 +188,8 @@ app.get("/ogcs", (c) => {
 });
 
 app.post("/scan", async (c) => {
-  const body = await c.req.json<{ crawl?: boolean }>().catch(() => ({ crawl: true }));
-  void runScan({ crawl: body.crawl ?? true });
+  const body = await c.req.json<{ crawl?: boolean; mini?: boolean }>().catch(() => ({ crawl: true, mini: false }));
+  void runScan({ crawl: body.crawl ?? true, mini: body.mini ?? false });
   return c.json({ started: true });
 });
 app.get("/scan", (c) => c.json(scan));

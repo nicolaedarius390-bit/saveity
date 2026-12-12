@@ -1,6 +1,7 @@
 // F11: pregătește demo-ul fără internet.
 //   npm run warm            → scanare pe listele din data/lists, potrivire cu AI, cereri cu scrisori
 //   npm run warm -- --crawl → plus crawl-ul live (descarcă listele noi; demo-state.json iese mult mai mare)
+//   npm run warm -- --mini  → doar listele marcate `demo` în data/lists/index.json (`npm run lists:demo`); rapid
 // Rezultatul: data/demo-state.json (încărcat pe scenă cu „Resetează la demo” sau POST /api/reset?demo=1)
 // și răspunsurile Claude salvate în data/cache/ai/, ca serverul să meargă apoi cu AI_OFFLINE=1.
 // Starea de lucru (data/state.json) nu se atinge.
@@ -15,6 +16,7 @@ const dataDir = path.resolve(here, "../../data");
 process.env.STATE_FILE = path.join(dataDir, "demo-state.json");
 
 const crawl = process.argv.includes("--crawl");
+const mini = process.argv.includes("--mini");
 const cacheDir = path.join(dataDir, "cache", "ai");
 const cacheCount = () => (fs.existsSync(cacheDir) ? fs.readdirSync(cacheDir).filter((f) => f.endsWith(".json")).length : 0);
 const before = cacheCount();
@@ -26,8 +28,8 @@ const { createClaims } = await import("./claims.js");
 if (process.env.AI_OFFLINE === "1") console.warn("Atenție: AI_OFFLINE=1, deci nu se adaugă nimic nou în cache. Rulează fără el.");
 
 resetState();
-console.log(`Scanez${crawl ? " (cu crawl live)" : ""}…`);
-await runScan({ crawl });
+console.log(`Scanez${crawl ? " (cu crawl live)" : ""}${mini ? " (mini demo)" : ""}…`);
+await runScan({ crawl, mini });
 
 const s = getState();
 const ready = s.matches.filter((m) => m.status === "auto" || m.status === "confirmed").map((m) => m.id);
