@@ -172,6 +172,12 @@ export async function runUpload(buf: Buffer, originalName: string, meta: UploadM
   }
 }
 
+/** Eroarea vine din limita de timp a descărcării (AbortSignal.timeout), nu din conținut. */
+export function isTimeout(e: unknown): boolean {
+  const err = e as { name?: string; message?: string; cause?: { name?: string } };
+  return err?.name === "TimeoutError" || err?.cause?.name === "TimeoutError" || /timeout|timed out/i.test(err?.message ?? "");
+}
+
 async function crawlSeeds() {
   const seeds = readJson<SourceSeed[]>("sources.json").filter((s) => s.enabled);
   for (const seed of seeds) {
@@ -187,7 +193,14 @@ async function crawlSeeds() {
     if (found.length > 0) {
       log("crawl", `${seed.ogc}: ${found.length} liste pe site, ${found.length - fresh.length} deja citite, descarc ${candidates.length} (cele mai recente)`);
     }
-    for (const c of candidates) {
+    // Un site care nu termină o descărcare nici după toate încercările e prea lent acum: nu mai așteptăm
+    // și la celelalte liste ale lui (fiecare ar mai lua ~9 minute), ca să nu blocheze restul scanării.
+    let slow = false;
+    for (const [i, c] of candidates.entries()) {
+      if (slow) {
+        log("info", `${seed.ogc}: site-ul răspunde prea încet acum; sar peste celelalte ${candidates.length - i} liste (le iau la scanarea următoare)`);
+        break;
+      }
       try {
         if (c.format !== "html") log("crawl", `${seed.ogc}: descarc „${c.linkText}” (listele mari durează până la un minut)`);
         const buf: Buffer & { lastModified?: string } = c.format === "html" ? Buffer.from(await (await fetch(c.url)).text()) : await download(c.url, { onRetry: (msg) => log("info", `${seed.ogc}: „${c.linkText}”: ${msg}`) });
@@ -234,6 +247,7 @@ async function crawlSeeds() {
         log("extract", `${seed.ogc}: ${addDocument(doc, ex)} rânduri extrase`);
       } catch (e) {
         log("error", `${seed.ogc}: ${c.url}: ${(e as Error).message}`);
+        if (isTimeout(e)) slow = true;
       }
       await new Promise((r) => setTimeout(r, 800)); // pauză între descărcări, ca la crawler
     }
