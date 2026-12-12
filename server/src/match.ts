@@ -115,7 +115,17 @@ function nameOverlap(rowNames: string[], trackNames: string[]): { score: number;
       total += 1;
       continue;
     }
-    const best = Math.max(0, ...keys.map((t) => jaroWinkler(t, k)));
+    let best = Math.max(0, ...keys.map((t) => jaroWinkler(t, k)));
+    // Nume lipite pe un rând („Irima Rimes Damian Draghici”): căutăm fiecare nume din catalog în ferestrele
+    // de cuvinte consecutive, de aceeași lungime ca numele.
+    if (best < 0.85) {
+      const words = f(r).split(" ").filter(Boolean); // ordinea reală (nameKey sortează cuvintele)
+      for (const t of keys) {
+        const n = t.split(" ").length;
+        if (n < 2 || n >= words.length) continue;
+        for (let i = 0; i + n <= words.length; i++) best = Math.max(best, jaroWinkler(t, nameKey(words.slice(i, i + n).join(" "))));
+      }
+    }
     if (best >= 0.85) {
       near.push(r);
       total += best * 0.7;
@@ -180,7 +190,8 @@ export interface Scored {
 /** Fără artist și fără autori în rând, titlul singur trebuie să fie aproape identic, și tot decide un om. */
 const TITLE_ONLY_MIN = 0.92;
 const TITLE_ONLY_SCORE = 0.7;
-const NOBODY_TITLE_MIN = 0.97;
+/** Titluri care apar la sute de artiști: fără niciun nume pe rând nu le legăm de nicio piesă. */
+const GENERIC_TITLES = new Set(["intro", "outro", "interlude", "skit", "untitled", "bonus track", "prelude", "reprise", "instrumental", "theme", "jingle"]);
 
 export function scoreFuzzy(n: NormalizedText, row: UnidentifiedRow, track: Track): Scored {
   const reasons: string[] = [];
@@ -198,6 +209,10 @@ export function scoreFuzzy(n: NormalizedText, row: UnidentifiedRow, track: Track
   const rowAuthors = splitAuthors(row.rawAuthor);
   if (rowArtists.length === 0 && rowAuthors.length === 0) {
     if (versionReason) reasons.push(versionReason);
+    if (GENERIC_TITLES.has(f(n.title))) {
+      reasons.push(`titlu generic („${n.title}”) fără artist sau autor: nu e o potrivire`);
+      return { track, score: 0, layer: "fuzzy", reasons };
+    }
     reasons.push("lista nu are artist sau autor: potrivire doar pe titlu (de verificat)");
     const score = titleSim >= TITLE_ONLY_MIN && versionOk ? TITLE_ONLY_SCORE * titleSim : titleSim * 0.5;
     return { track, score, layer: "fuzzy", reasons };
@@ -234,8 +249,16 @@ export function scoreFuzzy(n: NormalizedText, row: UnidentifiedRow, track: Track
   let score = parts.reduce((s, p) => s + p.w * p.v, 0) / totalW;
   // Titlul trebuie să semene oricum: aceiași artiști pe altă piesă nu înseamnă aceeași operă.
   if (titleSim < TITLE_GATE) score = Math.min(score, REVIEW_THRESHOLD - 0.05);
-  // Rândul are nume, dar niciunul nu e al piesei: trece la confirmare doar cu titlul practic identic.
-  if (!anyPerson && titleSim < NOBODY_TITLE_MIN) score = Math.min(score, REVIEW_THRESHOLD - 0.05);
+  // Rândul are nume, dar niciunul nu e al piesei: titlul identic nu ajunge. Pe listele reale, așa arătau
+  // aproape toate potrivirile false: „Vorbește Lumea” (muzica emisiunii, autori Adela Popescu…) legată de piesa
+  // Antoniei, „Intro” de DJ Fastcut de „Intro” al lui The Motans. Când catalogul n-are autorii piesei (Deezer nu-i dă),
+  // o operă scrisă de altcineva decât interpretul se pierde aici: de completat `writers` în CSV (F2.D).
+  if (!anyPerson) score = Math.min(score, REVIEW_THRESHOLD - 0.05);
+  // ISRC diferit pe rând: altă înregistrare (altă versiune, altă lansare). Decide un om, chiar dacă restul se potrivește.
+  if (row.isrc && track.isrc && isrcDistance(row.isrc, track.isrc) > 1) {
+    score = Math.min(score, AUTO_THRESHOLD - 0.05);
+    reasons.push(`ISRC diferit (${row.isrc} pe listă, ${track.isrc} în catalog): poate fi altă înregistrare`);
+  }
   // O versiune diferită (Radio Edit vs original) e de obicei altă înregistrare, cu alt ISRC: decide un om.
   if (!versionOk) score = Math.min(score, AUTO_THRESHOLD - 0.05);
   return { track, score, layer: "fuzzy", reasons };

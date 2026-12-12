@@ -83,6 +83,26 @@ test("matchRows: același titlu, alt artist nu e potrivire automată", () => {
   assert.ok(matches.length === 0 || matches[0].status === "pending");
 });
 
+test("matchRows: titlul identic nu ajunge când numele de pe rând nu sunt ale piesei (liste reale)", () => {
+  const cat: Track[] = [
+    { id: "a1", isrc: "ROGRA1900001", title: "Vorbeste Lumea", artists: ["Antonia"], featured: [], producerShare: 100 },
+    { id: "a2", isrc: "ROGRA1900002", title: "Intro", artists: ["The Motans"], featured: [], producerShare: 100 },
+  ];
+  // UCMR-ADA: muzica emisiunii, cu autorii ei
+  assert.equal(matchRows([workRow("v1", "Vorbeste Lumea", undefined, "Adela Popescu Gabriel Coveseanu")], cat).matches.length, 0);
+  // UPFR: alt artist pe același titlu
+  assert.equal(matchRows([{ ...row("v2", "INTRO (FEAT. FRANKIE HI-NRG MC)", "DJ FASTCUT"), ogc: "UPFR", rightType: "producer" }], cat).matches.length, 0);
+  // CREDIDAM: titlu generic fără niciun nume
+  assert.equal(matchRows([row("v3", "INTRO")], cat).matches.length, 0);
+});
+
+test("matchRows: ISRC diferit pe rând → cel mult de confirmat", () => {
+  const cat: Track[] = [{ id: "b1", isrc: "ROGRA1900003", title: "Arde", artists: ["Alina Eremia"], featured: [], producerShare: 100 }];
+  const { matches } = matchRows([{ ...row("w1", "Arde", "Alina Eremia"), isrc: "FRX282510470", rightType: "producer" }], cat);
+  assert.equal(matches[0]?.status, "pending");
+  assert.ok(matches[0]!.reasons.some((r) => r.startsWith("ISRC diferit")));
+});
+
 test("matchRows: Radio Edit nu se leagă automat de original", () => {
   const { matches } = matchRows([row("r6", "Te Vas (Radio Edit)", "INNA")], catalog);
   assert.equal(matches[0]?.status, "pending");
