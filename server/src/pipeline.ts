@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { AiUnavailable, adjudicate, classifyDocument, splitArtistTitle } from "./ai.js";
-import { crawl, download } from "./crawler.js";
+import { crawl, download, sniffFormat } from "./crawler.js";
 import { extract, type Extracted } from "./extract/index.js";
 import { AUTO_THRESHOLD, bestCandidates, knownArtists, matchRows, REVIEW_THRESHOLD } from "./match.js";
 import { fold } from "./normalize.js";
@@ -99,35 +99,54 @@ async function crawlSeeds() {
   const seeds = readJson<SourceSeed[]>("sources.json").filter((s) => s.enabled);
   for (const seed of seeds) {
     log("crawl", `${seed.ogc} (${seed.country}): pornesc de la ${seed.startUrls[0]}`);
-    const candidates = await crawl(seed, (m) => log("crawl", m));
+    const found = await crawl(seed, (m) => log("crawl", m));
+    // Cele mai recente întâi; ce avem deja (aceeași adresă) nu mai descărcăm.
+    const known = new Set(getState().sources.map((s) => s.url));
+    const fresh = found
+      .filter((c) => !known.has(c.url))
+      .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""));
+    const limit = seed.maxDocuments ?? fresh.length;
+    const candidates = fresh.slice(0, limit);
+    if (found.length > 0) {
+      log("crawl", `${seed.ogc}: ${found.length} liste pe site, ${found.length - fresh.length} deja citite, descarc ${candidates.length} (cele mai recente)`);
+    }
     for (const c of candidates) {
       try {
         const buf = c.format === "html" ? Buffer.from(await (await fetch(c.url)).text()) : await download(c.url);
+        const format = c.format ?? sniffFormat(buf);
         const hash = hashOf(buf);
-        if (getState().sources.some((s) => s.hash === hash)) continue;
+        if (getState().sources.some((s) => s.hash === hash)) {
+          log("info", `${seed.ogc}: „${c.linkText}” e deja în aplicație`);
+          continue;
+        }
         let verdict = { isUnidentifiedList: true, period: null as string | null, publishedAt: null as string | null, reason: "potrivire pe cuvinte-cheie" };
-        try {
-          verdict = await classifyDocument({ url: c.url, linkText: c.linkText, snippet: c.format === "html" ? buf.toString("utf8").slice(0, 3000) : c.linkText });
-        } catch (e) {
-          if (!(e instanceof AiUnavailable)) throw e;
+        if (c.format === null) {
+          // Linkul se potrivește cu documentLinkPattern din sources.json: e sigur o listă, nu mai întrebăm AI-ul.
+          verdict.reason = "link de listă declarat în sources.json";
+        } else {
+          try {
+            verdict = await classifyDocument({ url: c.url, linkText: c.linkText, snippet: format === "html" ? buf.toString("utf8").slice(0, 3000) : c.linkText });
+          } catch (e) {
+            if (!(e instanceof AiUnavailable)) throw e;
+          }
         }
         if (!verdict.isUnidentifiedList) {
           log("info", `${seed.ogc}: ignor „${c.linkText}”: ${verdict.reason}`);
           continue;
         }
         log("found", `${seed.ogc}: listă de neidentificate: ${c.linkText || c.url}`);
-        const ex = await extract(c.format, buf, `${seed.ogc} ${seed.country}`);
+        const ex = await extract(format, buf, `${seed.ogc} ${seed.country}`);
         const doc: SourceDocument = {
           id: `doc_${hash}`,
           seedId: seed.id,
           url: c.url,
-          format: c.format,
+          format,
           ogc: seed.ogc,
           country: seed.country,
           rightType: seed.rightType,
           title: c.linkText,
           period: verdict.period ?? undefined,
-          publishedAt: verdict.publishedAt ?? undefined,
+          publishedAt: verdict.publishedAt ?? c.publishedAt,
           hash,
           fetchedAt: new Date().toISOString(),
           isUnidentifiedList: true,
@@ -137,6 +156,7 @@ async function crawlSeeds() {
       } catch (e) {
         log("error", `${seed.ogc}: ${c.url}: ${(e as Error).message}`);
       }
+      await new Promise((r) => setTimeout(r, 800)); // pauză între descărcări, ca la crawler
     }
   }
 }

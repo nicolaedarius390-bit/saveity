@@ -34,10 +34,10 @@
     "ogc": "UCMR-ADA",
     "country": "RO",
     "rightType": "author",
-    "url": "ucmr-ada_neidentificate_2026-160.pdf (TODO: URL-ul public al listei)",
-    "publishedAt": "2026-07-03",
+    "url": "https://ucmr-ada.ro/neidentificate/download.php?cod=2026-160",
+    "publishedAt": "2026-06-01",
     "period": "Q1 2026 (distribuția 2026-160, cablu ProTV International)",
     "simulated": false,
-    "note": "Listă reală: opere muzicale neidentificate. publishedAt = data creării PDF-ului (de verificat pe site)."
+    "note": "Listă reală: opere muzicale neidentificate. Publicată în „Iunie 2026” pe https://ucmr-ada.ro/membri/opere-muzicale-neidentificate/ (fișierul de la URL e identic cu cel din repo)."
   }
 ]

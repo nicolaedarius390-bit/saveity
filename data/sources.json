@@ -1,5 +1,17 @@
 [
   {
+    "id": "ucmr-ada",
+    "ogc": "UCMR-ADA",
+    "country": "RO",
+    "rightType": "author",
+    "startUrls": ["https://ucmr-ada.ro/membri/opere-muzicale-neidentificate/"],
+    "keywords": ["neidentificat", "nerevendicat", "neidentificate", "nerevendicate"],
+    "documentLinkPattern": "/neidentificate/download\\.php\\?cod=",
+    "maxDocuments": 3,
+    "enabled": true,
+    "note": "Pagină publică, fără login; robots.txt interzice doar /wp-admin/. ~1.400 de liste, grupate pe luna publicării."
+  },
+  {
     "id": "credidam",
     "ogc": "CREDIDAM",
     "country": "RO",

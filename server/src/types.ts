@@ -36,6 +36,10 @@ export interface SourceSeed {
   startUrls: string[];
   keywords: string[];
   enabled: boolean;
+  /** Regex pentru linkurile de descărcare fără extensie (ex. „download\.php\?cod=”); formatul se află din conținut. */
+  documentLinkPattern?: string;
+  /** Câte liste noi descarcă o scanare, cele mai recente întâi (un site poate avea sute). */
+  maxDocuments?: number;
   note?: string;
 }
 
