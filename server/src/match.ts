@@ -88,12 +88,20 @@ function nameKey(s: string): string {
 /** Autorii dintr-o listă de opere: „Sacultan Maxim / Rimes Irina | ...” → nume separate. */
 export function splitAuthors(raw?: string): string[] {
   if (!raw) return [];
-  return [...new Set(raw.split(/\s*[/|;]\s*/).flatMap(splitArtists).map((x) => x.trim()).filter(Boolean))];
+  return [...new Set(raw.split(/\s*[/|;]\s*/).flatMap((x) => splitArtists(x)).map((x) => x.trim()).filter(Boolean))];
 }
 
 /** Nume identic (după fold, în orice ordine) = 1. Nume apropiat („Ina” ~ „INNA”) primește doar credit parțial, ca să ajungă la confirmare. */
+/** Membrii unui act cu separator („Magnat & Feoctist” → Magnat, Feoctist); pentru un singur nume, lista e goală. */
+const NO_ACTS: string[] = [];
+const membersOf = (name: string) => {
+  const parts = splitArtists(name, NO_ACTS);
+  return parts.length > 1 ? parts : [];
+};
+
 function nameOverlap(rowNames: string[], trackNames: string[]): { score: number; matched: string[]; near: string[] } {
-  const keys = trackNames.map(nameKey).filter(Boolean);
+  // Un act („Magnat & Feoctist”) se potrivește și cu membrii lui scriși separat, în ambele sensuri.
+  const keys = [...new Set(trackNames.flatMap((t) => [t, ...membersOf(t)]).map(nameKey).filter(Boolean))];
   const names = rowNames.filter((r) => nameKey(r));
   if (names.length === 0 || keys.length === 0) return { score: 0, matched: [], near: [] };
   const matched: string[] = [];
@@ -101,7 +109,8 @@ function nameOverlap(rowNames: string[], trackNames: string[]): { score: number;
   let total = 0;
   for (const r of names) {
     const k = nameKey(r);
-    if (keys.includes(k)) {
+    const members = membersOf(r);
+    if (keys.includes(k) || (members.length > 0 && members.every((m) => keys.includes(nameKey(m))))) {
       matched.push(r);
       total += 1;
       continue;

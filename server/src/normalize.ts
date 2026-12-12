@@ -58,12 +58,52 @@ export function extractVersion(title: string): { title: string; version?: string
   return { title: t.trim() };
 }
 
-/** "INNA feat. Sean Paul" → ["INNA", "Sean Paul"] */
-export function splitArtists(s: string): string[] {
-  return s
+/**
+ * Trupe și dueturi al căror nume conține un separator („&”, „x”, „și”) dar sunt un singur act.
+ * Se adaugă la numele din catalog care conțin un separator (vezi `normalizeRow`).
+ */
+export const KNOWN_ACTS = ["Magnat & Feoctist"];
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** O expresie pentru toate actele cu separator din listă, compilată o dată per listă (lista e aceeași pe zeci de mii de rânduri). */
+const actPatterns = new WeakMap<string[], { re: RegExp; byKey: Map<string, string> } | null>();
+function actPattern(acts: string[]) {
+  if (actPatterns.has(acts)) return actPatterns.get(acts)!;
+  const withSep = [...new Set(acts)].filter((a) => FEAT_SPLIT.test(a)).sort((a, b) => b.length - a.length);
+  const v = withSep.length
+    ? {
+        re: new RegExp(`(?<![\\p{L}\\p{N}])(?:${withSep.map((a) => escapeRe(a.trim()).replace(/\s+/g, "\\s+")).join("|")})(?![\\p{L}\\p{N}])`, "giu"),
+        byKey: new Map(withSep.map((a) => [fold(a), a])),
+      }
+    : null;
+  actPatterns.set(acts, v);
+  return v;
+}
+
+/**
+ * "INNA feat. Sean Paul" → ["INNA", "Sean Paul"]. Actele cunoscute rămân întregi:
+ * "Magnat & Feoctist X Irina Rimes" → ["Magnat & Feoctist", "Irina Rimes"].
+ */
+export function splitArtists(s: string, acts: string[] = KNOWN_ACTS): string[] {
+  const p = actPattern(acts);
+  const kept: string[] = [];
+  const text = p ? s.replace(p.re, (m) => `\u0001${kept.push(p.byKey.get(fold(m)) ?? m) - 1}\u0001`) : s;
+  return text
     .split(FEAT_SPLIT)
-    .map((a) => a.trim())
+    .map((a) => a.trim().replace(/\u0001(\d+)\u0001/g, (_, i: string) => kept[Number(i)]))
     .filter(Boolean);
+}
+
+/** Actele protejate pentru o listă de artiști cunoscuți (din catalog): cele scrise în cod + cele din catalog. */
+const actLists = new WeakMap<string[], string[]>();
+function actsFor(knownArtists: string[]): string[] {
+  let v = actLists.get(knownArtists);
+  if (!v) {
+    v = [...KNOWN_ACTS, ...knownArtists];
+    actLists.set(knownArtists, v);
+  }
+  return v;
 }
 
 /** Mută "(feat. X)" din titlu în lista de invitați. */
@@ -143,7 +183,7 @@ export function normalizeRow(
 
   const featInTitle = extractFeatFromTitle(titleText);
   const { title, version } = extractVersion(featInTitle.title);
-  const allArtists = splitArtists(artistText);
+  const allArtists = splitArtists(artistText, actsFor(knownArtists));
 
   return {
     title,

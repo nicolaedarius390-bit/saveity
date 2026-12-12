@@ -32,6 +32,20 @@ test("splitArtists înțelege feat., ft., &, x", () => {
   assert.deepEqual(splitArtists("Inna & Sean Paul"), ["Inna", "Sean Paul"]);
 });
 
+test("splitArtists: actele cunoscute („Magnat & Feoctist”) rămân întregi", () => {
+  assert.deepEqual(splitArtists("Magnat & Feoctist X Irina Rimes"), ["Magnat & Feoctist", "Irina Rimes"]);
+  assert.deepEqual(splitArtists("MAGNAT  &  FEOCTIST feat. INNA"), ["Magnat & Feoctist", "INNA"]);
+  // altfel „&” desparte în continuare
+  assert.deepEqual(splitArtists("INNA & Sean Paul"), ["INNA", "Sean Paul"]);
+  // un act cu separator din catalog e protejat la fel
+  assert.deepEqual(splitArtists("Paula Seling & Ovi x INNA", ["Paula Seling & Ovi"]), ["Paula Seling & Ovi", "INNA"]);
+  // numele trebuie să fie întreg, nu bucată din alt cuvânt
+  assert.deepEqual(splitArtists("SuperMagnat & Feoctist"), ["SuperMagnat", "Feoctist"]);
+  const n = normalizeRow("5 Chiperi", "Magnat & Feoctist X Irina Rimes", ["Irina Rimes"]);
+  assert.deepEqual(n.artists, ["Magnat & Feoctist"]);
+  assert.deepEqual(n.featured, ["Irina Rimes"]);
+});
+
 test("normalizeRow: număr + artist + titlu + versiune lipite", () => {
   const n = normalizeRow("37 Inna Te Vas A Cappella", undefined, ["INNA", "Sean Paul"]);
   assert.equal(n.title, "Te Vas");
@@ -102,6 +116,17 @@ test("matchRows: operă cu interpret și autori scriși „Nume Prenume” se po
   assert.equal(matches[0]?.trackId, "w1");
   assert.equal(matches[0]?.status, "auto");
   assert.ok(matches[0]!.reasons.some((r) => r.startsWith("autor găsit")));
+});
+
+test("matchRows: actul „Magnat & Feoctist” se potrivește și când catalogul îl are întreg", () => {
+  const act: Track[] = [
+    { id: "w9", isrc: "ROXXX2500009", title: "5 Chiperi", artists: ["Magnat & Feoctist"], featured: ["Irina Rimes"], producerShare: 100,
+      writers: [{ name: "Irina Rimes", share: 50 }, { name: "Maxim Sacultan", share: 50 }] },
+  ];
+  const { matches } = matchRows([workRow("u9", "5 Chiperi", "Magnat & Feoctist X Irina Rimes", "Sacultan Maxim / Rimes Irina")], act);
+  assert.equal(matches[0]?.trackId, "w9");
+  assert.equal(matches[0]?.status, "auto");
+  assert.ok(matches[0]!.reasons.some((r) => r.includes("Magnat & Feoctist")));
 });
 
 test("matchRows: interpret scris greșit și lipit („Irima Rimes Damian Draghici”) ajunge la confirmare", () => {
