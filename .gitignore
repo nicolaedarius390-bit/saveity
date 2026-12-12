@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+data/state.json
+data/downloads/
+data/cache/ai/*.tmp
+*.log
+.DS_Store

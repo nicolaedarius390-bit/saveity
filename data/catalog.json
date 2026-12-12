@@ -1,0 +1,7 @@
+[
+  { "id": "t_ROSIM2500001", "isrc": "ROSIM2500001", "title": "Te Vas", "artists": ["INNA"], "featured": [], "durationSec": 176, "label": "Global Records", "producerShare": 100, "simulated": true },
+  { "id": "t_ROSIM2500002", "isrc": "ROSIM2500002", "title": "Te Vas", "version": "A Cappella", "artists": ["INNA"], "featured": [], "durationSec": 168, "label": "Global Records", "producerShare": 100, "simulated": true },
+  { "id": "t_ROSIM2500003", "isrc": "ROSIM2500003", "title": "Up", "artists": ["INNA"], "featured": ["Sean Paul"], "durationSec": 172, "label": "Global Records", "producerShare": 100, "simulated": true },
+  { "id": "t_ROSIM2500004", "isrc": "ROSIM2500004", "title": "Șoaptă", "artists": ["Irina Rimes"], "featured": ["The Motans"], "durationSec": 201, "label": "Global Records", "producerShare": 100, "iswc": "T-900.000.001-0", "writers": [{ "name": "Irina Rimes", "share": 50 }, { "name": "Denis Roabeș", "share": 50 }], "simulated": true },
+  { "id": "t_ROSIM2500005", "isrc": "ROSIM2500005", "title": "Visele", "artists": ["Irina Rimes"], "featured": [], "durationSec": 189, "label": "Global Records", "producerShare": 100, "simulated": true }
+]

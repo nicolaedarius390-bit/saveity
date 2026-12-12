@@ -1,0 +1,8 @@
+{
+  "currency": "EUR",
+  "perHour": { "UPFR": 4.5, "CREDIDAM": 3.0, "UCMR-ADA": 3.5, "GVL": 6.0, "Gramex": 5.0 },
+  "perPlay": { "UPFR": 0.25, "CREDIDAM": 0.18, "GVL": 0.4 },
+  "spread": [0.6, 1.4],
+  "defaultPerformerShare": 50,
+  "_nota": "IPOTEZE de calibrat cu date reale. Sunt afișate și editabile în UI."
+}

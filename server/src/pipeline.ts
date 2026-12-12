@@ -1,0 +1,227 @@
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { AiUnavailable, adjudicate, classifyDocument, splitArtistTitle } from "./ai.js";
+import { crawl, download } from "./crawler.js";
+import { extract, type Extracted } from "./extract/index.js";
+import { AUTO_THRESHOLD, bestCandidates, knownArtists, matchRows, REVIEW_THRESHOLD } from "./match.js";
+import { DATA_DIR, getState, readJson, saveState } from "./store.js";
+import type { Match, ScanStatus, SourceDocument, SourceFormat, SourceSeed, UnidentifiedRow } from "./types.js";
+
+export const scan: ScanStatus = { running: false, events: [] };
+
+function log(kind: ScanStatus["events"][number]["kind"], message: string) {
+  scan.events.push({ at: new Date().toISOString(), kind, message });
+  console.log(`[scan:${kind}] ${message}`);
+}
+
+/** Liste descărcate dinainte (reale sau SIMULAT), descrise în data/lists/index.json. Plasa de siguranță pentru demo. */
+interface LocalList {
+  file: string;
+  ogc: string;
+  country: string;
+  rightType: SourceDocument["rightType"];
+  url: string;
+  publishedAt?: string;
+  period?: string;
+  simulated?: boolean;
+}
+
+function hashOf(buf: Buffer): string {
+  return crypto.createHash("sha256").update(buf).digest("hex").slice(0, 16);
+}
+
+function addDocument(doc: SourceDocument, ex: Extracted): number {
+  const state = getState();
+  if (state.sources.some((s) => s.hash === doc.hash)) return 0;
+  state.sources.push(doc);
+  const rows: UnidentifiedRow[] = ex.rows.map((r) => ({
+    id: `${doc.id}_${r.page ?? 0}_${r.row}`,
+    sourceId: doc.id,
+    ogc: doc.ogc,
+    country: doc.country,
+    rightType: doc.rightType,
+    rawTitle: r.title,
+    rawArtist: r.artist,
+    isrc: r.isrc,
+    broadcaster: r.broadcaster,
+    plays: r.plays,
+    hours: r.hours,
+    amount: r.amount,
+    period: ex.period ?? doc.period,
+    publishedAt: ex.publishedAt ?? doc.publishedAt,
+    location: { url: doc.url, page: r.page, row: r.row },
+    simulated: doc.simulated,
+  }));
+  state.rows.push(...rows);
+  return rows.length;
+}
+
+async function ingestLocalLists() {
+  const indexFile = path.join(DATA_DIR, "lists", "index.json");
+  if (!fs.existsSync(indexFile)) return;
+  const lists = readJson<LocalList[]>("lists/index.json");
+  for (const l of lists) {
+    const buf = fs.readFileSync(path.join(DATA_DIR, "lists", l.file));
+    const format = l.file.split(".").pop()!.toLowerCase().replace("xls", "xlsx").replace("xlsxx", "xlsx") as SourceFormat;
+    try {
+      const ex = await extract(format, buf, `${l.ogc} ${l.country}`);
+      const doc: SourceDocument = {
+        id: `doc_${hashOf(buf)}`,
+        seedId: "local",
+        url: l.url,
+        format,
+        ogc: l.ogc,
+        country: l.country,
+        rightType: l.rightType,
+        title: l.file,
+        period: l.period,
+        publishedAt: l.publishedAt,
+        hash: hashOf(buf),
+        fetchedAt: new Date().toISOString(),
+        isUnidentifiedList: true,
+        aiReason: "listă încărcată local",
+        simulated: l.simulated,
+      };
+      const n = addDocument(doc, ex);
+      log("extract", `${l.ogc} (${l.country}): ${n} rânduri din ${l.file}${l.simulated ? " [SIMULAT]" : ""}`);
+    } catch (e) {
+      log("error", `${l.file}: ${(e as Error).message}`);
+    }
+  }
+}
+
+async function crawlSeeds() {
+  const seeds = readJson<SourceSeed[]>("sources.json").filter((s) => s.enabled);
+  for (const seed of seeds) {
+    log("crawl", `${seed.ogc} (${seed.country}): pornesc de la ${seed.startUrls[0]}`);
+    const candidates = await crawl(seed, (m) => log("crawl", m));
+    for (const c of candidates) {
+      try {
+        const buf = c.format === "html" ? Buffer.from(await (await fetch(c.url)).text()) : await download(c.url);
+        const hash = hashOf(buf);
+        if (getState().sources.some((s) => s.hash === hash)) continue;
+        let verdict = { isUnidentifiedList: true, period: null as string | null, publishedAt: null as string | null, reason: "potrivire pe cuvinte-cheie" };
+        try {
+          verdict = await classifyDocument({ url: c.url, linkText: c.linkText, snippet: c.format === "html" ? buf.toString("utf8").slice(0, 3000) : c.linkText });
+        } catch (e) {
+          if (!(e instanceof AiUnavailable)) throw e;
+        }
+        if (!verdict.isUnidentifiedList) {
+          log("info", `${seed.ogc}: ignor „${c.linkText}”: ${verdict.reason}`);
+          continue;
+        }
+        log("found", `${seed.ogc}: listă de neidentificate: ${c.linkText || c.url}`);
+        const ex = await extract(c.format, buf, `${seed.ogc} ${seed.country}`);
+        const doc: SourceDocument = {
+          id: `doc_${hash}`,
+          seedId: seed.id,
+          url: c.url,
+          format: c.format,
+          ogc: seed.ogc,
+          country: seed.country,
+          rightType: seed.rightType,
+          title: c.linkText,
+          period: verdict.period ?? undefined,
+          publishedAt: verdict.publishedAt ?? undefined,
+          hash,
+          fetchedAt: new Date().toISOString(),
+          isUnidentifiedList: true,
+          aiReason: verdict.reason,
+        };
+        log("extract", `${seed.ogc}: ${addDocument(doc, ex)} rânduri extrase`);
+      } catch (e) {
+        log("error", `${seed.ogc}: ${c.url}: ${(e as Error).message}`);
+      }
+    }
+  }
+}
+
+async function runMatching() {
+  const state = getState();
+  const known = knownArtists(state.catalog);
+  const already = new Set(state.matches.map((m) => m.rowId));
+  const fresh = state.rows.filter((r) => !already.has(r.id));
+  const { matches, needsSplit } = matchRows(fresh, state.catalog);
+
+  // Rânduri în care artistul și titlul sunt lipite și nu le-am putut separa cu catalogul: Claude le separă.
+  const unmatchedSplit = needsSplit.filter((r) => !matches.some((m) => m.rowId === r.id));
+  if (unmatchedSplit.length > 0) {
+    try {
+      const split = await splitArtistTitle(unmatchedSplit.map((r) => ({ id: r.id, text: r.rawTitle })), known);
+      for (const s of split) {
+        const row = unmatchedSplit.find((r) => r.id === s.id);
+        if (!row) continue;
+        const n = { title: s.title, artists: s.artists, featured: s.featured, version: s.version ?? undefined };
+        const [best] = bestCandidates(row, n, state.catalog);
+        if (!best || best.score < REVIEW_THRESHOLD) continue;
+        matches.push({
+          id: `m_${row.id}_${best.track.id}`,
+          rowId: row.id,
+          trackId: best.track.id,
+          score: Math.round(best.score * 1000) / 1000,
+          layer: "llm",
+          reasons: [`Claude a separat „${row.rawTitle}” în artist + titlu`, ...best.reasons],
+          status: best.score >= AUTO_THRESHOLD ? "auto" : "pending",
+          normalized: n,
+        });
+      }
+    } catch (e) {
+      log("info", `separarea cu AI a fost sărită: ${(e as Error).message}`);
+    }
+  }
+
+  // Stratul 3: Claude decide cazurile nesigure.
+  const pending = matches.filter((m) => m.status === "pending");
+  if (pending.length > 0) {
+    try {
+      const verdicts = await adjudicate(
+        pending.map((m) => {
+          const row = state.rows.find((r) => r.id === m.rowId)!;
+          const t = state.catalog.find((x) => x.id === m.trackId)!;
+          return {
+            id: m.id,
+            row: { title: row.rawTitle, artist: row.rawArtist, isrc: row.isrc, broadcaster: row.broadcaster },
+            track: { title: t.title, artists: t.artists, featured: t.featured, version: t.version, isrc: t.isrc },
+            fuzzyScore: m.score,
+          };
+        }),
+      );
+      for (const v of verdicts) {
+        const m = matches.find((x) => x.id === v.id);
+        if (!m) continue;
+        m.layer = "llm";
+        m.reasons = [...v.reasons.map((r) => `AI: ${r}`), ...m.reasons];
+        if (!v.same) m.status = "rejected";
+        else m.score = Math.max(m.score, Math.min(v.confidence, 0.99));
+        if (v.same && m.score >= AUTO_THRESHOLD) m.status = "auto";
+      }
+    } catch (e) {
+      log("info", `decizia AI a fost sărită: ${(e as Error).message}`);
+    }
+  }
+
+  state.matches.push(...matches);
+  const ok = matches.filter((m: Match) => m.status !== "rejected");
+  log("match", `${ok.length} potriviri noi (${ok.filter((m) => m.status === "pending").length} de confirmat)`);
+}
+
+export async function runScan(opts: { crawl: boolean }) {
+  if (scan.running) return;
+  scan.running = true;
+  scan.startedAt = new Date().toISOString();
+  scan.finishedAt = undefined;
+  scan.events = [];
+  try {
+    await ingestLocalLists();
+    if (opts.crawl) await crawlSeeds();
+    await runMatching();
+    saveState();
+    log("done", "scanare terminată");
+  } catch (e) {
+    log("error", (e as Error).message);
+  } finally {
+    scan.running = false;
+    scan.finishedAt = new Date().toISOString();
+  }
+}

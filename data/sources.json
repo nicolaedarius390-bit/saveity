@@ -1,0 +1,42 @@
+[
+  {
+    "id": "credidam",
+    "ogc": "CREDIDAM",
+    "country": "RO",
+    "rightType": "performer",
+    "startUrls": ["https://www.credidam.ro/"],
+    "keywords": ["neidentificat", "nerepartizat", "nerevendicat", "neidentificate"],
+    "enabled": false,
+    "note": "TODO echipa: pune în startUrls pagina exactă cu listele, apoi enabled: true"
+  },
+  {
+    "id": "upfr",
+    "ogc": "UPFR",
+    "country": "RO",
+    "rightType": "producer",
+    "startUrls": ["https://upfr.ro/"],
+    "keywords": ["neidentificat", "nerepartizat", "neidentificate", "nerevendicate"],
+    "enabled": false,
+    "note": "TODO echipa: pagina exactă cu listele"
+  },
+  {
+    "id": "gvl",
+    "ogc": "GVL",
+    "country": "DE",
+    "rightType": "producer",
+    "startUrls": ["https://www.gvl.de/"],
+    "keywords": ["nicht identifiziert", "unidentified", "nicht zugeordnet", "unbekannt"],
+    "enabled": false,
+    "note": "TODO echipa: verifică dacă lista e publică fără login"
+  },
+  {
+    "id": "gramex",
+    "ogc": "Gramex",
+    "country": "FI",
+    "rightType": "producer",
+    "startUrls": ["https://www.gramex.fi/"],
+    "keywords": ["tunnistamaton", "tunnistamattomat", "unidentified"],
+    "enabled": false,
+    "note": "TODO echipa: verifică dacă lista e publică fără login"
+  }
+]

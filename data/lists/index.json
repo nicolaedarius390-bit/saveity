@@ -1,0 +1,32 @@
+[
+  {
+    "file": "simulat_upfr_2023.csv",
+    "ogc": "UPFR",
+    "country": "RO",
+    "rightType": "producer",
+    "url": "https://example.org/SIMULAT/upfr-fonograme-neidentificate-2023.csv",
+    "publishedAt": "2024-01-05",
+    "period": "2023",
+    "simulated": true
+  },
+  {
+    "file": "simulat_credidam_2023.csv",
+    "ogc": "CREDIDAM",
+    "country": "RO",
+    "rightType": "performer",
+    "url": "https://example.org/SIMULAT/credidam-difuzari-neidentificate-s1-2023.csv",
+    "publishedAt": "2024-03-01",
+    "period": "S1 2023",
+    "simulated": true
+  },
+  {
+    "file": "simulat_gvl_2022.csv",
+    "ogc": "GVL",
+    "country": "DE",
+    "rightType": "producer",
+    "url": "https://example.org/SIMULAT/gvl-nicht-identifiziert-2022.csv",
+    "publishedAt": "2023-06-30",
+    "period": "2022",
+    "simulated": true
+  }
+]

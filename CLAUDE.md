@@ -1,0 +1,15 @@
+# Royalty Radar
+
+Hackathon HackStage 2026. Citește `PLAN.md` la începutul fiecărei sesiuni.
+
+- Monorepo npm: `server/` (Node + TS + Hono) și `web/` (React + Vite + Tailwind).
+- Pornire: `npm install`, apoi `npm run dev` (server pe 3001, web pe 5173, proxy `/api` → 3001).
+- Teste: `npm test` (node:test prin tsx).
+- Contractul de date e în `server/src/types.ts`. Web-ul îl importă de acolo; nu dubla tipurile.
+- Starea aplicației e un fișier JSON (`data/state.json`, ignorat de git). `npm run reset` o reface din `data/`.
+- Răspunsurile Claude se salvează în `data/cache/ai/` după hash. Cu `AI_OFFLINE=1` serverul citește doar din cache.
+- Model: `claude-opus-5-5`. Răspunsuri JSON validate cu zod. Cifrele din cereri le pune codul, nu AI-ul.
+- Date fictive: câmpul `simulated: true` și eticheta `SIMULAT` în UI.
+- Nu trimite la Claude date personale (CNP, IBAN, adrese). Cheile doar în `.env`.
+- Crawler: doar domeniile din `data/sources.json`, respectă robots.txt, fără login-uri.
+- Textele din UI sunt în română.
