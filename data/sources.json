@@ -4,8 +4,15 @@
     "ogc": "UCMR-ADA",
     "country": "RO",
     "rightType": "author",
-    "startUrls": ["https://ucmr-ada.ro/membri/opere-muzicale-neidentificate/"],
-    "keywords": ["neidentificat", "nerevendicat", "neidentificate", "nerevendicate"],
+    "startUrls": [
+      "https://ucmr-ada.ro/membri/opere-muzicale-neidentificate/"
+    ],
+    "keywords": [
+      "neidentificat",
+      "nerevendicat",
+      "neidentificate",
+      "nerevendicate"
+    ],
     "documentLinkPattern": "/neidentificate/download\\.php\\?cod=",
     "maxDocuments": 3,
     "enabled": true,
@@ -21,7 +28,7 @@
     "documentLinkPattern": "/wp-content/uploads/\\d{4}/\\d{2}/[^/]*(radio|tv)[^/]*\\.xlsx$",
     "maxDocuments": 2,
     "enabled": true,
-    "note": "Pagină publică, fără login, fără robots.txt (404). Liste Excel RADIO și TV pe repartiții (iunie, decembrie), cele mai noi primele; antet „TitluPiesa, ArtistP, MinDifuz, SecDifuz”; artistul e „Farainfo” (fără info) la toate rândurile, deci potrivirea e doar pe titlu și ajunge la confirmare. Data: Last-Modified."
+    "note": "Pagină publică, fără login, fără robots.txt (404). Liste Excel RADIO și TV pe repartiții (iunie, decembrie), cele mai noi primele; antet „TitluPiesa, ArtistP, MinDifuz, SecDifuz”; artistul e „Farainfo” (fără info) la toate rândurile, deci potrivirea e doar pe titlu și ajunge la confirmare. Data: din textul de lângă link („15.09.2026”), altfel Last-Modified."
   },
   {
     "id": "upfr",
@@ -33,15 +40,22 @@
     "documentLinkPattern": "/playlist/.*(fonogram|restlist[^/]*audio)[^/]*\\.xlsx$",
     "maxDocuments": 1,
     "enabled": true,
-    "note": "Pagină publică, fără login; robots.txt interzice doar /ro/wp-admin/ și /testold/. Liste Excel trimestriale „Fonograme în curs de identificare” (~28.000 de rânduri, ISRC la ~2/3), cele mai noi primele; videogramele nu le luăm. Data: Last-Modified."
+    "note": "Pagină publică, fără login; robots.txt interzice doar /ro/wp-admin/ și /testold/. Liste Excel trimestriale „Fonograme în curs de identificare” (~28.000 de rânduri, ISRC la ~2/3), cele mai noi primele; videogramele nu le luăm. Data: din rândul tabelului („Data actualizării”), altfel Last-Modified."
   },
   {
     "id": "gvl",
     "ogc": "GVL",
     "country": "DE",
     "rightType": "producer",
-    "startUrls": ["https://www.gvl.de/"],
-    "keywords": ["nicht identifiziert", "unidentified", "nicht zugeordnet", "unbekannt"],
+    "startUrls": [
+      "https://www.gvl.de/"
+    ],
+    "keywords": [
+      "nicht identifiziert",
+      "unidentified",
+      "nicht zugeordnet",
+      "unbekannt"
+    ],
     "enabled": false,
     "note": "TODO echipa: verifică dacă lista e publică fără login"
   },
@@ -50,8 +64,14 @@
     "ogc": "Gramex",
     "country": "FI",
     "rightType": "producer",
-    "startUrls": ["https://www.gramex.fi/"],
-    "keywords": ["tunnistamaton", "tunnistamattomat", "unidentified"],
+    "startUrls": [
+      "https://www.gramex.fi/"
+    ],
+    "keywords": [
+      "tunnistamaton",
+      "tunnistamattomat",
+      "unidentified"
+    ],
     "enabled": false,
     "note": "TODO echipa: verifică dacă lista e publică fără login"
   }

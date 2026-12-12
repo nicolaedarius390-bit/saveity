@@ -82,6 +82,19 @@ app.get("/matches", (c) => {
   return c.json(views.sort((a, b) => b.score - a.score));
 });
 
+/** F10.D: mai multe potriviri deodată (ex. toate rândurile aceleiași piese), cu o singură salvare a stării. */
+app.post("/matches/bulk", async (c) => {
+  const body = await c.req.json<{ ids?: string[]; action?: string }>().catch(() => ({}) as { ids?: string[]; action?: string });
+  if (!Array.isArray(body.ids) || (body.action !== "confirm" && body.action !== "reject")) {
+    return c.json({ error: "trimite { ids: [...], action: \"confirm\" | \"reject\" }" }, 400);
+  }
+  const ids = new Set(body.ids);
+  const changed = getState().matches.filter((m) => ids.has(m.id) && m.status === "pending");
+  for (const m of changed) m.status = body.action === "confirm" ? "confirmed" : "rejected";
+  saveState();
+  return c.json({ changed: changed.length });
+});
+
 app.post("/matches/:id/:action{confirm|reject}", (c) => {
   const m = getState().matches.find((x) => x.id === c.req.param("id"));
   if (!m) return c.json({ error: "potrivire inexistentă" }, 404);

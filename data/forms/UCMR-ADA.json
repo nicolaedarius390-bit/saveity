@@ -1,0 +1,54 @@
+{
+  "title": "Cerere de identificare a operelor muzicale neidentificate",
+  "official": false,
+  "source": "https://ucmr-ada.ro/membri/opere-muzicale-neidentificate/",
+  "note": "UCMR-ADA generează declarația de identificare pe platforma pentru membri (https://platforma-membri.ucmr-ada.ro). Acest document pregătește datele; nu înlocuiește declarația.",
+  "fields": [
+    {
+      "label": "Nr. membru UCMR-ADA",
+      "from": null
+    },
+    {
+      "label": "Titular",
+      "from": "holder"
+    },
+    {
+      "label": "Calitate",
+      "from": "holderRole"
+    },
+    {
+      "label": "Tip drept",
+      "from": "rightType"
+    },
+    {
+      "label": "Cota revendicată",
+      "from": "share"
+    },
+    {
+      "label": "CNP / CUI",
+      "from": null
+    },
+    {
+      "label": "Adresă",
+      "from": null
+    },
+    {
+      "label": "IBAN",
+      "from": null
+    },
+    {
+      "label": "Telefon / e-mail",
+      "from": null
+    },
+    {
+      "label": "Data și semnătura",
+      "from": null
+    }
+  ],
+  "attachments": [
+    "Declarația de identificare generată de aplicația UCMR-ADA, semnată",
+    "Declarația de operă semnată de toți titularii de drepturi",
+    "Extras din partitură",
+    "CD / MP3 pentru fiecare operă"
+  ]
+}

@@ -184,6 +184,8 @@ export interface ScanStatus {
   startedAt?: string;
   finishedAt?: string;
   events: ScanEvent[];
+  /** Câte liste și rânduri are aplicația acum; crește în timpul scanării (Panou îl arată live). */
+  progress?: { sources: number; rows: number };
 }
 
 // Rânduri îmbogățite pe care le trimite API-ul către web

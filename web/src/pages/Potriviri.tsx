@@ -33,6 +33,26 @@ function groupDuplicates(xs: MatchView[]): Group[] {
   return [...groups.values()];
 }
 
+/** Litere mici, fără diacritice (ş/ș, ţ/ț) și fără punctuație: „Șoaptă” se găsește tastând „soapta”. */
+function norm(s: string): string {
+  return s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+/** Tot ce se poate căuta la o potrivire: piesa, artiștii, autorii, ISRC, rândul de pe listă, emisiunea. */
+const haystacks = new WeakMap<MatchView, string>();
+function haystack(m: MatchView): string {
+  let h = haystacks.get(m);
+  if (h === undefined) {
+    const t = m.track;
+    h = norm([
+      t.title, t.version, ...t.artists, ...t.featured, ...(t.writers ?? []).map((w) => w.name), t.isrc, t.album,
+      m.row.rawTitle, m.row.rawArtist, m.row.rawAuthor, m.row.ref, m.row.program, m.row.broadcaster, m.row.ogc,
+    ].filter(Boolean).join(" "));
+    haystacks.set(m, h);
+  }
+  return h;
+}
+
 /** Termenul cel mai apropiat din grup; fără date, primul. */
 function earliest(ds: Deadline[]): Deadline {
   return ds.filter((d) => d.date).sort((a, b) => a.date!.localeCompare(b.date!))[0] ?? ds[0];
@@ -44,13 +64,23 @@ export default function Potriviri() {
   const [open, setOpen] = useState<string>();
   const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
   const [filter, setFilter] = useState("");
+  const [ogc, setOgc] = useState("");
+  const [search, setSearch] = useState("");
   const [grouped, setGrouped] = useState(true);
 
   useEffect(() => {
     api.matches(artist).then(setRows);
   }, [artist, version]);
 
-  const shown = rows.filter((m) => !filter || m.status === filter);
+  const ogcs = [...new Set(rows.map((m) => m.row.ogc))].sort();
+  const words = norm(search).split(" ").filter(Boolean);
+  const shown = rows.filter(
+    (m) =>
+      (!filter || m.status === filter) &&
+      (!ogc || m.row.ogc === ogc) &&
+      (words.length === 0 || words.every((w) => haystack(m).includes(w))),
+  );
+  const filtered = !!(filter || ogc || words.length);
   const groups = grouped ? groupDuplicates(shown) : shown.map((m) => ({ key: m.id, items: [m] }));
   const duplicates = shown.length - groupDuplicates(shown).length;
 
@@ -70,6 +100,17 @@ export default function Potriviri() {
           <p className="mt-1 text-sm text-muted">Fiecare rând arată de ce l-am legat de piesa din catalog. Click pe rând pentru dovezi.</p>
         </div>
         <div className="flex items-center gap-3">
+          <input
+            type="search"
+            className="w-56 rounded-lg border border-line bg-panel px-3 py-1.5 text-sm"
+            placeholder="Caută titlu, artist, autor, ISRC…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <select className="rounded-lg border border-line bg-panel px-2 py-1.5 text-sm" value={ogc} onChange={(e) => setOgc(e.target.value)} title="Organismul care a publicat lista">
+            <option value="">toate organismele</option>
+            {ogcs.map((o) => <option key={o}>{o}</option>)}
+          </select>
           <label className="flex items-center gap-2 whitespace-nowrap text-xs text-muted" title="Aceeași piesă de mai multe ori pe aceeași listă apare pe un singur rând">
             <input type="checkbox" checked={grouped} onChange={(e) => setGrouped(e.target.checked)} />
             grupează duplicatele{duplicates > 0 && ` (${duplicates})`}
@@ -84,8 +125,15 @@ export default function Potriviri() {
         </div>
       </header>
 
+      {filtered && rows.length > 0 && (
+        <p className="-mt-2 text-xs text-muted">
+          {shown.length} din {rows.length} potriviri ·{" "}
+          <button className="underline" onClick={() => { setFilter(""); setOgc(""); setSearch(""); }}>arată toate</button>
+        </p>
+      )}
+
       {shown.length === 0 ? (
-        <Empty>Nicio potrivire. Rulează o scanare din Panou.</Empty>
+        <Empty>{rows.length === 0 ? "Nicio potrivire. Rulează o scanare din Panou." : "Nicio potrivire pentru filtrele alese."}</Empty>
       ) : (
         <div className="card overflow-hidden">
           <table className="data">

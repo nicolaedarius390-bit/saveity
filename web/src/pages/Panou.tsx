@@ -17,6 +17,12 @@ export default function Panou() {
 
   useEffect(() => () => window.clearInterval(timer.current), []);
 
+  // Jurnalul derulează singur la ultima linie cât vin evenimente noi.
+  const journal = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    journal.current?.scrollTo({ top: journal.current.scrollHeight, behavior: "smooth" });
+  }, [scan?.events.length]);
+
   async function startScan() {
     await api.scan(crawl);
     poll();
@@ -128,8 +134,19 @@ export default function Panou() {
         </section>
 
         <section className="card flex max-h-[420px] flex-col p-5">
-          <h2 className="mb-3 text-sm font-medium text-muted">Jurnal scanare</h2>
-          <div className="flex-1 space-y-1.5 overflow-y-auto font-mono text-[11px] leading-relaxed">
+          <div className="mb-3 flex items-baseline justify-between gap-3">
+            <h2 className="text-sm font-medium text-muted">
+              {scan?.running && <span className="mr-2 inline-block h-2 w-2 animate-pulse rounded-full bg-accent" />}
+              Jurnal scanare
+            </h2>
+            {scan?.progress && (
+              <span className="text-xs text-muted">
+                <span className="font-mono text-slate-200"><Counter value={scan.progress.sources} /></span> liste ·{" "}
+                <span className="font-mono text-slate-200"><Counter value={scan.progress.rows} /></span> rânduri citite
+              </span>
+            )}
+          </div>
+          <div ref={journal} className="flex-1 space-y-1.5 overflow-y-auto font-mono text-[11px] leading-relaxed">
             {(scan?.events ?? []).map((e, i) => (
               <div key={i} className={e.kind === "error" ? "text-danger" : e.kind === "found" || e.kind === "done" ? "text-accent" : e.kind === "match" ? "text-ai" : "text-muted"}>
                 {e.message}
@@ -141,6 +158,27 @@ export default function Panou() {
       </div>
     </div>
   );
+}
+
+/** Un număr care urcă (sau coboară) animat la valoarea nouă, cu separator de mii românesc. */
+function Counter({ value, ms = 700 }: { value: number; ms?: number }) {
+  const [shown, setShown] = useState(value);
+  const from = useRef(value);
+  useEffect(() => {
+    const start = performance.now();
+    const a = from.current;
+    let raf = 0;
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / ms);
+      const v = Math.round(a + (value - a) * (1 - (1 - t) ** 3));
+      setShown(v);
+      from.current = v;
+      if (t < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [value, ms]);
+  return <>{shown.toLocaleString("ro-RO")}</>;
 }
 
 function Stat(props: { label: string; value: React.ReactNode; big?: boolean; warn?: boolean; danger?: boolean; link?: string }) {
@@ -162,19 +200,45 @@ function AssumptionsPanel({ onSaved }: { onSaved: () => void }) {
   }, []);
   if (!a) return null;
   const set = (ogc: string, v: string) => setA({ ...a, perHour: { ...a.perHour, [ogc]: Number(v) } });
+  const setTv = (ogc: string, v: string) => {
+    const next = { ...(a.perHourTv ?? {}) };
+    // gol = folosește tariful de radio
+    if (v === "") delete next[ogc];
+    else next[ogc] = Number(v);
+    setA({ ...a, perHourTv: next });
+  };
+  const input = "mt-1 w-full rounded-md border border-line bg-ink px-2 py-1 font-mono";
   return (
     <div className="mt-4 rounded-lg border border-line p-4">
       <p className="mb-3 text-xs text-muted">
         Când lista nu are sumă, estimăm din orele de difuzare. Valorile sunt ipoteze, nu tarife oficiale. Interval afișat: ×{a.spread[0]}–×{a.spread[1]}.
       </p>
+      <div className="mb-1 text-[11px] uppercase tracking-wide text-muted">Radio</div>
       <div className="grid grid-cols-3 gap-3">
         {Object.entries(a.perHour).map(([ogc, v]) => (
           <label key={ogc} className="text-xs">
             <span className="text-muted">{ogc} ({a.currency}/oră)</span>
-            <input className="mt-1 w-full rounded-md border border-line bg-ink px-2 py-1 font-mono" type="number" step="0.1" value={v} onChange={(e) => set(ogc, e.target.value)} />
+            <input className={input} type="number" step="0.1" value={v} onChange={(e) => set(ogc, e.target.value)} />
           </label>
         ))}
       </div>
+      <div className="mb-1 mt-4 text-[11px] uppercase tracking-wide text-muted">TV și cablu</div>
+      <div className="grid grid-cols-3 gap-3">
+        {Object.keys(a.perHour).map((ogc) => (
+          <label key={ogc} className="text-xs">
+            <span className="text-muted">{ogc} ({a.currency}/oră)</span>
+            <input
+              className={input}
+              type="number"
+              step="0.1"
+              placeholder={`ca la radio (${a.perHour[ogc]})`}
+              value={a.perHourTv?.[ogc] ?? ""}
+              onChange={(e) => setTv(ogc, e.target.value)}
+            />
+          </label>
+        ))}
+      </div>
+      <p className="mt-2 text-[11px] text-muted">Rândurile de pe posturi TV sau cablu („Pro Tv International”, listele CREDIDAM „TV”) folosesc tariful TV. Gol = tariful de radio.</p>
       <button className="btn-ghost mt-3" onClick={() => api.saveAssumptions(a).then(onSaved)}>Salvează ipotezele</button>
     </div>
   );

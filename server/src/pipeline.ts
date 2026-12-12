@@ -59,6 +59,7 @@ function addDocument(doc: SourceDocument, ex: Extracted): number {
     simulated: doc.simulated,
   }));
   state.rows.push(...rows);
+  scan.progress = { sources: state.sources.length, rows: state.rows.length };
   return rows.length;
 }
 
@@ -135,6 +136,7 @@ export async function runUpload(buf: Buffer, originalName: string, meta: UploadM
   scan.startedAt = new Date().toISOString();
   scan.finishedAt = undefined;
   scan.events = [];
+  scan.progress = { sources: getState().sources.length, rows: getState().rows.length };
   try {
     const format = sniffFormat(buf);
     const hash = hashOf(buf);
@@ -188,7 +190,7 @@ async function crawlSeeds() {
     for (const c of candidates) {
       try {
         if (c.format !== "html") log("crawl", `${seed.ogc}: descarc „${c.linkText}” (listele mari durează până la un minut)`);
-        const buf = c.format === "html" ? Buffer.from(await (await fetch(c.url)).text()) : await download(c.url, { onRetry: (msg) => log("info", `${seed.ogc}: „${c.linkText}”: ${msg}`) });
+        const buf: Buffer & { lastModified?: string } = c.format === "html" ? Buffer.from(await (await fetch(c.url)).text()) : await download(c.url, { onRetry: (msg) => log("info", `${seed.ogc}: „${c.linkText}”: ${msg}`) });
         const format = c.format ?? sniffFormat(buf);
         const hash = hashOf(buf);
         if (getState().sources.some((s) => s.hash === hash)) {
@@ -222,7 +224,8 @@ async function crawlSeeds() {
           rightType: seed.rightType,
           title: c.linkText,
           period: verdict.period ?? undefined,
-          publishedAt: verdict.publishedAt ?? c.publishedAt,
+          // Luna de pe pagină, apoi data găsită de AI, apoi data fișierului de pe server (Last-Modified).
+          publishedAt: c.publishedAt ?? verdict.publishedAt ?? buf.lastModified,
           hash,
           fetchedAt: new Date().toISOString(),
           isUnidentifiedList: true,
@@ -333,6 +336,7 @@ export async function runScan(opts: { crawl: boolean }) {
   scan.startedAt = new Date().toISOString();
   scan.finishedAt = undefined;
   scan.events = [];
+  scan.progress = { sources: getState().sources.length, rows: getState().rows.length };
   try {
     await ingestLocalLists();
     if (opts.crawl) await crawlSeeds();

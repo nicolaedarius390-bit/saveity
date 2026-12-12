@@ -1,9 +1,9 @@
 [
-  { "country": "RO", "ogc": "UPFR", "rightType": "producer", "years": 3, "note": "3 ani de la notificare (Legea 8/1996, de verificat articolul exact)" },
-  { "country": "RO", "ogc": "CREDIDAM", "rightType": "performer", "years": 3, "note": "3 ani de la notificare (Legea 8/1996, de verificat articolul exact)" },
-  { "country": "RO", "ogc": "UCMR-ADA", "rightType": "author", "years": 3, "note": "3 ani de la notificare (Legea 8/1996, de verificat articolul exact)" },
-  { "country": "DE", "ogc": "GVL", "rightType": "producer", "years": null, "note": "Germania: dreptul nu se pierde după 3 ani (de verificat)" },
-  { "country": "PL", "ogc": "ZPAV", "rightType": "producer", "years": null, "note": "Polonia: dreptul nu se pierde după 3 ani (de verificat)" },
-  { "country": "FI", "ogc": "Gramex", "rightType": "producer", "years": null, "note": "Finlanda: termen de verificat" },
-  { "country": "US", "ogc": "MLC", "rightType": "mechanical", "years": null, "note": "SUA: distribuția pe cota de piață are calendar propriu (de verificat)" }
+  {"country": "RO", "ogc": "UPFR", "rightType": "producer", "years": 3, "note": "3 ani de la notificare: Legea 8/1996, art. 159 alin. (3); notificarea = lista publicată pe site-ul OGC (alin. 4)"},
+  {"country": "RO", "ogc": "CREDIDAM", "rightType": "performer", "years": 3, "note": "3 ani de la notificare: Legea 8/1996, art. 159 alin. (3); notificarea = lista publicată pe site-ul OGC (alin. 4)"},
+  {"country": "RO", "ogc": "UCMR-ADA", "rightType": "author", "years": 3, "note": "3 ani de la notificare: Legea 8/1996, art. 159 alin. (3); notificarea = lista publicată pe site-ul OGC (alin. 4)"},
+  {"country": "DE", "ogc": "GVL", "rightType": "producer", "years": null, "note": "Germania: dreptul nu se pierde după 3 ani (de verificat)"},
+  {"country": "PL", "ogc": "ZPAV", "rightType": "producer", "years": null, "note": "Polonia: dreptul nu se pierde după 3 ani (de verificat)"},
+  {"country": "FI", "ogc": "Gramex", "rightType": "producer", "years": null, "note": "Finlanda: termen de verificat"},
+  {"country": "US", "ogc": "MLC", "rightType": "mechanical", "years": null, "note": "SUA: distribuția pe cota de piață are calendar propriu (de verificat)"}
 ]

@@ -161,7 +161,7 @@ Pentru demo e mai sigur decât crawler-ul live: tragi PDF-ul pe ecran și vezi r
   la încărcare pornește polling-ul pe `/api/scan`, la fel ca butonul Scanează.
 - Limită: 30 MB, doar `.pdf .xlsx .xls .csv .html`.
 
-### F4. Crawler-ul 🟡 (UCMR-ADA gata, 12 dec 17:00, Darius; rămân UPFR și CREDIDAM)
+### F4. Crawler-ul ✅ (UCMR-ADA, UPFR, CREDIDAM; 12 dec, Darius)
 
 **Acum:** `server/src/crawler.ts` parcurge doar domeniul de start, adâncime ≤ 2, max. 40 de pagini, 800 ms între cereri,
 respectă `robots.txt` (`User-agent: *`), User-Agent propriu. Urmează linkurile al căror text conține cuvintele-cheie;
@@ -384,7 +384,7 @@ Plan B: `AI_OFFLINE=1` + `demo-state.json`; plan C: video.
 - Font: Noto Sans Regular și Bold (The Noto Project Authors, SIL Open Font License 1.1), în `server/assets/fonts/`
   cu licența alături (`OFL.txt`); folosit pentru diacriticele din PDF-ul cererii.
 - Teste și unelte: tsx, node:test, concurrently.
-- Date: listele publice UCMR-ADA (https://ucmr-ada.ro/membri/opere-muzicale-neidentificate/); restul datelor sunt marcate SIMULAT.
+- Date: listele publice UCMR-ADA (https://ucmr-ada.ro/membri/opere-muzicale-neidentificate/), UPFR (https://upfr.ro/lista-fonogramelor-si-videogramelor-in-curs-de-identificare/) și CREDIDAM (https://credidam.ro/wp/artisti-interpreti/piese-neidentificate/); textul Legii 8/1996 de pe legislatie.just.ro; restul datelor sunt marcate SIMULAT.
 
 ---
 
@@ -414,14 +414,14 @@ numi scurt: „F2.B” = al doilea pas din F2. Un pas nou se adaugă la final, c
 ### F4. Crawler-ul
 - [x] **A.** Sursa UCMR-ADA activă (`download.php?cod=`, luna publicării, cele mai noi 3 liste)
 - [x] **B.** Descărcările mari UCMR-ADA: 3 încercări, 180 s fiecare, verificare Content-Length (serverul nu acceptă `Range`; 2026-271 = 33 MB în ~1 min) (12 dec, Darius)
-- [ ] **C.** Pagina cu listele UPFR în `sources.json`
-- [ ] **D.** Pagina cu listele CREDIDAM în `sources.json`
-- [ ] **E.** Data publicării din `Last-Modified`
-- [ ] **F.** Test manual: crawl-ul găsește 2026-160 fără să o dubleze
+- [x] **C.** UPFR: https://upfr.ro/lista-fonogramelor-si-videogramelor-in-curs-de-identificare/ (.xlsx direct, data din rândul tabelului, doar fonograme; 28.672 de rânduri pe Q2 2026) (12 dec, Darius)
+- [x] **D.** CREDIDAM: https://credidam.ro/wp/artisti-interpreti/piese-neidentificate/ (.xlsx radio + TV, antete lipite „TitluPiesa”; 2.523 de rânduri pe radio iun. 2026) (12 dec, Darius)
+- [x] **E.** Data publicării din `Last-Modified`, ca ultimă rezervă după luna de pe pagină și AI (UCMR-ADA nu trimite antetul; ajută la fișierele statice) (12 dec, Darius)
+- [x] **F.** Test manual: crawl-ul găsește 2026-160 fără să o dubleze („1402 liste pe site, 1 deja citite”, scanarea live din 12 dec) (12 dec, Darius)
 
 ### F5. Normalizare
 - [x] **A.** Număr de la început, versiune, feat., artist lipit, pliere (diacritice, chirilică)
-- [ ] **B.** (opțional) „Magnat & Feoctist” tratat ca un singur act
+- [x] **B.** „Magnat & Feoctist” tratat ca un singur act (commit f0305af)
 
 ### F6. Potrivire
 - [x] **A.** Cele 3 straturi (ISRC, fuzzy, Claude) și pragurile
@@ -430,14 +430,14 @@ numi scurt: „F2.B” = al doilea pas din F2. Un pas nou se adaugă la final, c
 
 ### F7. Valoare și termen
 - [x] **A.** Valoare din listă sau estimare din ipoteze; termen din `deadline-rules.json`
-- [ ] **B.** Tarife credibile TV/cablu la UCMR-ADA
-- [ ] **C.** Câmp `tvRate` separat de radio
-- [ ] **D.** Articolele de lege verificate; nota „de verificat” scoasă
+- [ ] **B.** Tarife credibile TV/cablu (acum = radio, marcate IPOTEZĂ în `assumptions.json`, editabile pe Panou); de căutat în metodologiile ORDA
+- [x] **C.** `perHourTv` / `perPlayTv` separate de radio; rândurile TV/cablu recunoscute după post, emisiune sau fișier (12 dec, Darius)
+- [x] **D.** Legea 8/1996, art. 159 alin. (3): revendicare în 3 ani de la notificare; alin. (4): notificarea pe site în 3 luni de la închiderea exercițiului (legislatie.just.ro, forma consolidată) (12 dec, Darius)
 
 ### F8. Cereri de revendicare
 - [x] **A.** O cerere per titular + OGC + listă, cu toate piesele (`groupClaims`, sumă, termenul cel mai apropiat) (12 dec, Darius)
 - [x] **B.** Diacritice în PDF (`@pdf-lib/fontkit` + Noto Sans, `server/assets/fonts/`) (12 dec, Darius)
-- [ ] **C.** Formularul fiecărui OGC (`data/forms/<ogc>.json`); UCMR-ADA: declarația se generează pe platforma pentru membri
+- [~] **C.** Formularul fiecărui OGC: `data/forms/<OGC>.json` pentru UCMR-ADA (anexele cerute pe site), UPFR, CREDIDAM; rămân MODEL până avem formularele oficiale (12 dec, Darius)
 - [x] **D.** Ecranul Cereri: o carte per cerere cu lista pieselor (× rânduri), sursa, PDF / CSV / Aprob; totalul pe pagină (12 dec, Darius)
 - [x] **E.** `GET /api/claims/:id/csv`: anexa ca tabel, un rând per rând de pe listă, BOM pentru Excel (12 dec, Darius)
 - [x] **F.** Cereri depuse deja: PDF vechi încărcat, piesele din el sărite la cererile noi (12 dec)
@@ -448,10 +448,10 @@ numi scurt: „F2.B” = al doilea pas din F2. Un pas nou se adaugă la final, c
 - [x] **C.** Filtrul pe artist cu `fold()` în loc de `toLowerCase`, artiștii unici în comutator (12 dec, Darius)
 
 ### F10. Ecranele
-- [ ] **A.** Panou: numărul de rânduri citite, animat în timpul scanării
-- [ ] **B.** Potriviri: filtru pe OGC, căutare
+- [x] **A.** Panou: liste și rânduri citite, numărate animat în timpul scanării; jurnalul derulează singur (12 dec, Darius)
+- [x] **B.** Potriviri: filtru pe OGC, căutare (titlu, artist, autor, ISRC, emisiune; fără diacritice) (12 dec, Darius)
 - [x] **C.** Confirmare: scurtături Y/N, ↑/↓ (J/K), cartea selectată evidențiată (12 dec, Darius)
-- [ ] **D.** Confirmare: „confirmă toate pentru piesa X”
+- [x] **D.** Confirmare: „confirmă / respinge toate pentru piesa X” (buton și Shift+Y / Shift+N), `POST /api/matches/bulk` (12 dec, Darius)
 
 ### F11. Demo fără internet
 - [x] **A.** Scriptul `npm run warm` (scanare → AI → cereri → `data/demo-state.json`; nu atinge `state.json`) (12 dec, Darius)

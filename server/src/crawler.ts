@@ -23,6 +23,16 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const MONTHS = ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"];
 
+/** Prima dată „ZZ.LL.AAAA” dintr-un text („26.08.2026  T2  2026  RADIO-TV” → „2026-08-26”). */
+export function dayDate(text: string): string | undefined {
+  // fără \b: celulele de tabel se lipesc în text („26.08.2026T22026”)
+  const m = text.match(/(?<!\d)(\d{1,2})\.(\d{1,2})\.(20\d{2})(?!\d)/);
+  if (!m) return undefined;
+  const [d, mo, y] = [Number(m[1]), Number(m[2]), m[3]];
+  if (d < 1 || d > 31 || mo < 1 || mo > 12) return undefined;
+  return `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+}
+
 /** „Iunie 2026” → „2026-06-01”; altceva → undefined. */
 export function monthHeading(text: string): string | undefined {
   const m = text.trim().toLowerCase().match(/^([a-zăîâșşțţ]+)\s+(20\d{2})$/);
@@ -127,13 +137,20 @@ export async function crawl(seed: SourceSeed, log: (msg: string) => void): Promi
         return;
       }
       const text = $(el).text().trim();
+      // Un link fără text (o imagine, ca pe CREDIDAM) nu e o listă afișată; ar lua și data paragrafului vecin.
+      if (docPattern?.test(abs) && !text) return;
       if (docPattern?.test(abs)) {
         if (!candidates.has(abs)) {
-          candidates.set(abs, { seedId: seed.id, url: abs, format: null, linkText: text, foundOn: url, publishedAt: month });
+          // Data: titlul de lună de deasupra (UCMR-ADA) sau data din rândul/paragraful linkului (UPFR, CREDIDAM).
+          const near = dayDate($(el).closest("tr, li, p").text()) ?? dayDate($(el).parent().parent().text().slice(0, 400));
+          candidates.set(abs, { seedId: seed.id, url: abs, format: null, linkText: text, foundOn: url, publishedAt: month ?? near });
           found++;
         }
         return;
       }
+      // Sursă cu tipar de linkuri: listele sunt exact acelea, pe paginile de start. Nu căutăm altele și nu ne plimbăm pe site
+      // (pe UPFR, „fonograme” ar duce și la listele „alocate”, care nu sunt de neidentificate).
+      if (docPattern) return;
       const context = `${text} ${$(el).parent().text().slice(0, 200)} ${abs}`;
       const fmt = formatOf(abs);
       if (fmt && matchesKeywords(context, seed.keywords)) {
@@ -183,7 +200,7 @@ export async function crawl(seed: SourceSeed, log: (msg: string) => void): Promi
 export async function download(
   url: string,
   opts: { tries?: number; timeoutMs?: number; maxBytes?: number; retryDelayMs?: number; onRetry?: (msg: string) => void; fetchImpl?: typeof fetch } = {},
-): Promise<Buffer> {
+): Promise<Buffer & { lastModified?: string }> {
   const { tries = 3, timeoutMs = 180_000, maxBytes = 80 * 1024 * 1024, retryDelayMs = 2000, onRetry, fetchImpl = fetch } = opts;
   let last: Error = new Error("nicio încercare");
   for (let attempt = 1; attempt <= tries; attempt++) {
@@ -201,7 +218,8 @@ export async function download(
       if (Number.isFinite(declared) && buf.length < declared) {
         throw new Error(`descărcare incompletă (${buf.length} din ${declared} octeți)`);
       }
-      return buf;
+      // F4.E: data fișierului de pe server, ca rezervă pentru data publicării când pagina nu o scrie.
+      return Object.assign(buf, { lastModified: lastModifiedDate(res.headers.get("last-modified")) });
     } catch (e) {
       last = e as Error;
       if ((e as { permanent?: boolean }).permanent || attempt === tries) break;

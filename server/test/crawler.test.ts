@@ -3,7 +3,7 @@ import { test } from "node:test";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { crawl, download, lastModifiedDate, monthHeading, sniffFormat } from "../src/crawler.js";
+import { crawl, dayDate, download, lastModifiedDate, monthHeading, sniffFormat } from "../src/crawler.js";
 import type { SourceSeed } from "../src/types.js";
 
 test("monthHeading: „Iunie 2026” devine prima zi a lunii", () => {
@@ -116,4 +116,35 @@ test("crawl CREDIDAM: listele RADIO și TV, fără documentul de procedură", as
   assert.deepEqual(found.map((c) => c.url.split("/").pop()), ["Iun-2026-RADIO.xlsx", "Iun-2026-TV.xlsx"]);
   assert.equal(found[0].publishedAt, "2026-11-09");
   assert.equal(found[1].publishedAt, undefined); // fără Last-Modified: termenul arată „lipsește data publicării”
+});
+
+test("crawl CREDIDAM: data scrisă lângă link are prioritate; fără ea nu se mai face nicio cerere HEAD", async () => {
+  const seed = seeds.find((s) => s.id === "credidam")!;
+  const html = `<p>Radio, 15.09.2026 (Q4 2025 – Q1 2026): <a href="http://credidam.ro/wp/wp-content/uploads/2026/11/Iun-2026-RADIO.xlsx">click aici</a></p>
+    <p><a href="http://credidam.ro/wp/wp-content/uploads/2021/09/TV-iunie-2021.xlsx"><img src="x.png"></a></p>`;
+  const { found, heads } = await crawlFake(seed, html, { "Iun-2026-RADIO.xlsx": "Mon, 09 Nov 2026 14:24:43 GMT" });
+  // linkul-imagine fără text nu e o listă afișată
+  assert.deepEqual(found.map((c) => c.url.split("/").pop()), ["Iun-2026-RADIO.xlsx"]);
+  assert.equal(found[0].publishedAt, "2026-09-15");
+  assert.deepEqual(heads, []);
+});
+
+// F4.E: data publicării din Last-Modified, când pagina nu o scrie
+
+test("download: întoarce și Last-Modified, ca dată de rezervă", async () => {
+  const withDate = () => new Response("%PDF-1.4 ok", { headers: { "content-length": "11", "last-modified": "Fri, 03 Jul 2026 10:00:00 GMT" } });
+  const buf = await download("https://x/a", { fetchImpl: fakeFetch([withDate]).f });
+  assert.equal(buf.lastModified, "2026-07-03");
+  assert.equal((await download("https://x/a", { fetchImpl: fakeFetch([pdf]).f })).lastModified, undefined);
+});
+
+// UPFR și CREDIDAM scriu data lângă link, nu ca titlu de lună
+
+test("dayDate: data din rândul de tabel, chiar cu celulele lipite în text", () => {
+  assert.equal(dayDate("26.08.2026T22026RADIO-TVNOUVizualizeaza"), "2026-08-26");
+  assert.equal(dayDate("Radio, 15.09.2026 (Q4 2025 – Q1 2026), click aici"), "2026-09-15");
+  assert.equal(dayDate("5.3.2026"), "2026-03-05");
+  assert.equal(dayDate("cod 2026-160"), undefined);
+  assert.equal(dayDate("32.13.2026"), undefined);
+  assert.equal(dayDate("ID 126.08.20261"), undefined);
 });

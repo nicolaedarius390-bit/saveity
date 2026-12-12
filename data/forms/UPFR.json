@@ -1,0 +1,49 @@
+{
+  "title": "Cerere de revendicare a fonogramelor în curs de identificare",
+  "official": false,
+  "source": "https://upfr.ro/lista-fonogramelor-si-videogramelor-in-curs-de-identificare/",
+  "note": "Formularul oficial UPFR nu e public; câmpurile sunt generice.",
+  "fields": [
+    {
+      "label": "Cod membru UPFR",
+      "from": null
+    },
+    {
+      "label": "Titular",
+      "from": "holder"
+    },
+    {
+      "label": "Calitate",
+      "from": "holderRole"
+    },
+    {
+      "label": "Tip drept",
+      "from": "rightType"
+    },
+    {
+      "label": "Cota revendicată",
+      "from": "share"
+    },
+    {
+      "label": "CNP / CUI",
+      "from": null
+    },
+    {
+      "label": "Adresă",
+      "from": null
+    },
+    {
+      "label": "IBAN",
+      "from": null
+    },
+    {
+      "label": "Telefon / e-mail",
+      "from": null
+    },
+    {
+      "label": "Data și semnătura",
+      "from": null
+    }
+  ],
+  "attachments": []
+}

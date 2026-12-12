@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { claimCsv, CLAIM_CSV_COLUMNS } from "../src/claims.js";
 import type { Claim, DeadlineRule, Match, Track, UnidentifiedRow } from "../src/types.js";
-import { deadlineFor, estimate, shareFor, type Assumptions } from "../src/value.js";
+import { deadlineFor, estimate, isTv, shareFor, type Assumptions } from "../src/value.js";
 
 // F12.C: valoarea și termenul unei potriviri. Cifrele din cereri vin de aici, nu de la AI.
 
@@ -100,4 +100,26 @@ test("claimCsv: antetul, un rând per rând de pe listă, cifrele din cod și BO
   assert.equal(lines[0], CLAIM_CSV_COLUMNS.join(","));
   assert.match(lines[1], /^159374395,5 Chiperi,.*Concert Irina Rimes.*,50,0\.60,1\.40,EUR,.*2029-06-01,95,https:\/\/ucmr-ada\.ro/);
   assert.match(lines[2], /^159374396,.*,50,0\.30,0\.70,EUR,/);
+});
+
+// F7.C: TV/cablu are tariful lui
+
+test("isTv: posturile TV, cablul și listele „-TV.xlsx” sunt TV; radioul nu", () => {
+  assert.equal(isTv(row({ broadcaster: "Pro Tv International" })), true);
+  assert.equal(isTv(row({ location: { url: "https://credidam.ro/wp/wp-content/uploads/2026/11/Iun-2026-TV.xlsx" } })), true);
+  assert.equal(isTv(row({ period: "2026-160 Cablu ProTV International - Q1 2026" })), true);
+  assert.equal(isTv(row({ broadcaster: "Kiss FM" })), false);
+  assert.equal(isTv(row({ broadcaster: "Radio ZU" })), false);
+});
+
+test("estimate: rândul TV folosește tariful TV; fără tarif TV, pe cel de radio", () => {
+  const withTv: Assumptions = { ...a, perHourTv: { UPFR: 9 } };
+  const tvRow = row({ ogc: "UPFR", rightType: "producer", hours: 10, broadcaster: "Pro Tv International" });
+  const e = estimate(tvRow, track(), withTv);
+  assert.ok(Math.abs(e.low - 54) < 1e-9, `${e.low}`); // 10 × 9 × 100% × 0,6
+  assert.match(e.assumption!, /9 EUR\/oră \(UPFR, TV\)/);
+  const radio = estimate(row({ ogc: "UPFR", rightType: "producer", hours: 10, broadcaster: "Kiss FM" }), track(), withTv);
+  assert.match(radio.assumption!, /4.5 EUR\/oră \(UPFR\)/);
+  const noTvRate = estimate(tvRow, track(), a);
+  assert.match(noTvRate.assumption!, /4.5 EUR\/oră \(UPFR, TV\)/);
 });

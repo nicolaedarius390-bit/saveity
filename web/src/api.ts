@@ -15,6 +15,9 @@ export interface Assumptions {
   currency: string;
   perHour: Record<string, number>;
   perPlay: Record<string, number>;
+  /** TV/cablu, separat de radio (F7.C); lipsă = tariful de radio. */
+  perHourTv?: Record<string, number>;
+  perPlayTv?: Record<string, number>;
   spread: [number, number];
   defaultPerformerShare: number;
 }
@@ -47,6 +50,8 @@ export const api = {
   deadlines: (artist?: string) => req<MatchView[]>(`/deadlines${q(artist)}`),
   confirm: (id: string) => req(`/matches/${encodeURIComponent(id)}/confirm`, { method: "POST" }),
   reject: (id: string) => req(`/matches/${encodeURIComponent(id)}/reject`, { method: "POST" }),
+  bulk: (ids: string[], action: "confirm" | "reject") =>
+    req<{ changed: number }>("/matches/bulk", { method: "POST", body: JSON.stringify({ ids, action }) }),
   claims: () => req<Claim[]>("/claims"),
   createClaims: (matchIds: string[], artist?: string) =>
     req<Claim[]>("/claims", { method: "POST", body: JSON.stringify({ matchIds, artist }) }),

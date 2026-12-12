@@ -63,3 +63,29 @@ test("sumEstimates și earliestDeadline: baza „din listă” doar dacă toate 
   assert.equal(sumEstimates([e("list_amount"), e("assumption")]).basis, "assumption");
   assert.equal(earliestDeadline([{ date: null, daysLeft: null, rule: "fără termen" }]).rule, "fără termen");
 });
+
+// F8.C: formularul fiecărui OGC
+
+import { formValue, loadForm } from "../src/claims.js";
+import type { Claim } from "../src/types.js";
+
+test("loadForm: UCMR-ADA, UPFR și CREDIDAM au formular; restul folosesc modelul generic", () => {
+  for (const ogc of ["UCMR-ADA", "UPFR", "CREDIDAM"]) {
+    const f = loadForm(ogc)!;
+    assert.ok(f.title && f.fields.length > 0, ogc);
+    assert.equal(f.official, false, `${ogc} rămâne MODEL până avem formularul oficial`);
+    // datele personale nu se completează din aplicație
+    for (const label of ["CNP / CUI", "IBAN", "Adresă"]) assert.equal(f.fields.find((x) => x.label === label)?.from, null, `${ogc}: ${label}`);
+  }
+  assert.ok(loadForm("UCMR-ADA")!.attachments.some((a) => /partitur/.test(a)));
+  assert.equal(loadForm("GVL"), undefined);
+});
+
+test("formValue: câmpurile din cerere în română; cele personale rămân goale", () => {
+  const c = { holder: "Global Records", holderRole: "label", rightType: "producer", share: 100 } as Claim;
+  assert.equal(formValue(c, "holder"), "Global Records");
+  assert.equal(formValue(c, "holderRole"), "label (producător)");
+  assert.equal(formValue(c, "rightType"), "producător de fonograme");
+  assert.equal(formValue(c, "share"), "100%");
+  assert.equal(formValue(c, null), null);
+});

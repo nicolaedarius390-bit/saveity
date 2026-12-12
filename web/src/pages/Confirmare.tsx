@@ -42,18 +42,37 @@ export default function Confirmare() {
     }
   }
 
-  // Scurtături: Y confirmă, N respinge, ↑/↓ (sau K/J) mută selecția.
+  /** Toate potrivirile de confirmat ale aceleiași piese din catalog. */
+  const sameTrack = (m: MatchView) => rows.filter((x) => x.trackId === m.trackId);
+
+  /** F10.D: aceeași decizie pentru toate rândurile unei piese, cu o singură cerere la server. */
+  async function actAll(m: MatchView, ok: boolean) {
+    const ids = sameTrack(m).map((x) => x.id);
+    if (busy.current || ids.length < 2) return;
+    const verb = ok ? "Confirm" : "Resping";
+    if (!window.confirm(`${verb} toate cele ${ids.length} potriviri pentru „${m.track.title}”?`)) return;
+    busy.current = true;
+    try {
+      await api.bulk(ids, ok ? "confirm" : "reject");
+      const done = new Set(ids);
+      setRows((r) => r.filter((x) => !done.has(x.id)));
+      bump();
+    } finally {
+      busy.current = false;
+    }
+  }
+
+  // Scurtături: Y confirmă, N respinge (cu Shift: toate ale piesei), ↑/↓ (sau K/J) mută selecția.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (typing(e) || rows.length === 0) return;
       const k = e.key.toLowerCase();
       const current = rows[active];
-      if (k === "y" && current) {
+      if ((k === "y" || k === "n") && current) {
         e.preventDefault();
-        if (!e.repeat) void act(current.id, true);
-      } else if (k === "n" && current) {
-        e.preventDefault();
-        if (!e.repeat) void act(current.id, false);
+        if (e.repeat) return;
+        if (e.shiftKey && sameTrack(current).length > 1) void actAll(current, k === "y");
+        else void act(current.id, k === "y");
       } else if (k === "arrowdown" || k === "j") {
         e.preventDefault();
         setActive((i) => Math.min(i + 1, rows.length - 1));
@@ -77,7 +96,7 @@ export default function Confirmare() {
         </div>
         {rows.length > 0 && (
           <p className="shrink-0 text-xs text-muted">
-            <Key>Y</Key> confirm · <Key>N</Key> nu e piesa · <Key>↑</Key>
+            <Key>Y</Key> confirm · <Key>N</Key> nu e piesa · <Key>Shift</Key>+ toate ale piesei · <Key>↑</Key>
             <Key>↓</Key> următoarea
           </p>
         )}
@@ -119,6 +138,16 @@ export default function Confirmare() {
                   <button className="btn-ghost" onClick={() => act(m.id, false)} title="Tasta N">Nu e piesa</button>
                   <button className="btn-primary" onClick={() => act(m.id, true)} title="Tasta Y">Confirm</button>
                 </div>
+                {sameTrack(m).length > 1 && (
+                  <div className="flex flex-col items-end gap-1 text-xs">
+                    <button className="text-accent underline decoration-dotted" onClick={() => actAll(m, true)} title="Shift+Y">
+                      Confirmă toate {sameTrack(m).length} pentru piesă
+                    </button>
+                    <button className="text-muted underline decoration-dotted hover:text-slate-200" onClick={() => actAll(m, false)} title="Shift+N">
+                      Respinge toate {sameTrack(m).length}
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           ))}

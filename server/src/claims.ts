@@ -6,7 +6,7 @@ import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { coverLetter } from "./ai.js";
 import Papa from "papaparse";
 import { coveringPriorClaim } from "./priorClaims.js";
-import { getState, saveState, type State } from "./store.js";
+import { DATA_DIR, getState, saveState, type State } from "./store.js";
 import type { Claim, Deadline, DeadlineRule, Estimate, HolderRole, Match, Track, UnidentifiedRow } from "./types.js";
 import { deadlineFor, estimate, loadAssumptions, loadDeadlineRules, shareFor, type Assumptions } from "./value.js";
 
@@ -213,6 +213,36 @@ export function claimCsv(claim: Claim, s: Pick<State, "matches" | "rows" | "cata
   return "\uFEFF" + Papa.unparse({ fields: [...CLAIM_CSV_COLUMNS], data });
 }
 
+/** F8.C: formularul unui OGC, din data/forms/<OGC>.json. Câmpurile cu `from: null` rămân goale (date personale, de mână). */
+export interface ClaimForm {
+  title: string;
+  /** true doar dacă e copia formularului oficial; altfel PDF-ul rămâne marcat MODEL */
+  official: boolean;
+  source?: string;
+  note?: string;
+  fields: { label: string; from: "holder" | "holderRole" | "rightType" | "share" | null }[];
+  attachments: string[];
+}
+
+export function loadForm(ogc: string): ClaimForm | undefined {
+  const file = path.join(DATA_DIR, "forms", `${ogc}.json`);
+  return fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, "utf8")) as ClaimForm) : undefined;
+}
+
+const ROLE_RO: Record<string, string> = { label: "label (producător)", performer: "artist interpret", author: "autor" };
+const RIGHT_RO: Record<string, string> = { producer: "producător de fonograme", performer: "artist interpret", author: "drept de autor", mechanical: "drept mecanic" };
+
+/** Valoarea unui câmp de formular, luată din cerere; null = de completat de mână. */
+export function formValue(claim: Claim, from: ClaimForm["fields"][number]["from"]): string | null {
+  switch (from) {
+    case "holder": return claim.holder;
+    case "holderRole": return ROLE_RO[claim.holderRole] ?? claim.holderRole;
+    case "rightType": return RIGHT_RO[claim.rightType] ?? claim.rightType;
+    case "share": return `${claim.share}%`;
+    default: return null;
+  }
+}
+
 export async function claimPdf(claim: Claim): Promise<Uint8Array> {
   const state = getState();
   const pdf = await PDFDocument.create();
@@ -235,12 +265,20 @@ export async function claimPdf(claim: Claim): Promise<Uint8Array> {
     }
   };
 
-  write("MODEL – nu este formularul oficial al OGC", { size: 8, color: [0.7, 0.1, 0.1] });
+  const form = loadForm(claim.ogc);
+  write(form?.official ? `Formularul ${claim.ogc}` : "MODEL – nu este formularul oficial al OGC", { size: 8, color: [0.7, 0.1, 0.1] });
   y -= 10;
-  write(`Cerere de revendicare – ${claim.ogc} (${claim.country})`, { size: 16, f: bold });
+  write(`${form?.title ?? "Cerere de revendicare"} – ${claim.ogc} (${claim.country})`, { size: 16, f: bold });
   y -= 6;
-  write(`Titular: ${claim.holder} (${claim.holderRole})`);
-  write(`Tip drept: ${claim.rightType}   Cota revendicată: ${claim.share}%`);
+  if (form) {
+    // F8.C: câmpurile formularului OGC. Datele personale (CNP, IBAN, adresă) rămân de completat de mână.
+    if (form.note) write(form.note, { size: 8, color: [0.35, 0.35, 0.35] });
+    y -= 4;
+    for (const f of form.fields) write(`${f.label}: ${formValue(claim, f.from) ?? "______________________________"}`);
+  } else {
+    write(`Titular: ${claim.holder} (${ROLE_RO[claim.holderRole] ?? claim.holderRole})`);
+    write(`Tip drept: ${RIGHT_RO[claim.rightType] ?? claim.rightType}   Cota revendicată: ${claim.share}%`);
+  }
   write(`Valoare: ${money(claim.estimate)}   Termen: ${dl(claim.deadline)}`);
   y -= 10;
 
@@ -267,6 +305,13 @@ export async function claimPdf(claim: Claim): Promise<Uint8Array> {
     write("Scrisoare de însoțire", { size: 12, f: bold });
     write("Generat cu AI – verificați înainte de depunere", { size: 8, color: [0.4, 0.3, 0.7] });
     write(claim.coverLetter);
+    y -= 10;
+  }
+
+  if (form && form.attachments.length > 0) {
+    write(`De atașat (cerute de ${claim.ogc})`, { size: 12, f: bold });
+    for (const a of form.attachments) write(`[ ] ${a}`);
+    if (form.source) write(`Sursa: ${form.source}`, { size: 8, color: [0.35, 0.35, 0.35] });
     y -= 10;
   }
 

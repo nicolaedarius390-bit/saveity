@@ -1,0 +1,49 @@
+{
+  "title": "Cerere de revendicare a prestațiilor artistice neidentificate",
+  "official": false,
+  "source": "https://credidam.ro/wp/artisti-interpreti/piese-neidentificate/",
+  "note": "CREDIDAM publică procedura de verificare a prestațiilor neidentificate pe aceeași pagină; formularul de aici e generic.",
+  "fields": [
+    {
+      "label": "Cod membru CREDIDAM",
+      "from": null
+    },
+    {
+      "label": "Titular",
+      "from": "holder"
+    },
+    {
+      "label": "Calitate",
+      "from": "holderRole"
+    },
+    {
+      "label": "Tip drept",
+      "from": "rightType"
+    },
+    {
+      "label": "Cota revendicată",
+      "from": "share"
+    },
+    {
+      "label": "CNP / CUI",
+      "from": null
+    },
+    {
+      "label": "Adresă",
+      "from": null
+    },
+    {
+      "label": "IBAN",
+      "from": null
+    },
+    {
+      "label": "Telefon / e-mail",
+      "from": null
+    },
+    {
+      "label": "Data și semnătura",
+      "from": null
+    }
+  ],
+  "attachments": []
+}

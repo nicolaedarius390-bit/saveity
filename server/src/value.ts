@@ -7,6 +7,10 @@ export interface Assumptions {
   perHour: Record<string, number>;
   /** Sumă estimată pe difuzare, pe OGC. IPOTEZĂ. */
   perPlay: Record<string, number>;
+  /** F7.C: tariful pe oră pentru TV/cablu, separat de radio; lipsă = cel de radio. IPOTEZĂ până la tarife cu sursă (F7.B). */
+  perHourTv?: Record<string, number>;
+  /** Tariful pe difuzare pentru TV/cablu; lipsă = cel de radio. IPOTEZĂ. */
+  perPlayTv?: Record<string, number>;
   /** Interval de incertitudine în jurul estimării: [0.6, 1.4] = -40% / +40%. */
   spread: [number, number];
   /** Cota implicită a artistului interpret când nu o știm. */
@@ -15,6 +19,12 @@ export interface Assumptions {
 
 export function loadAssumptions(): Assumptions {
   return readJson<Assumptions>("assumptions.json");
+}
+
+/** Rând de televiziune sau cablu (după post, emisiune, perioadă sau fișierul listei): „Pro Tv International”, „…-TV.xlsx”. */
+export function isTv(row: UnidentifiedRow): boolean {
+  const text = [row.broadcaster, row.program, row.period, row.location.url].filter(Boolean).join(" ");
+  return /(^|[^a-z])(tv|televiziune\w*|cablu|cable)([^a-z]|$)/i.test(text);
 }
 
 export function shareFor(track: Track, rightType: UnidentifiedRow["rightType"], a: Assumptions): number {
@@ -32,12 +42,17 @@ export function estimate(row: UnidentifiedRow, track: Track, a: Assumptions): Es
   }
   let base = 0;
   let assumption = "";
-  if (row.hours != null && a.perHour[row.ogc] != null) {
-    base = row.hours * a.perHour[row.ogc];
-    assumption = `${row.hours} ore × ${a.perHour[row.ogc]} ${a.currency}/oră (${row.ogc}) × cotă ${Math.round(share * 100)}%`;
-  } else if (row.plays != null && a.perPlay[row.ogc] != null) {
-    base = row.plays * a.perPlay[row.ogc];
-    assumption = `${row.plays} difuzări × ${a.perPlay[row.ogc]} ${a.currency}/difuzare (${row.ogc}) × cotă ${Math.round(share * 100)}%`;
+  // F7.C: TV/cablu are tariful lui, dacă e setat; altfel tariful de radio.
+  const tv = isTv(row);
+  const perHour = (tv ? a.perHourTv?.[row.ogc] : undefined) ?? a.perHour[row.ogc];
+  const perPlay = (tv ? a.perPlayTv?.[row.ogc] : undefined) ?? a.perPlay[row.ogc];
+  const where = tv ? `${row.ogc}, TV` : row.ogc;
+  if (row.hours != null && perHour != null) {
+    base = row.hours * perHour;
+    assumption = `${row.hours} ore × ${perHour} ${a.currency}/oră (${where}) × cotă ${Math.round(share * 100)}%`;
+  } else if (row.plays != null && perPlay != null) {
+    base = row.plays * perPlay;
+    assumption = `${row.plays} difuzări × ${perPlay} ${a.currency}/difuzare (${where}) × cotă ${Math.round(share * 100)}%`;
   }
   const v = base * share;
   return {
