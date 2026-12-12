@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { download, monthHeading, sniffFormat } from "../src/crawler.js";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { crawl, download, lastModifiedDate, monthHeading, sniffFormat } from "../src/crawler.js";
+import type { SourceSeed } from "../src/types.js";
 
 test("monthHeading: „Iunie 2026” devine prima zi a lunii", () => {
   assert.equal(monthHeading("Iunie 2026"), "2026-06-01");
@@ -49,4 +53,67 @@ test("download: 404 nu se reîncearcă; după 3 rupturi eroarea ajunge la apelan
   const broken = fakeFetch([() => Promise.reject(new TypeError("terminated"))]);
   await assert.rejects(download("https://x/a", { fetchImpl: broken.f, tries: 3, retryDelayMs: 0 }), /terminated/);
   assert.equal(broken.calls(), 3);
+});
+
+test("lastModifiedDate: antetul HTTP devine data ISO", () => {
+  assert.equal(lastModifiedDate("Wed, 26 Aug 2026 11:02:25 GMT"), "2026-08-26");
+  assert.equal(lastModifiedDate("nu e o dată"), undefined);
+  assert.equal(lastModifiedDate(null), undefined);
+});
+
+// F4.C/D: sursele UPFR și CREDIDAM din data/sources.json, pe o pagină ca cea reală, cu fetch simulat.
+
+const seeds = JSON.parse(
+  fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../data/sources.json"), "utf8"),
+) as SourceSeed[];
+
+async function crawlFake(seed: SourceSeed, html: string, lastModified: Record<string, string>) {
+  const real = globalThis.fetch;
+  const heads: string[] = [];
+  globalThis.fetch = (async (input: string | URL, init?: RequestInit) => {
+    const url = String(input);
+    if (url.endsWith("/robots.txt")) return new Response("nu există", { status: 404 });
+    if (init?.method === "HEAD") {
+      heads.push(url);
+      const key = Object.keys(lastModified).find((k) => decodeURIComponent(url).endsWith(k));
+      return new Response(null, { headers: key ? { "last-modified": lastModified[key] } : {} });
+    }
+    return new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } });
+  }) as typeof fetch;
+  try {
+    return { found: await crawl(seed, () => {}), heads };
+  } finally {
+    globalThis.fetch = real;
+  }
+}
+
+test("crawl UPFR: doar listele de fonograme (fără videograme), datate din Last-Modified", async () => {
+  const seed = seeds.find((s) => s.id === "upfr")!;
+  assert.equal(seed.enabled, true);
+  const html = `<table>
+    <tr><td>Q2 2026</td><td><a href="/playlist/2026/fonograme in curs de indentificare Q2 2026.xlsx">Vizualizeaza</a></td></tr>
+    <tr><td>Q2 2026</td><td><a href="/playlist/2026/videograme in curs de indentificare Q2 2026.xlsx">Vizualizeaza</a></td></tr>
+    <tr><td>Q1 2025</td><td><a href="/playlist/2025/RESTLIST Q1 2025-AUDIO.xlsx">Vizualizeaza</a></td></tr>
+    <tr><td></td><td><a href="/ro/wp-content/uploads/2023/03/REGULAMENT.pdf">Regulament</a></td></tr></table>`;
+  const { found, heads } = await crawlFake(seed, html, {
+    "Q2 2026.xlsx": "Wed, 26 Aug 2026 11:02:25 GMT",
+    "RESTLIST Q1 2025-AUDIO.xlsx": "Tue, 15 Apr 2025 08:00:00 GMT",
+  });
+  const names = found.map((c) => decodeURIComponent(c.url).split("/").pop());
+  assert.deepEqual(names, ["fonograme in curs de indentificare Q2 2026.xlsx", "RESTLIST Q1 2025-AUDIO.xlsx"]);
+  assert.deepEqual(found.map((c) => c.publishedAt), ["2026-08-26", "2025-04-15"]);
+  assert.equal(found[0].format, null); // formatul se află din primii octeți la descărcare
+  assert.equal(heads.length, 2);
+});
+
+test("crawl CREDIDAM: listele RADIO și TV, fără documentul de procedură", async () => {
+  const seed = seeds.find((s) => s.id === "credidam")!;
+  assert.equal(seed.enabled, true);
+  const html = `<p>Pentru identificare <a href="http://credidam.ro/wp/wp-content/uploads/2018/10/Verificare-Prestatii-Artistice-Neidentificate.doc">click aici</a></p>
+    <p>Iunie 2026: <a href="http://credidam.ro/wp/wp-content/uploads/2026/11/Iun-2026-RADIO.xlsx">click aici</a>
+    <a href="http://credidam.ro/wp/wp-content/uploads/2026/11/Iun-2026-TV.xlsx">click aici</a></p>`;
+  const { found } = await crawlFake(seed, html, { "Iun-2026-RADIO.xlsx": "Mon, 09 Nov 2026 14:24:43 GMT" });
+  assert.deepEqual(found.map((c) => c.url.split("/").pop()), ["Iun-2026-RADIO.xlsx", "Iun-2026-TV.xlsx"]);
+  assert.equal(found[0].publishedAt, "2026-11-09");
+  assert.equal(found[1].publishedAt, undefined); // fără Last-Modified: termenul arată „lipsește data publicării”
 });

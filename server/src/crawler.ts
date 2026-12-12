@@ -67,6 +67,16 @@ async function disallowedPaths(origin: string): Promise<string[]> {
   }
 }
 
+/** „Wed, 26 Aug 2026 11:02:25 GMT” → „2026-08-26”; altceva → undefined. */
+export function lastModifiedDate(header: string | null | undefined): string | undefined {
+  if (!header) return undefined;
+  const d = new Date(header);
+  return Number.isNaN(d.getTime()) ? undefined : d.toISOString().slice(0, 10);
+}
+
+/** Câte linkuri fără dată primesc data din `Last-Modified` (o cerere HEAD fiecare, cu pauză). */
+const MAX_HEAD = 30;
+
 function matchesKeywords(text: string, keywords: string[]): boolean {
   const t = text.toLowerCase();
   return keywords.some((k) => t.includes(k.toLowerCase()));
@@ -143,7 +153,26 @@ export async function crawl(seed: SourceSeed, log: (msg: string) => void): Promi
     }
     await sleep(DELAY_MS);
   }
-  return [...candidates.values()];
+
+  // F4.E: unde pagina nu scrie luna (UPFR, CREDIDAM), data publicării vine din `Last-Modified` al fișierului.
+  // Doar dacă site-ul nu datează deloc linkurile: la UCMR-ADA (titluri de lună) nu facem sute de cereri HEAD.
+  const all = [...candidates.values()];
+  const undated = all.filter((c) => !c.publishedAt && c.format !== "html");
+  if (undated.length > 0 && !all.some((c) => c.publishedAt)) {
+    let dated = 0;
+    for (const c of undated.slice(0, MAX_HEAD)) {
+      try {
+        const res = await fetch(c.url, { method: "HEAD", headers: { "user-agent": USER_AGENT } });
+        c.publishedAt = res.ok ? lastModifiedDate(res.headers.get("last-modified")) : undefined;
+        if (c.publishedAt) dated++;
+      } catch {
+        // fără dată: termenul apare ca „lipsește data publicării”
+      }
+      await sleep(DELAY_MS);
+    }
+    log(`${seed.ogc}: data publicării din Last-Modified pentru ${dated} din ${undated.length} fișiere`);
+  }
+  return all;
 }
 
 /**

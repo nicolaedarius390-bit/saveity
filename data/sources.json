@@ -16,20 +16,24 @@
     "ogc": "CREDIDAM",
     "country": "RO",
     "rightType": "performer",
-    "startUrls": ["https://www.credidam.ro/"],
+    "startUrls": ["http://credidam.ro/wp/artisti-interpreti/piese-neidentificate/"],
     "keywords": ["neidentificat", "nerepartizat", "nerevendicat", "neidentificate"],
-    "enabled": false,
-    "note": "TODO echipa: pune în startUrls pagina exactă cu listele, apoi enabled: true"
+    "documentLinkPattern": "/wp-content/uploads/\\d{4}/\\d{2}/[^/]*(radio|tv)[^/]*\\.xlsx$",
+    "maxDocuments": 2,
+    "enabled": true,
+    "note": "Pagină publică, fără login, fără robots.txt (404). Liste Excel RADIO și TV pe repartiții (iunie, decembrie), cele mai noi primele; antet „TitluPiesa, ArtistP, MinDifuz, SecDifuz”; artistul e „Farainfo” (fără info) la toate rândurile, deci potrivirea e doar pe titlu și ajunge la confirmare. Data: Last-Modified."
   },
   {
     "id": "upfr",
     "ogc": "UPFR",
     "country": "RO",
     "rightType": "producer",
-    "startUrls": ["https://upfr.ro/"],
+    "startUrls": ["https://upfr.ro/lista-fonogramelor-si-videogramelor-in-curs-de-identificare/"],
     "keywords": ["neidentificat", "nerepartizat", "neidentificate", "nerevendicate"],
-    "enabled": false,
-    "note": "TODO echipa: pagina exactă cu listele"
+    "documentLinkPattern": "/playlist/.*(fonogram|restlist[^/]*audio)[^/]*\\.xlsx$",
+    "maxDocuments": 1,
+    "enabled": true,
+    "note": "Pagină publică, fără login; robots.txt interzice doar /ro/wp-admin/ și /testold/. Liste Excel trimestriale „Fonograme în curs de identificare” (~28.000 de rânduri, ISRC la ~2/3), cele mai noi primele; videogramele nu le luăm. Data: Last-Modified."
   },
   {
     "id": "gvl",
