@@ -40,68 +40,62 @@ export default function App() {
     api.summary(artist).then((s) => setPending(s.pending)).catch(() => {});
   }, [artist, version]);
 
+  const seg = (on: boolean) =>
+    `min-h-10 cursor-pointer rounded-full px-4 py-2 text-[15px] font-semibold ${on ? "bg-fg text-ink" : "text-muted hover:text-fg"}`;
+
   return (
     <Ctx.Provider value={{ artist, setArtist, version, bump: () => setVersion((v) => v + 1) }}>
-      <div className="flex h-full">
-        <aside className="flex w-60 shrink-0 flex-col border-r border-line bg-panel/50 p-4">
-          <div className="mb-8 flex items-center gap-2 px-2">
-            <span className="relative flex h-3 w-3">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-40" />
-              <span className="relative inline-flex h-3 w-3 rounded-full bg-accent" />
-            </span>
-            <span className="text-lg font-semibold tracking-tight">Royalty Radar</span>
-          </div>
-
-          <div className="mb-6 grid grid-cols-2 gap-1 rounded-lg border border-line p-1 text-sm">
-            <button
-              className={`rounded-md py-1 ${!artist ? "bg-white/10 font-medium" : "text-muted"}`}
-              onClick={() => setArtist(undefined)}
-            >
-              Label
-            </button>
-            <button
-              className={`rounded-md py-1 ${artist ? "bg-white/10 font-medium" : "text-muted"}`}
-              onClick={() => setArtist(artists[0])}
-            >
-              Artist
-            </button>
-          </div>
-          {artist && (
-            <select
-              className="mb-6 rounded-lg border border-line bg-ink px-2 py-1.5 text-sm"
-              value={artist}
-              onChange={(e) => setArtist(e.target.value)}
-            >
-              {artists.map((a) => (
-                <option key={a}>{a}</option>
-              ))}
-            </select>
-          )}
-
-          <nav className="flex flex-col gap-1">
-            {NAV.map(([to, label]) => (
-              <NavLink
-                key={to}
-                to={to}
-                end={to === "/"}
-                className={({ isActive }) =>
-                  `flex items-center justify-between rounded-lg px-3 py-2 text-sm ${isActive ? "bg-white/10 font-medium" : "text-muted hover:bg-white/5 hover:text-slate-200"}`
-                }
-              >
-                {label}
-                {to === "/confirmare" && pending > 0 && (
-                  <span className="rounded-full bg-warn px-1.5 text-[11px] font-semibold text-ink">{pending}</span>
-                )}
+      <div className="flex min-h-full flex-col">
+        <header className="bg-[radial-gradient(60%_140%_at_0%_0%,rgba(255,20,104,.07),transparent_70%),radial-gradient(60%_140%_at_100%_0%,rgba(18,240,140,.08),transparent_70%),linear-gradient(180deg,light-dark(#eceef1,#1b1f27),var(--bg))]">
+          <div className="mx-auto max-w-[1240px] px-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 py-3.5">
+              <NavLink to="/" className="flex items-center" aria-label="Saveity, Panou">
+                <img src="/saveity-logo.png" alt="Saveity" className="block h-[26px] w-auto rounded-[10px] px-2.5 py-1.5 dark:bg-[#eef0f3]" />
               </NavLink>
-            ))}
-          </nav>
-
-          <div className="mt-auto px-2 text-[11px] leading-relaxed text-muted">
-            Prototip HackStage 2026. Folosim doar liste publice. Labelul depune cererile din contul lui.
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex rounded-full bg-white/[0.08] p-1" role="group" aria-label="Vedere">
+                  <button className={seg(!artist)} onClick={() => setArtist(undefined)}>
+                    Casa de discuri
+                  </button>
+                  <button className={seg(!!artist)} onClick={() => setArtist(artist ?? artists[0])}>
+                    Artist
+                  </button>
+                </div>
+                {artist && (
+                  <select
+                    className="min-h-10 rounded-[10px] border-[1.5px] border-line bg-ink px-3 py-2 text-[15px]"
+                    value={artist}
+                    onChange={(e) => setArtist(e.target.value)}
+                    aria-label="Artistul"
+                  >
+                    {artists.map((a) => (
+                      <option key={a}>{a}</option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            </div>
+            <nav className="-mb-px flex gap-1 overflow-x-auto">
+              {NAV.map(([to, label]) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={to === "/"}
+                  className={({ isActive }) =>
+                    `whitespace-nowrap border-b-4 px-3.5 py-3 font-semibold ${isActive ? "border-neon text-fg" : "border-transparent text-muted hover:text-fg"}`
+                  }
+                >
+                  {label}
+                  {to === "/confirmare" && pending > 0 && (
+                    <b className="ml-1 rounded-full bg-pink px-[7px] text-[13px] text-[#fff]">{pending}</b>
+                  )}
+                </NavLink>
+              ))}
+            </nav>
           </div>
-        </aside>
+        </header>
 
-        <main className="flex-1 overflow-y-auto p-8">
+        <main className="mx-auto w-full max-w-[1240px] flex-1 px-5 pb-16 pt-6">
           <Routes>
             <Route path="/" element={<Panou />} />
             <Route path="/potriviri" element={<Potriviri />} />
@@ -110,6 +104,13 @@ export default function App() {
             <Route path="/termene" element={<Termene />} />
           </Routes>
         </main>
+
+        <footer className="border-t border-line py-5 text-sm text-muted">
+          <div className="mx-auto max-w-[1240px] px-5">
+            Saveity citește listele publice de fonograme neidentificate (UCMR-ADA, UPFR, CREDIDAM) și catalogul labelului.
+            Datele fictive sunt marcate SIMULAT. Revendicarea se depune din contul titularului; aplicația nu colectează bani.
+          </div>
+        </footer>
       </div>
     </Ctx.Provider>
   );

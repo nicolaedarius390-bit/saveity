@@ -31,10 +31,10 @@ export default function Cereri() {
   const visible = artist ? claims.filter((c) => c.holder === artist) : claims;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <header className="flex items-end justify-between">
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Cereri de revendicare</h1>
+          <h1 className="m-0 text-[clamp(28px,4.5vw,44px)] font-extrabold leading-[1.05]">Pachete de revendicare</h1>
           <p className="mt-1 text-sm text-muted">
             O cerere pentru fiecare titular, organism și listă, cu toate piesele găsite pe ea.{" "}
             {artist ? "Ca interpret, cererea merge la CREDIDAM (cu mandat)." : "Labelul o depune din contul lui."}
@@ -75,10 +75,10 @@ function ClaimsTotal({ claims }: { claims: Claim[] }) {
   const soon = claims.filter((c) => c.deadline.daysLeft != null && c.deadline.daysLeft < 90).length;
   const rows = claims.reduce((s, c) => s + c.matchIds.length, 0);
   return (
-    <section className="card flex flex-wrap items-center gap-x-8 gap-y-2 px-5 py-4">
+    <section className="flex flex-wrap items-center gap-x-8 gap-y-2 rounded-2xl bg-panel px-5 py-4">
       <div>
         <div className="text-xs uppercase tracking-wide text-muted">Total de revendicat</div>
-        <div className="mt-1 font-mono text-2xl font-semibold text-accent">
+        <div className="mt-1 text-[clamp(32px,5vw,48px)] font-extrabold leading-none underline decoration-neon decoration-[6px] underline-offset-8">
           {[...byCurrency].map(([cur, v]) => fmtMoney(v.low, v.high, cur)).join(" + ")}
         </div>
       </div>
@@ -111,10 +111,10 @@ function ClaimCard({ c, onChange }: { c: Claim; onChange: () => void }) {
   }, [c]);
   const source = tracks[0]?.m.row.location.url;
   return (
-    <div className="card space-y-3 p-5">
+    <div className="space-y-3 rounded-2xl border-[1.5px] border-line p-5">
       <div className="flex items-start justify-between">
         <div>
-          <div className="text-lg font-semibold">{c.ogc} <span className="text-sm font-normal text-muted">{c.country}</span></div>
+          <div className="text-xl font-extrabold">{c.ogc} <span className="text-sm font-normal text-muted">{c.country}</span></div>
           <div className="text-xs text-muted">{c.holder} · {c.holderRole} · cotă {c.share}%</div>
         </div>
         <span className={`tag ${c.status === "draft" ? "bg-white/5 text-muted" : "bg-accent/15 text-accent"}`}>{c.status === "draft" ? "ciornă" : c.status === "approved" ? "aprobată" : "exportată"}</span>

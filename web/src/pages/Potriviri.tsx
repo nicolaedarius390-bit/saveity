@@ -93,21 +93,19 @@ export default function Potriviri() {
     });
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
-      <header className="flex items-end justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Potriviri</h1>
-          <p className="mt-1 text-sm text-muted">Fiecare rând arată de ce l-am legat de piesa din catalog. Click pe rând pentru dovezi.</p>
-        </div>
-        <div className="flex items-center gap-3">
+    <div className="space-y-4">
+      <header>
+        <h1 className="m-0 text-[clamp(28px,4.5vw,44px)] font-extrabold leading-[1.05]">Potriviri găsite</h1>
+        <p className="mb-3 mt-1.5 text-muted">Rândul brut din lista organismului, lângă piesa din catalogul {artist ? "artistului" : "labelului"}. Click pe rând pentru dovezi.</p>
+        <div className="flex flex-wrap items-center gap-2.5">
           <input
             type="search"
-            className="w-56 rounded-lg border border-line bg-panel px-3 py-1.5 text-sm"
+            className="w-64 min-h-11 rounded-[10px] border-[1.5px] border-line bg-ink px-3 py-2 text-[15px]"
             placeholder="Caută titlu, artist, autor, ISRC…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-          <select className="rounded-lg border border-line bg-panel px-2 py-1.5 text-sm" value={ogc} onChange={(e) => setOgc(e.target.value)} title="Organismul care a publicat lista">
+          <select className="min-h-11 rounded-[10px] border-[1.5px] border-line bg-ink px-3 py-2 text-[15px]" value={ogc} onChange={(e) => setOgc(e.target.value)} title="Organismul care a publicat lista">
             <option value="">toate organismele</option>
             {ogcs.map((o) => <option key={o}>{o}</option>)}
           </select>
@@ -115,7 +113,7 @@ export default function Potriviri() {
             <input type="checkbox" checked={grouped} onChange={(e) => setGrouped(e.target.checked)} />
             grupează duplicatele{duplicates > 0 && ` (${duplicates})`}
           </label>
-          <select className="rounded-lg border border-line bg-panel px-2 py-1.5 text-sm" value={filter} onChange={(e) => setFilter(e.target.value)}>
+          <select className="min-h-11 rounded-[10px] border-[1.5px] border-line bg-ink px-3 py-2 text-[15px]" value={filter} onChange={(e) => setFilter(e.target.value)}>
             <option value="">toate</option>
             <option value="auto">automate</option>
             <option value="pending">de confirmat</option>
@@ -135,7 +133,7 @@ export default function Potriviri() {
       {shown.length === 0 ? (
         <Empty>{rows.length === 0 ? "Nicio potrivire. Rulează o scanare din Panou." : "Nicio potrivire pentru filtrele alese."}</Empty>
       ) : (
-        <div className="card overflow-hidden">
+        <div className="overflow-x-auto">
           <table className="data">
             <thead>
               <tr>

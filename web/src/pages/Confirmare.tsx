@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, fmtMoney, type MatchView } from "../api";
 import { useView } from "../App";
-import { DaysLeft, Empty, RowCell, Score, TrackCell } from "../components/ui";
+import { DaysLeft, Empty, PageTitle, RowCell, Score, TrackCell } from "../components/ui";
 
 /** Tastele nu acționează cât scrii într-un câmp sau ții apăsat Ctrl/Alt/Cmd. */
 function typing(e: KeyboardEvent): boolean {
@@ -86,77 +86,81 @@ export default function Confirmare() {
   });
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
-      <header className="flex items-end justify-between gap-6">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Confirmare</h1>
-          <p className="mt-1 text-sm text-muted">
-            Potriviri cu scor între 60% și 90%. Un om decide: nicio cerere nu pleacă fără confirmare.
-          </p>
-        </div>
-        {rows.length > 0 && (
-          <p className="shrink-0 text-xs text-muted">
-            <Key>Y</Key> confirm · <Key>N</Key> nu e piesa · <Key>Shift</Key>+ toate ale piesei · <Key>↑</Key>
-            <Key>↓</Key> următoarea
-          </p>
-        )}
-      </header>
+    <div className="space-y-4">
+      <PageTitle
+        title="Coada de confirmare"
+        right={
+          rows.length > 0 && (
+            <p className="m-0 text-sm text-muted">
+              <Key>Y</Key> confirm · <Key>N</Key> nu e piesa · <Key>Shift</Key>+ toate ale piesei · <Key>↑</Key>
+              <Key>↓</Key> următoarea
+            </p>
+          )
+        }
+      >
+        Potrivirile cu scor sub 90% trec pe la un om înainte de orice cerere. {rows.length} în așteptare.
+      </PageTitle>
 
       {rows.length === 0 ? (
-        <Empty>Nimic de confirmat.</Empty>
+        <Empty>Nimic de confirmat. Toate potrivirile au fost verificate.</Empty>
       ) : (
-        <div className="space-y-3">
-          {rows.map((m, i) => (
-            <div
-              key={m.id}
-              ref={(el) => {
-                cards.current[i] = el;
-              }}
-              onClick={() => setActive(i)}
-              className={`card grid scroll-mt-4 grid-cols-[1fr_1fr_auto] items-start gap-6 p-5 transition ${i === active ? "border-accent/60 ring-1 ring-accent/40" : ""}`}
-            >
-              <div className="space-y-3">
-                <div>
-                  <div className="mb-1 text-[11px] uppercase tracking-wide text-muted">Pe listă</div>
-                  <RowCell m={m} />
-                </div>
-                <div>
-                  <div className="mb-1 text-[11px] uppercase tracking-wide text-muted">În catalog</div>
-                  <TrackCell m={m} />
-                </div>
-              </div>
-              <ul className="list-disc space-y-1 pl-4 text-xs">
-                {m.reasons.map((r, i) => (
-                  <li key={i} className={r.startsWith("AI:") ? "text-ai" : "text-slate-300"}>{r}</li>
-                ))}
-              </ul>
-              <div className="flex flex-col items-end gap-3">
-                <Score m={m} />
-                <div className="font-mono text-sm">{fmtMoney(m.estimate.low, m.estimate.high, m.estimate.currency)}</div>
+        rows.map((m, i) => (
+          <div
+            key={m.id}
+            ref={(el) => {
+              cards.current[i] = el;
+            }}
+            onClick={() => setActive(i)}
+            className={`grid scroll-mt-4 overflow-hidden rounded-2xl border-[1.5px] md:grid-cols-2 ${i === active ? "border-neon ring-2 ring-neon/40" : "border-line"}`}
+          >
+            <div className="space-y-2 bg-panel p-4">
+              <div className="text-[13px] font-semibold text-muted">Rândul de pe listă</div>
+              <RowCell m={m} />
+              {!m.row.simulated && <div className="text-[13px] font-semibold text-fg">din lista publică</div>}
+              <div className="text-[13px] font-semibold text-muted">
+                Suma estimată: <strong className="text-fg">{fmtMoney(m.estimate.low, m.estimate.high, m.estimate.currency)}</strong> · termen{" "}
                 <DaysLeft d={m.deadline} />
-                <div className="flex gap-2">
-                  <button className="btn-ghost" onClick={() => act(m.id, false)} title="Tasta N">Nu e piesa</button>
-                  <button className="btn-primary" onClick={() => act(m.id, true)} title="Tasta Y">Confirm</button>
-                </div>
-                {sameTrack(m).length > 1 && (
-                  <div className="flex flex-col items-end gap-1 text-xs">
-                    <button className="text-accent underline decoration-dotted" onClick={() => actAll(m, true)} title="Shift+Y">
-                      Confirmă toate {sameTrack(m).length} pentru piesă
-                    </button>
-                    <button className="text-muted underline decoration-dotted hover:text-slate-200" onClick={() => actAll(m, false)} title="Shift+N">
-                      Respinge toate {sameTrack(m).length}
-                    </button>
-                  </div>
-                )}
               </div>
             </div>
-          ))}
-        </div>
+            <div className="p-4">
+              <div className="text-[13px] font-semibold text-muted">Piesa din catalog</div>
+              <div className="mt-1 text-lg">
+                <TrackCell m={m} />
+              </div>
+              <div className="my-2.5 rounded-lg border-l-4 border-fg bg-panel px-3.5 py-2.5 text-sm">
+                <div className="mb-1.5">
+                  <Score m={m} />
+                </div>
+                <ul className="m-0 list-disc space-y-0.5 pl-4">
+                  {m.reasons.map((r, j) => (
+                    <li key={j} className={r.startsWith("AI:") ? "text-ai" : ""}>{r}</li>
+                  ))}
+                </ul>
+                {m.layer === "llm" && <em className="mt-1 block text-[13px] text-muted">Explicație generată cu AI.</em>}
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5 border-t-[1.5px] border-line p-4 md:col-span-2">
+              <button className="btn-primary" onClick={() => act(m.id, true)} title="Tasta Y">Confirmă potrivirea</button>
+              <button className="btn-ghost" onClick={() => act(m.id, false)} title="Tasta N">Nu e piesa noastră</button>
+              {sameTrack(m).length > 1 && (
+                <>
+                  <span className="mx-1 h-6 w-px bg-line" />
+                  <button className="btn-ink" onClick={() => actAll(m, true)} title="Shift+Y">
+                    Confirmă toate {sameTrack(m).length} pentru piesă
+                  </button>
+                  <button className="text-sm text-muted underline decoration-dotted hover:text-fg" onClick={() => actAll(m, false)} title="Shift+N">
+                    Respinge toate {sameTrack(m).length}
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        ))
       )}
     </div>
   );
 }
 
 function Key({ children }: { children: React.ReactNode }) {
-  return <kbd className="mx-0.5 rounded border border-line bg-white/5 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">{children}</kbd>;
+  return <kbd className="mx-0.5 rounded border border-line bg-panel px-1.5 py-0.5 font-mono text-xs text-fg">{children}</kbd>;
 }

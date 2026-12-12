@@ -1,56 +1,108 @@
 @import "tailwindcss";
 
+/*
+ * Tema Saveity: luminoasă sau întunecată după sistem, Figtree, roz #FF1468 și neon #12F08C.
+ * Culorile de mai jos alimentează toate clasele Tailwind din aplicație (bg-ink, text-muted, border-line...),
+ * așa că paginile își păstrează funcțiile și preiau doar aspectul.
+ */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #0e1116);
+  --fg: light-dark(#111111, #eef0f3);
+  --fg-soft: light-dark(#33373f, #c9ced6);
+  --mut: light-dark(#5b616b, #9aa3ad);
+  --line-c: light-dark(#e4e6ea, #262b33);
+  --card-c: light-dark(#f6f7f9, #161a21);
+  --pink: #ff1468;
+  --neon: #12f08c;
+  --red: light-dark(#e0105a, #ff1468);
+  --grn: light-dark(#08945a, #12f08c);
+}
+
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --color-ink: #0b0d12;
-  --color-panel: #12151c;
-  --color-line: #232836;
-  --color-muted: #8a93a6;
-  --color-accent: #7cf29a;
-  --color-warn: #ffb547;
-  --color-danger: #ff6b6b;
-  --color-ai: #a78bfa;
+  --font-sans: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-ink: var(--bg);
+  --color-panel: var(--card-c);
+  --color-line: var(--line-c);
+  --color-muted: var(--mut);
+  --color-accent: var(--grn);
+  --color-neon: var(--neon);
+  --color-pink: var(--pink);
+  --color-fg: var(--fg);
+  --color-warn: light-dark(#b45309, #ffb547);
+  --color-danger: var(--red);
+  --color-ai: light-dark(#6d28d9, #a78bfa);
+  /* textul „deschis” din tema veche urmează acum tema (închis pe alb, deschis pe negru) */
+  --color-slate-100: var(--fg);
+  --color-slate-200: var(--fg);
+  --color-slate-300: var(--fg-soft);
+  /* suprafețele semitransparente (bg-white/5) devin gri pe ambele teme */
+  --color-white: light-dark(#000000, #ffffff);
+}
+
+html {
+  scroll-padding-top: 72px;
 }
 
 html,
 body,
 #root {
-  height: 100%;
+  min-height: 100%;
 }
 
 body {
-  @apply bg-ink text-slate-100 antialiased;
+  @apply bg-ink text-fg antialiased;
+  font-size: 15px;
+  line-height: 1.55;
+  overflow-x: clip;
+}
+
+:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 2px;
 }
 
 @utility card {
-  @apply rounded-xl border border-line bg-panel;
+  @apply rounded-2xl bg-panel;
 }
 
 @utility btn {
-  @apply inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition disabled:opacity-40;
+  @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-[10px] px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40;
 }
 
+/* acțiunea principală: verde neon, ca „Confirmă potrivirea” din design */
 @utility btn-primary {
-  @apply btn bg-accent text-ink hover:brightness-110;
+  @apply btn bg-neon text-[#111] hover:brightness-105;
 }
 
 @utility btn-ghost {
-  @apply btn border border-line text-slate-200 hover:bg-white/5;
+  @apply btn border-[1.5px] border-line bg-transparent text-fg hover:bg-white/5;
+}
+
+/* butonul negru (pe tema luminoasă) / alb (pe cea întunecată) */
+@utility btn-ink {
+  @apply btn bg-fg text-ink hover:opacity-90;
 }
 
 @utility tag {
-  @apply inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide;
+  @apply inline-flex items-center whitespace-nowrap rounded-full border-[1.5px] border-current px-2 py-0.5 text-xs font-semibold;
 }
 
 table.data {
-  @apply w-full text-sm;
+  @apply w-full border-collapse text-[15px];
 }
 table.data th {
-  @apply border-b border-line px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-muted;
+  @apply border-b-2 border-fg px-2 py-2 text-left text-[13px] font-semibold text-muted;
 }
 table.data td {
-  @apply border-b border-line/60 px-3 py-2.5 align-top;
+  @apply border-b border-line px-2 py-2.5 align-top;
 }
 table.data tr:hover td {
   @apply bg-white/[0.02];
+}
+
+input,
+select,
+textarea {
+  font: inherit;
 }

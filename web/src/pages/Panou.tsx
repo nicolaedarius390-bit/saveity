@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { api, fmtMoney, type Assumptions, type CatalogImport, type ListUploadMeta, type ScanStatus, type SourceSeed, type Summary } from "../api";
+import { api, fmtMoney, type Assumptions, type CatalogImport, type ListUploadMeta, type MatchView, type ScanStatus, type SourceSeed, type Summary } from "../api";
 import { useView } from "../App";
+import { DeadlineAlert, Empty } from "../components/ui";
 
 export default function Panou() {
   const { artist, version, bump } = useView();
@@ -14,6 +15,22 @@ export default function Panou() {
 
   useEffect(() => {
     api.summary(artist).then(setS).catch(() => setS(undefined));
+  }, [artist, version]);
+
+  // „Ce ai de făcut acum”: cele mai apropiate 3 termene care nu au expirat și nu sunt respinse
+  const [urgent, setUrgent] = useState<MatchView[]>([]);
+  useEffect(() => {
+    api
+      .deadlines(artist)
+      .then((all) =>
+        setUrgent(
+          all
+            .filter((m) => m.status !== "rejected" && !m.priorClaimId && (m.deadline.daysLeft ?? 0) >= 0 && m.deadline.daysLeft != null)
+            .sort((a, b) => a.deadline.daysLeft! - b.deadline.daysLeft! || b.estimate.high - a.estimate.high)
+            .slice(0, 3),
+        ),
+      )
+      .catch(() => setUrgent([]));
   }, [artist, version]);
 
   useEffect(() => () => window.clearInterval(timer.current), []);
@@ -58,111 +75,155 @@ export default function Panou() {
     bump();
   }
 
-  return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <header className="flex items-end justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{artist ? `Banii lui ${artist}` : "Bani găsiți pentru label"}</h1>
-          <p className="mt-1 text-sm text-muted">
-            Piese din catalog găsite pe listele publice de fonograme neidentificate ale organismelor de gestiune colectivă.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <label className="flex items-center gap-2 whitespace-nowrap text-xs text-muted">
-            <input type="checkbox" checked={crawl} onChange={(e) => setCrawl(e.target.checked)} />
-            crawl live pe site-urile OGC
-          </label>
-          <label className="flex items-center gap-2 whitespace-nowrap text-xs text-muted" title="Scanează doar listele în care catalogul are potriviri (marcate cu npm run lists:demo)">
-            <input type="checkbox" checked={mini} onChange={(e) => setMini(e.target.checked)} />
-            mini demo
-          </label>
-          <button className="btn-ghost" onClick={reset}>Resetează</button>
-          <button className="btn-ghost" onClick={resetDemo} title="Încarcă starea pregătită cu npm run warm (potriviri și cereri gata)">Resetează la demo</button>
-          <button className="btn-primary" onClick={startScan} disabled={scan?.running}>
-            {scan?.running ? "Scanez…" : "Scanează"}
-          </button>
-        </div>
-      </header>
+  const byOgc = s?.byCountry ?? [];
+  const max = Math.max(...byOgc.map((x) => x.high), 1);
 
-      <section className="grid grid-cols-4 gap-4">
-        <Stat label="Valoare găsită" value={s ? fmtMoney(s.foundLow, s.foundHigh, s.currency) : "—"} big />
-        <Stat label="Potriviri" value={s?.matches ?? "—"} />
-        <Stat label="De confirmat" value={s?.pending ?? "—"} warn={!!s?.pending} link="/confirmare" />
-        <Stat label="Expiră în < 30 zile" value={s?.expiringSoon ?? "—"} danger={!!s?.expiringSoon} link="/termene" />
-      </section>
-      {s && s.alreadyClaimed > 0 && (
-        <p className="-mt-3 text-xs text-muted">
-          {s.alreadyClaimed} {s.alreadyClaimed === 1 ? "potrivire e" : "potriviri sunt"} în cereri depuse deja (pagina Cereri) și nu intră în cifrele de mai sus.
-        </p>
-      )}
+  return (
+    <div className="space-y-8">
+      {/* Bara de scanare: aceleași acțiuni ca înainte, în stilul butoanelor din design */}
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        <label className="flex items-center gap-2 whitespace-nowrap text-sm text-muted">
+          <input type="checkbox" checked={crawl} onChange={(e) => setCrawl(e.target.checked)} />
+          crawl live pe site-urile OGC
+        </label>
+        <label className="flex items-center gap-2 whitespace-nowrap text-sm text-muted" title="Scanează doar listele în care catalogul are potriviri (marcate cu npm run lists:demo)">
+          <input type="checkbox" checked={mini} onChange={(e) => setMini(e.target.checked)} />
+          mini demo
+        </label>
+        <button className="btn-ghost" onClick={reset}>Resetează</button>
+        <button className="btn-ghost" onClick={resetDemo} title="Încarcă starea pregătită cu npm run warm (potriviri și cereri gata)">Resetează la demo</button>
+        <button className="btn-primary" onClick={startScan} disabled={scan?.running}>
+          {scan?.running ? "Scanez…" : "Scanează"}
+        </button>
+      </div>
+
+      <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div>
+          <h1 className="m-0 text-[clamp(30px,5vw,48px)] font-extrabold leading-[1.05]">
+            {artist ? `${artist} are bani nerevendicați ca autor și interpret` : "Labelul are bani nerevendicați în listele din România"}
+          </h1>
+          <p className="mt-1.5 text-muted">
+            {artist
+              ? "Partea de interpret (CREDIDAM) și de autor (UCMR-ADA), inclusiv piesele la care apare ca invitat (feat.)."
+              : "Partea de producător (UPFR), de interpret (CREDIDAM) și de autor (UCMR-ADA)."}{" "}
+            Piese din catalog găsite pe listele publice de fonograme neidentificate.
+          </p>
+          <div className="mb-1.5 mt-4 text-[clamp(40px,8vw,80px)] font-extrabold leading-none underline decoration-neon decoration-[8px] underline-offset-[10px]">
+            {s ? fmtMoney(s.foundLow, s.foundHigh, s.currency) : "—"}
+          </div>
+          <div className="text-muted">suma totală estimată găsită</div>
+          {s && s.alreadyClaimed > 0 && (
+            <p className="mt-2 text-sm text-muted">
+              {s.alreadyClaimed} {s.alreadyClaimed === 1 ? "potrivire e" : "potriviri sunt"} în cereri depuse deja (pagina Cereri) și nu intră în sumă.
+            </p>
+          )}
+          <div className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
+            <Kpi value={s?.matches ?? "—"} label="potriviri găsite" link="/potriviri" />
+            <Kpi value={s?.pending ?? "—"} label="așteaptă confirmarea ta" link="/confirmare" />
+            <Kpi value={s?.expiringSoon ?? "—"} label="expiră în sub 30 de zile" danger={!!s?.expiringSoon} link="/termene" />
+            <Kpi value={s ? s.rows.toLocaleString("ro-RO") : "—"} label={`rânduri citite din ${s?.sources ?? 0} liste`} />
+          </div>
+        </div>
+
+        <div>
+          <h2 className="mb-3 mt-0 text-2xl font-extrabold">Surse scanate</h2>
+          {byOgc.length > 0 ? (
+            <div className="relative py-2">
+              {byOgc.map((c, i) => (
+                <MetroStop key={`${c.country}${c.ogc}`} first={i === 0} last={i === byOgc.length - 1}>
+                  <div className="min-w-0">
+                    <strong>{c.ogc}</strong> <small className="text-muted">{OGC_ROLE[c.ogc] ?? c.country} · {c.matches} potriviri</small>
+                    <div className="mt-1 h-2 rounded bg-line">
+                      <i className="block h-full rounded bg-neon" style={{ width: `${(c.high / max) * 100}%` }} />
+                    </div>
+                  </div>
+                  <span className="whitespace-nowrap font-extrabold">{fmtMoney(c.low, c.high, s!.currency)}</span>
+                </MetroStop>
+              ))}
+            </div>
+          ) : (
+            <p className="text-muted">Nimic încă. Apasă „Scanează”.</p>
+          )}
+          <p className="mt-2 text-[13px] text-muted">
+            <button className="underline" onClick={() => setShowAssumptions((x) => !x)}>Ipoteze de calcul</button> · sume estimate din
+            difuzările raportate; suma finală o stabilește organismul la repartizare.
+          </p>
+          {showAssumptions && <AssumptionsPanel onSaved={bump} />}
+        </div>
+      </div>
 
       {artist && s && s.featAlerts > 0 && (
-        <div className="card border-warn/40 bg-warn/5 p-4 text-sm">
-          <span className="font-medium text-warn">Atenție:</span> {artist} apare ca invitat (feat.) pe {s.featAlerts}{" "}
+        <div className="rounded-lg border-l-4 border-fg bg-panel px-3.5 py-2.5 text-sm">
+          <strong>Atenție:</strong> {artist} apare ca invitat (feat.) pe {s.featAlerts}{" "}
           {s.featAlerts === 1 ? "piesă găsită" : "piese găsite"}, iar partea de interpret nu e revendicată de nimeni.{" "}
           <Link to="/cereri" className="underline">Generează cererea CREDIDAM</Link>
         </div>
       )}
 
-      <div className="grid grid-cols-3 gap-6">
-        <section className="card col-span-2 p-5">
-          <h2 className="mb-4 text-sm font-medium text-muted">Pe țări și organisme</h2>
-          {s && s.byCountry.length > 0 ? (
-            <div className="space-y-3">
-              {s.byCountry.map((c) => {
-                const max = Math.max(...s.byCountry.map((x) => x.high)) || 1;
-                return (
-                  <div key={`${c.country}${c.ogc}`}>
-                    <div className="mb-1 flex justify-between text-sm">
-                      <span>
-                        <span className="font-medium">{c.ogc}</span> <span className="text-muted">{c.country} · {c.matches} potriviri</span>
-                      </span>
-                      <span className="font-mono">{fmtMoney(c.low, c.high, s.currency)}</span>
-                    </div>
-                    <div className="h-2 rounded-full bg-white/5">
-                      <div className="h-2 rounded-full bg-accent/80" style={{ width: `${(c.high / max) * 100}%` }} />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="text-sm text-muted">Nimic încă. Apasă „Scanează”.</p>
-          )}
-          <p className="mt-5 text-xs text-muted">
-            {s?.sources ?? 0} liste citite · {s?.rows ?? 0} rânduri ·{" "}
-            <button className="underline" onClick={() => setShowAssumptions((x) => !x)}>ipoteze de calcul</button>
-          </p>
-          {showAssumptions && <AssumptionsPanel onSaved={bump} />}
+      <section>
+        <h2 className="mb-3 mt-0 text-2xl font-extrabold">Ce ai de făcut acum</h2>
+        {urgent.length > 0 ? urgent.map((m) => <DeadlineAlert key={m.id} m={m} fmt={fmtMoney} />) : <Empty>Nicio alertă.</Empty>}
+      </section>
+
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <section>
+          <h2 className="mb-1 mt-0 text-2xl font-extrabold">Liste și catalog</h2>
           <CatalogPanel onImported={bump} />
           <ListUpload busy={!!scan?.running} onStarted={poll} />
         </section>
 
-        <section className="card flex max-h-[420px] flex-col p-5">
+        <section className="flex max-h-[460px] flex-col rounded-2xl bg-panel p-5">
           <div className="mb-3 flex items-baseline justify-between gap-3">
-            <h2 className="text-sm font-medium text-muted">
-              {scan?.running && <span className="mr-2 inline-block h-2 w-2 animate-pulse rounded-full bg-accent" />}
+            <h2 className="m-0 text-lg font-extrabold">
+              {scan?.running && <span className="mr-2 inline-block h-2.5 w-2.5 animate-pulse rounded-full bg-neon" />}
               Jurnal scanare
             </h2>
             {scan?.progress && (
-              <span className="text-xs text-muted">
-                <span className="font-mono text-slate-200"><Counter value={scan.progress.sources} /></span> liste ·{" "}
-                <span className="font-mono text-slate-200"><Counter value={scan.progress.rows} /></span> rânduri citite
+              <span className="text-sm text-muted">
+                <span className="font-mono text-fg"><Counter value={scan.progress.sources} /></span> liste ·{" "}
+                <span className="font-mono text-fg"><Counter value={scan.progress.rows} /></span> rânduri citite
               </span>
             )}
           </div>
-          <div ref={journal} className="flex-1 space-y-1.5 overflow-y-auto font-mono text-[11px] leading-relaxed">
+          <div ref={journal} className="flex-1 space-y-1.5 overflow-y-auto font-mono text-xs leading-relaxed">
             {(scan?.events ?? []).map((e, i) => (
               <div key={i} className={e.kind === "error" ? "text-danger" : e.kind === "found" || e.kind === "done" ? "text-accent" : e.kind === "match" ? "text-ai" : "text-muted"}>
                 {e.message}
               </div>
             ))}
-            {!scan && <div className="text-muted">—</div>}
+            {!scan && <div className="text-muted">Apasă „Scanează” ca să vezi aici ce citește aplicația.</div>}
           </div>
         </section>
       </div>
     </div>
   );
+}
+
+const OGC_ROLE: Record<string, string> = {
+  "UCMR-ADA": "autori și editori",
+  UPFR: "producători de fonograme",
+  CREDIDAM: "artiști interpreți",
+};
+
+/** O stație pe linia de metrou din design: punct gol pe o linie verticală groasă. */
+function MetroStop({ first, last, children }: { first: boolean; last: boolean; children: React.ReactNode }) {
+  return (
+    <div className="relative grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 py-2">
+      <span className={`absolute left-[19px] w-1.5 bg-fg ${first ? "top-1/2" : "top-0"} ${last ? "bottom-1/2" : "bottom-0"}`} />
+      <span className="relative z-[1] ml-[3px] h-8 w-8 rounded-full border-[6px] border-fg bg-ink" />
+      {children}
+    </div>
+  );
+}
+
+function Kpi({ value, label, danger, link }: { value: React.ReactNode; label: string; danger?: boolean; link?: string }) {
+  const inner = (
+    <div className="h-full rounded-[14px] bg-panel px-4 py-3.5 transition hover:brightness-[0.98]">
+      <b className={`block text-[28px] font-extrabold leading-tight ${danger ? "text-danger" : ""}`}>{value}</b>
+      <span className="text-sm text-muted">{label}</span>
+    </div>
+  );
+  return link ? <Link to={link}>{inner}</Link> : inner;
 }
 
 /** Un număr care urcă (sau coboară) animat la valoarea nouă, cu separator de mii românesc. */
@@ -186,17 +247,6 @@ function Counter({ value, ms = 700 }: { value: number; ms?: number }) {
   return <>{shown.toLocaleString("ro-RO")}</>;
 }
 
-function Stat(props: { label: string; value: React.ReactNode; big?: boolean; warn?: boolean; danger?: boolean; link?: string }) {
-  const inner = (
-    <div className="card h-full p-5 transition hover:border-white/20">
-      <div className="text-xs uppercase tracking-wide text-muted">{props.label}</div>
-      <div className={`mt-2 font-semibold tracking-tight ${props.big ? "text-3xl text-accent" : "text-3xl"} ${props.warn ? "text-warn" : ""} ${props.danger ? "text-danger" : ""}`}>
-        {props.value}
-      </div>
-    </div>
-  );
-  return props.link ? <Link to={props.link}>{inner}</Link> : inner;
-}
 
 function AssumptionsPanel({ onSaved }: { onSaved: () => void }) {
   const [a, setA] = useState<Assumptions>();
