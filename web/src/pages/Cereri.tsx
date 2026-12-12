@@ -111,7 +111,7 @@ function ClaimCard({ c, onChange }: { c: Claim; onChange: () => void }) {
   }, [c]);
   const source = tracks[0]?.m.row.location.url;
   return (
-    <div className="space-y-3 rounded-2xl border-[1.5px] border-line p-5">
+    <div className="space-y-3 rounded-2xl border-[1.5px] border-line bg-panel p-5">
       <div className="flex items-start justify-between">
         <div>
           <div className="text-xl font-extrabold">{c.ogc} <span className="text-sm font-normal text-muted">{c.country}</span></div>
@@ -141,7 +141,7 @@ function ClaimCard({ c, onChange }: { c: Claim; onChange: () => void }) {
         <DaysLeft d={c.deadline} />
       </div>
       {c.coverLetter && (
-        <details className="rounded-lg border border-line p-3 text-xs">
+        <details className="rounded-lg border border-line bg-ink p-3 text-xs">
           <summary className="cursor-pointer">Scrisoare de însoțire <AiTag /></summary>
           <p className="mt-2 whitespace-pre-wrap text-slate-300">{c.coverLetter}</p>
         </details>
