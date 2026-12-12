@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState } from "react";
-import { api, fmtMoney, type MatchView } from "../api";
+import { api, fmtMoney, type Deadline, type MatchView } from "../api";
 import { useView } from "../App";
 import { DaysLeft, Empty, RowCell, Score, TrackCell } from "../components/ui";
 
@@ -9,18 +9,58 @@ const STATUS: Record<MatchView["status"], [string, string]> = {
   pending: ["de confirmat", "bg-warn/15 text-warn"],
   rejected: ["respins", "bg-white/5 text-muted"],
 };
+const STATUS_PLURAL: Record<MatchView["status"], string> = {
+  auto: "automate",
+  confirmed: "confirmate",
+  pending: "de confirmat",
+  rejected: "respinse",
+};
+
+/** Aceeași piesă pe aceeași listă (ex. „5 Chiperi” difuzată de 2 ori): un singur rând, care se desface la click. */
+interface Group {
+  key: string;
+  items: MatchView[];
+}
+
+function groupDuplicates(xs: MatchView[]): Group[] {
+  const groups = new Map<string, Group>();
+  for (const m of xs) {
+    const key = `${m.trackId}|${m.row.sourceId}`;
+    const g = groups.get(key);
+    if (g) g.items.push(m);
+    else groups.set(key, { key, items: [m] });
+  }
+  return [...groups.values()];
+}
+
+/** Termenul cel mai apropiat din grup; fără date, primul. */
+function earliest(ds: Deadline[]): Deadline {
+  return ds.filter((d) => d.date).sort((a, b) => a.date!.localeCompare(b.date!))[0] ?? ds[0];
+}
 
 export default function Potriviri() {
   const { artist, version } = useView();
   const [rows, setRows] = useState<MatchView[]>([]);
   const [open, setOpen] = useState<string>();
+  const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
   const [filter, setFilter] = useState("");
+  const [grouped, setGrouped] = useState(true);
 
   useEffect(() => {
     api.matches(artist).then(setRows);
   }, [artist, version]);
 
   const shown = rows.filter((m) => !filter || m.status === filter);
+  const groups = grouped ? groupDuplicates(shown) : shown.map((m) => ({ key: m.id, items: [m] }));
+  const duplicates = shown.length - groupDuplicates(shown).length;
+
+  const toggleGroup = (key: string) =>
+    setOpenGroups((s) => {
+      const n = new Set(s);
+      if (n.has(key)) n.delete(key);
+      else n.add(key);
+      return n;
+    });
 
   return (
     <div className="mx-auto max-w-6xl space-y-5">
@@ -29,13 +69,19 @@ export default function Potriviri() {
           <h1 className="text-2xl font-semibold tracking-tight">Potriviri</h1>
           <p className="mt-1 text-sm text-muted">Fiecare rând arată de ce l-am legat de piesa din catalog. Click pe rând pentru dovezi.</p>
         </div>
-        <select className="rounded-lg border border-line bg-panel px-2 py-1.5 text-sm" value={filter} onChange={(e) => setFilter(e.target.value)}>
-          <option value="">toate</option>
-          <option value="auto">automate</option>
-          <option value="pending">de confirmat</option>
-          <option value="confirmed">confirmate</option>
-          <option value="rejected">respinse</option>
-        </select>
+        <div className="flex items-center gap-3">
+          <label className="flex items-center gap-2 whitespace-nowrap text-xs text-muted" title="Aceeași piesă de mai multe ori pe aceeași listă apare pe un singur rând">
+            <input type="checkbox" checked={grouped} onChange={(e) => setGrouped(e.target.checked)} />
+            grupează duplicatele{duplicates > 0 && ` (${duplicates})`}
+          </label>
+          <select className="rounded-lg border border-line bg-panel px-2 py-1.5 text-sm" value={filter} onChange={(e) => setFilter(e.target.value)}>
+            <option value="">toate</option>
+            <option value="auto">automate</option>
+            <option value="pending">de confirmat</option>
+            <option value="confirmed">confirmate</option>
+            <option value="rejected">respinse</option>
+          </select>
+        </div>
       </header>
 
       {shown.length === 0 ? (
@@ -54,54 +100,105 @@ export default function Potriviri() {
               </tr>
             </thead>
             <tbody>
-              {shown.map((m) => (
-                <Fragment key={m.id}>
-                  <tr className="cursor-pointer" onClick={() => setOpen(open === m.id ? undefined : m.id)}>
-                    <td><TrackCell m={m} /></td>
-                    <td><RowCell m={m} /></td>
-                    <td><Score m={m} /></td>
-                    <td className="font-mono text-sm">
-                      {fmtMoney(m.estimate.low, m.estimate.high, m.estimate.currency)}
-                      {m.estimate.basis === "assumption" && <div className="text-[10px] text-muted">estimare</div>}
-                    </td>
-                    <td><DaysLeft d={m.deadline} /></td>
-                    <td>
-                      <span className={`tag ${STATUS[m.status][1]}`}>{STATUS[m.status][0]}</span>
-                      {m.priorClaimId && <div className="mt-1"><span className="tag bg-white/5 text-muted" title="Piesa e într-o cerere depusă deja la acest organism (vezi Cereri)">revendicat deja</span></div>}
-                    </td>
-                  </tr>
-                  {open === m.id && (
-                    <tr>
-                      <td colSpan={6} className="bg-white/[0.02]">
-                        <div className="grid grid-cols-2 gap-6 py-2 text-xs">
-                          <div>
-                            <div className="mb-1 font-medium text-muted">Motive</div>
-                            <ul className="list-disc space-y-0.5 pl-4">
-                              {m.reasons.map((r, i) => (
-                                <li key={i} className={r.startsWith("AI:") ? "text-ai" : ""}>{r}</li>
-                              ))}
-                            </ul>
-                          </div>
-                          <div className="space-y-1 text-muted">
-                            <div className="font-medium">Dovadă</div>
-                            <div className="break-all">{m.row.location.url}</div>
-                            <div>{m.row.location.page && `pagina ${m.row.location.page} · `}rândul {m.row.location.row}{m.row.ref && ` · ID ${m.row.ref}`}</div>
-                            {m.row.rawAuthor && <div>Autori pe listă: {m.row.rawAuthor}</div>}
-                            {m.row.program && <div>Emisiune: {m.row.program}{m.row.broadcaster && ` (${m.row.broadcaster})`}</div>}
-                            {m.row.durationSec != null && <div>Durată: {Math.floor(m.row.durationSec / 60)}:{String(m.row.durationSec % 60).padStart(2, "0")} × {m.row.plays ?? 1} difuzări</div>}
-                            {m.estimate.assumption && <div>Calcul: {m.estimate.assumption}</div>}
-                            <div>Termen: {m.deadline.rule}</div>
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
-                  )}
-                </Fragment>
-              ))}
+              {groups.map((g) =>
+                g.items.length === 1 ? (
+                  <MatchRow key={g.key} m={g.items[0]} open={open === g.items[0].id} onToggle={() => setOpen(open === g.items[0].id ? undefined : g.items[0].id)} />
+                ) : (
+                  <Fragment key={g.key}>
+                    <GroupRow items={g.items} expanded={openGroups.has(g.key)} onToggle={() => toggleGroup(g.key)} />
+                    {openGroups.has(g.key) &&
+                      g.items.map((m) => (
+                        <MatchRow key={m.id} m={m} nested open={open === m.id} onToggle={() => setOpen(open === m.id ? undefined : m.id)} />
+                      ))}
+                  </Fragment>
+                ),
+              )}
             </tbody>
           </table>
         </div>
       )}
     </div>
+  );
+}
+
+function GroupRow({ items, expanded, onToggle }: { items: MatchView[]; expanded: boolean; onToggle: () => void }) {
+  const first = items[0];
+  const best = items.reduce((a, b) => (b.score > a.score ? b : a));
+  const low = items.reduce((s, m) => s + m.estimate.low, 0);
+  const high = items.reduce((s, m) => s + m.estimate.high, 0);
+  const counts = new Map<MatchView["status"], number>();
+  for (const m of items) counts.set(m.status, (counts.get(m.status) ?? 0) + 1);
+  return (
+    <tr className="cursor-pointer" onClick={onToggle}>
+      <td><TrackCell m={first} /></td>
+      <td>
+        <div className="flex items-center gap-2">
+          <span className="text-muted">{expanded ? "▾" : "▸"}</span>
+          <span className="tag bg-white/5 font-mono text-slate-200">× {items.length} rânduri</span>
+        </div>
+        <div className="mt-1 text-xs text-muted">aceeași piesă de {items.length} ori pe {first.row.ogc}{first.row.period ? `, ${first.row.period}` : ""}</div>
+      </td>
+      <td><Score m={best} /></td>
+      <td className="font-mono text-sm">
+        {fmtMoney(low, high, first.estimate.currency)}
+        <div className="text-[10px] text-muted">total{items.some((m) => m.estimate.basis === "assumption") ? ", estimare" : ""}</div>
+      </td>
+      <td><DaysLeft d={earliest(items.map((m) => m.deadline))} /></td>
+      <td className="space-y-1">
+        {[...counts].map(([st, n]) => (
+          <div key={st}>
+            <span className={`tag ${STATUS[st][1]}`}>{n === 1 ? STATUS[st][0] : `${n} ${STATUS_PLURAL[st]}`}</span>
+          </div>
+        ))}
+        {items.some((m) => m.priorClaimId) && <div><span className="tag bg-white/5 text-muted">revendicat deja</span></div>}
+      </td>
+    </tr>
+  );
+}
+
+function MatchRow({ m, open, onToggle, nested }: { m: MatchView; open: boolean; onToggle: () => void; nested?: boolean }) {
+  return (
+    <>
+      <tr className={`cursor-pointer ${nested ? "bg-white/[0.015]" : ""}`} onClick={onToggle}>
+        <td className={nested ? "pl-10" : ""}>{nested ? <span className="text-xs text-muted">↳ aceeași piesă</span> : <TrackCell m={m} />}</td>
+        <td><RowCell m={m} /></td>
+        <td><Score m={m} /></td>
+        <td className="font-mono text-sm">
+          {fmtMoney(m.estimate.low, m.estimate.high, m.estimate.currency)}
+          {m.estimate.basis === "assumption" && <div className="text-[10px] text-muted">estimare</div>}
+        </td>
+        <td><DaysLeft d={m.deadline} /></td>
+        <td>
+          <span className={`tag ${STATUS[m.status][1]}`}>{STATUS[m.status][0]}</span>
+          {m.priorClaimId && <div className="mt-1"><span className="tag bg-white/5 text-muted" title="Piesa e într-o cerere depusă deja la acest organism (vezi Cereri)">revendicat deja</span></div>}
+        </td>
+      </tr>
+      {open && (
+        <tr>
+          <td colSpan={6} className="bg-white/[0.02]">
+            <div className="grid grid-cols-2 gap-6 py-2 text-xs">
+              <div>
+                <div className="mb-1 font-medium text-muted">Motive</div>
+                <ul className="list-disc space-y-0.5 pl-4">
+                  {m.reasons.map((r, i) => (
+                    <li key={i} className={r.startsWith("AI:") ? "text-ai" : ""}>{r}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="space-y-1 text-muted">
+                <div className="font-medium">Dovadă</div>
+                <div className="break-all">{m.row.location.url}</div>
+                <div>{m.row.location.page && `pagina ${m.row.location.page} · `}rândul {m.row.location.row}{m.row.ref && ` · ID ${m.row.ref}`}</div>
+                {m.row.rawAuthor && <div>Autori pe listă: {m.row.rawAuthor}</div>}
+                {m.row.program && <div>Emisiune: {m.row.program}{m.row.broadcaster && ` (${m.row.broadcaster})`}</div>}
+                {m.row.durationSec != null && <div>Durată: {Math.floor(m.row.durationSec / 60)}:{String(m.row.durationSec % 60).padStart(2, "0")} × {m.row.plays ?? 1} difuzări</div>}
+                {m.estimate.assumption && <div>Calcul: {m.estimate.assumption}</div>}
+                <div>Termen: {m.deadline.rule}</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      )}
+    </>
   );
 }

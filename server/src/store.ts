@@ -5,7 +5,10 @@ import type { Claim, Match, PriorClaim, SourceDocument, Track, UnidentifiedRow }
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const DATA_DIR = path.resolve(here, "../../data");
-const STATE_FILE = path.join(DATA_DIR, "state.json");
+/** `STATE_FILE` din mediu îl folosește `npm run warm`, ca să pregătească demo-ul fără să atingă starea de lucru. */
+const STATE_FILE = process.env.STATE_FILE ? path.resolve(process.env.STATE_FILE) : path.join(DATA_DIR, "state.json");
+/** Starea pregătită pentru demo (F11): o scanare bună, cu potriviri și cereri; o încarcă `POST /api/reset?demo=1`. */
+export const DEMO_STATE_FILE = path.join(DATA_DIR, "demo-state.json");
 
 export function readJson<T>(file: string): T {
   return JSON.parse(fs.readFileSync(path.join(DATA_DIR, file), "utf8")) as T;
@@ -52,8 +55,11 @@ export function saveState(): void {
   if (state) fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));
 }
 
-export function resetState(): State {
-  state = initialState();
+/** Starea de pornire; cu `demo`, starea pregătită de `npm run warm` (dacă există). */
+export function resetState(opts: { demo?: boolean } = {}): State {
+  if (opts.demo && !fs.existsSync(DEMO_STATE_FILE)) throw new Error("nu există data/demo-state.json; rulează întâi `npm run warm`");
+  state = opts.demo ? (JSON.parse(fs.readFileSync(DEMO_STATE_FILE, "utf8")) as State) : initialState();
+  state.priorClaims ??= [];
   saveState();
   return state;
 }

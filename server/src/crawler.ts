@@ -146,8 +146,40 @@ export async function crawl(seed: SourceSeed, log: (msg: string) => void): Promi
   return [...candidates.values()];
 }
 
-export async function download(url: string): Promise<Buffer> {
-  const res = await fetch(url, { headers: { "user-agent": USER_AGENT } });
-  if (!res.ok) throw new Error(`HTTP ${res.status} la ${url}`);
-  return Buffer.from(await res.arrayBuffer());
+/**
+ * Descarcă un document, cu reîncercări. Listele UCMR-ADA au zeci de MB și vin încet (33 MB în ~1 min), iar conexiunea
+ * se rupe uneori la mijloc („terminated”). Serverul nu acceptă Range (răspunde 200 cu tot fișierul), deci la o rupere
+ * reluăm descărcarea de la capăt. Un fișier mai scurt decât Content-Length e tot o rupere.
+ */
+export async function download(
+  url: string,
+  opts: { tries?: number; timeoutMs?: number; maxBytes?: number; retryDelayMs?: number; onRetry?: (msg: string) => void; fetchImpl?: typeof fetch } = {},
+): Promise<Buffer> {
+  const { tries = 3, timeoutMs = 180_000, maxBytes = 80 * 1024 * 1024, retryDelayMs = 2000, onRetry, fetchImpl = fetch } = opts;
+  let last: Error = new Error("nicio încercare");
+  for (let attempt = 1; attempt <= tries; attempt++) {
+    try {
+      const res = await fetchImpl(url, { headers: { "user-agent": USER_AGENT }, signal: AbortSignal.timeout(timeoutMs) });
+      if (!res.ok) {
+        const err = new Error(`HTTP ${res.status} la ${url}`);
+        // 4xx nu se repară încercând din nou
+        if (res.status >= 400 && res.status < 500) throw Object.assign(err, { permanent: true });
+        throw err;
+      }
+      const declared = Number(res.headers.get("content-length") ?? NaN);
+      if (declared > maxBytes) throw Object.assign(new Error(`fișier prea mare (${Math.round(declared / 1048576)} MB)`), { permanent: true });
+      const buf = Buffer.from(await res.arrayBuffer());
+      if (Number.isFinite(declared) && buf.length < declared) {
+        throw new Error(`descărcare incompletă (${buf.length} din ${declared} octeți)`);
+      }
+      return buf;
+    } catch (e) {
+      last = e as Error;
+      if ((e as { permanent?: boolean }).permanent || attempt === tries) break;
+      const why = last.name === "TimeoutError" ? `nu a terminat în ${timeoutMs / 1000} s` : last.message;
+      onRetry?.(`încercarea ${attempt} din ${tries} a eșuat (${why}); reîncerc`);
+      await sleep(retryDelayMs * attempt);
+    }
+  }
+  throw last;
 }

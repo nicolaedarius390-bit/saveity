@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { api, fmtMoney, type Assumptions, type CatalogImport, type ScanStatus, type Summary } from "../api";
+import { api, fmtMoney, type Assumptions, type CatalogImport, type ListUploadMeta, type ScanStatus, type SourceSeed, type Summary } from "../api";
 import { useView } from "../App";
 
 export default function Panou() {
@@ -19,6 +19,11 @@ export default function Panou() {
 
   async function startScan() {
     await api.scan(crawl);
+    poll();
+  }
+
+  /** Urmărește scanarea (sau încărcarea unei liste) până se termină; jurnalul se actualizează din 600 în 600 ms. */
+  function poll() {
     window.clearInterval(timer.current);
     timer.current = window.setInterval(async () => {
       const st = await api.scanStatus();
@@ -28,6 +33,16 @@ export default function Panou() {
         bump();
       }
     }, 600);
+  }
+
+  async function resetDemo() {
+    try {
+      await api.resetDemo();
+      setScan(undefined);
+      bump();
+    } catch (e) {
+      window.alert(`Starea de demo lipsește: ${(e as Error).message}`);
+    }
   }
 
   async function reset() {
@@ -51,6 +66,7 @@ export default function Panou() {
             crawl live pe site-urile OGC
           </label>
           <button className="btn-ghost" onClick={reset}>Resetează</button>
+          <button className="btn-ghost" onClick={resetDemo} title="Încarcă starea pregătită cu npm run warm (potriviri și cereri gata)">Resetează la demo</button>
           <button className="btn-primary" onClick={startScan} disabled={scan?.running}>
             {scan?.running ? "Scanez…" : "Scanează"}
           </button>
@@ -108,6 +124,7 @@ export default function Panou() {
           </p>
           {showAssumptions && <AssumptionsPanel onSaved={bump} />}
           <CatalogPanel onImported={bump} />
+          <ListUpload busy={!!scan?.running} onStarted={poll} />
         </section>
 
         <section className="card flex max-h-[420px] flex-col p-5">
@@ -159,6 +176,105 @@ function AssumptionsPanel({ onSaved }: { onSaved: () => void }) {
         ))}
       </div>
       <button className="btn-ghost mt-3" onClick={() => api.saveAssumptions(a).then(onSaved)}>Salvează ipotezele</button>
+    </div>
+  );
+}
+
+const RIGHT_LABELS: Record<ListUploadMeta["rightType"], string> = {
+  author: "autor",
+  producer: "producător",
+  performer: "interpret",
+  mechanical: "mecanic",
+};
+
+/** F3: o listă OGC trasă pe ecran sau aleasă din calculator. Rezerva pentru demo dacă site-ul OGC nu răspunde. */
+function ListUpload({ busy, onStarted }: { busy: boolean; onStarted: () => void }) {
+  const [seeds, setSeeds] = useState<SourceSeed[]>([]);
+  const [meta, setMeta] = useState<ListUploadMeta>({ ogc: "", country: "", rightType: "author" });
+  const [over, setOver] = useState(false);
+  const [error, setError] = useState<string>();
+  const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    api.seeds().then((s) => {
+      setSeeds(s);
+      const first = s.find((x) => x.enabled) ?? s[0];
+      if (first) setMeta((m) => ({ ...m, ogc: first.ogc, country: first.country, rightType: first.rightType }));
+    }).catch(() => {});
+  }, []);
+
+  function chooseOgc(ogc: string) {
+    const seed = seeds.find((x) => x.ogc === ogc);
+    setMeta((m) => ({ ...m, ogc, country: seed?.country ?? m.country, rightType: seed?.rightType ?? m.rightType }));
+  }
+
+  async function upload(file?: File) {
+    if (!file || busy) return;
+    setError(undefined);
+    try {
+      await api.uploadList(file, meta);
+      onStarted();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      if (input.current) input.current.value = "";
+    }
+  }
+
+  const field = "rounded-lg border border-line bg-ink px-2 py-1.5";
+  return (
+    <div className="mt-4 rounded-lg border border-line p-4 text-xs">
+      <div
+        className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed p-5 text-center transition ${over ? "border-accent bg-accent/5" : "border-line hover:border-white/30"} ${busy ? "pointer-events-none opacity-50" : ""}`}
+        onClick={() => input.current?.click()}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setOver(true);
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setOver(false);
+          void upload(e.dataTransfer.files?.[0]);
+        }}
+      >
+        <span className="text-sm text-slate-200">{busy ? "Citesc lista…" : "Trage aici lista OGC"}</span>
+        <span className="mt-1 text-muted">sau apasă ca s-o alegi · PDF, Excel, CSV sau HTML, max. 30 MB</span>
+      </div>
+      <input
+        ref={input}
+        type="file"
+        accept=".pdf,.xlsx,.xls,.csv,.html,.htm"
+        className="hidden"
+        onChange={(e) => void upload(e.target.files?.[0])}
+      />
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-muted">
+        <select className={field} value={meta.ogc} onChange={(e) => chooseOgc(e.target.value)} title="Organismul care a publicat lista">
+          {seeds.map((s) => <option key={s.id} value={s.ogc}>{s.ogc}</option>)}
+        </select>
+        <input
+          className={`${field} w-14 uppercase`}
+          value={meta.country}
+          maxLength={2}
+          onChange={(e) => setMeta({ ...meta, country: e.target.value.toUpperCase() })}
+          title="Țara (cod din 2 litere)"
+        />
+        <select className={field} value={meta.rightType} onChange={(e) => setMeta({ ...meta, rightType: e.target.value as ListUploadMeta["rightType"] })} title="Tipul de drept">
+          {Object.entries(RIGHT_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </select>
+        <label className="flex items-center gap-1">
+          publicată
+          <input className={field} type="date" value={meta.publishedAt ?? ""} onChange={(e) => setMeta({ ...meta, publishedAt: e.target.value || undefined })} />
+        </label>
+        <input
+          className={`${field} min-w-48 flex-1`}
+          placeholder="adresa publică a listei (opțional)"
+          value={meta.url ?? ""}
+          onChange={(e) => setMeta({ ...meta, url: e.target.value || undefined })}
+        />
+      </div>
+      <p className="mt-2 text-muted">Data publicării decide termenul de revendicare. Progresul apare în jurnal.</p>
+      {error && <p className="mt-2 text-danger">Încărcare eșuată: {error}</p>}
     </div>
   );
 }

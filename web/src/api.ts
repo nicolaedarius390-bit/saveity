@@ -1,6 +1,15 @@
-import type { Claim, Deadline, MatchView, PriorClaim, ScanStatus, Summary } from "../../server/src/types";
+import type { Claim, Deadline, MatchView, PriorClaim, ScanStatus, SourceSeed, Summary } from "../../server/src/types";
 
-export type { Claim, Deadline, MatchView, PriorClaim, ScanStatus, Summary };
+export type { Claim, Deadline, MatchView, PriorClaim, ScanStatus, SourceSeed, Summary };
+
+/** Datele unei liste OGC încărcate din UI (F3). */
+export interface ListUploadMeta {
+  ogc: string;
+  country: string;
+  rightType: SourceSeed["rightType"];
+  url?: string;
+  publishedAt?: string;
+}
 
 export interface Assumptions {
   currency: string;
@@ -49,7 +58,19 @@ export const api = {
   assumptions: () => req<Assumptions>("/assumptions"),
   saveAssumptions: (a: Assumptions) => req<Assumptions>("/assumptions", { method: "PUT", body: JSON.stringify(a) }),
   reset: () => req("/reset", { method: "POST" }),
+  /** Starea pregătită de `npm run warm` (F11). */
+  resetDemo: () => req<{ ok: boolean; rows: number; matches: number; claims: number }>("/reset?demo=1", { method: "POST" }),
   ogcs: () => req<string[]>("/ogcs"),
+  seeds: () => req<{ seeds: SourceSeed[] }>("/sources").then((x) => x.seeds),
+  uploadList: async (file: File, meta: ListUploadMeta) => {
+    const body = new FormData();
+    body.append("file", file);
+    for (const [k, v] of Object.entries(meta)) if (v) body.append(k, v);
+    const res = await fetch("/api/lists/upload", { method: "POST", body });
+    const json = (await res.json()) as { started?: boolean; error?: string };
+    if (!res.ok) throw new Error(json.error ?? `${res.status}`);
+    return json;
+  },
   priorClaims: (artist?: string) => req<PriorClaim[]>(`/prior-claims${q(artist)}`),
   deletePriorClaim: (id: string) => req(`/prior-claims/${id}`, { method: "DELETE" }),
   uploadPriorClaim: async (file: File, ogc?: string, artist?: string) => {

@@ -4,8 +4,10 @@ import { fileURLToPath } from "node:url";
 import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { coverLetter } from "./ai.js";
-import { getState } from "./store.js";
-import type { Claim, Deadline, Estimate, HolderRole, Match } from "./types.js";
+import { coveringPriorClaim } from "./priorClaims.js";
+import { getState, saveState } from "./store.js";
+import type { Claim, Deadline, Estimate, HolderRole, Match, Track, UnidentifiedRow } from "./types.js";
+import { deadlineFor, estimate, loadAssumptions, loadDeadlineRules, shareFor } from "./value.js";
 
 // Cererea de revendicare. Cifrele și câmpurile le pune codul; doar scrisoarea e scrisă de AI.
 
@@ -16,13 +18,116 @@ export function holderFor(m: Match, rightType: Claim["rightType"], artist?: stri
   return { holder: track.writers?.map((w) => w.name).join(", ") ?? "Autorii", role: "author" };
 }
 
+/** O potrivire gata de cerere: piesa, rândul de pe listă, titularul, cota, valoarea și termenul ei. */
+export interface ClaimItem {
+  match: Match;
+  row: UnidentifiedRow;
+  track: Track;
+  holder: string;
+  role: HolderRole;
+  /** 0–100 */
+  share: number;
+  estimate: Estimate;
+  deadline: Deadline;
+}
+
+/** Valorile adunate; baza rămâne „din listă” doar dacă toate sunt din listă. */
+export function sumEstimates(xs: Estimate[]): Estimate {
+  const fromList = xs.every((e) => e.basis === "list_amount");
+  return {
+    low: xs.reduce((s, e) => s + e.low, 0),
+    high: xs.reduce((s, e) => s + e.high, 0),
+    currency: xs[0]?.currency ?? "EUR",
+    basis: fromList ? "list_amount" : "assumption",
+    assumption: fromList ? undefined : `suma a ${xs.length} estimări (detaliile pe fiecare piesă, în Potriviri)`,
+  };
+}
+
+/** Termenul cel mai apropiat decide pentru toată cererea; fără nicio dată, rămâne regula. */
+export function earliestDeadline(xs: Deadline[]): Deadline {
+  const dated = xs.filter((d) => d.date).sort((a, b) => a.date!.localeCompare(b.date!));
+  return dated[0] ?? xs[0] ?? { date: null, daysLeft: null, rule: "fără regulă" };
+}
+
+/**
+ * F8: o cerere per titular + OGC + listă, cu toate piesele găsite pe acea listă.
+ * Un label depune o singură cerere pe listă, nu câte una pe fiecare difuzare.
+ */
+export function groupClaims(items: ClaimItem[], now = new Date()): Claim[] {
+  const groups = new Map<string, ClaimItem[]>();
+  for (const it of items) {
+    const key = `${it.holder}\u0000${it.row.ogc}\u0000${it.row.sourceId}`;
+    groups.set(key, [...(groups.get(key) ?? []), it]);
+  }
+  return [...groups.values()].map((g, i) => {
+    const first = g[0];
+    const shares = [...new Set(g.map((x) => x.share))];
+    return {
+      id: `c_${now.getTime()}_${i}`,
+      matchIds: g.map((x) => x.match.id),
+      trackId: first.track.id,
+      ogc: first.row.ogc,
+      country: first.row.country,
+      rightType: first.row.rightType,
+      holder: first.holder,
+      holderRole: first.role,
+      // Cote diferite pe piese: media, iar PDF-ul arată cota fiecărei piese.
+      share: shares.length === 1 ? shares[0] : Math.round(g.reduce((s, x) => s + x.share, 0) / g.length),
+      estimate: sumEstimates(g.map((x) => x.estimate)),
+      deadline: earliestDeadline(g.map((x) => x.deadline)),
+      status: "draft",
+      createdAt: now.toISOString(),
+    };
+  });
+}
+
+/**
+ * Cererile noi din potrivirile alese (automate sau confirmate): una per titular + OGC + listă, cu scrisoarea AI.
+ * Sare peste piesele revendicate deja (cerere veche încărcată) și peste cele aflate deja într-o cerere a aceluiași titular.
+ */
+export async function createClaims(matchIds: string[], artist?: string): Promise<Claim[]> {
+  const s = getState();
+  const a = loadAssumptions();
+  const rules = loadDeadlineRules();
+  const items: ClaimItem[] = [];
+  for (const id of new Set(matchIds)) {
+    const m = s.matches.find((x) => x.id === id);
+    if (!m || m.status === "rejected" || m.status === "pending") continue;
+    const row = s.rows.find((r) => r.id === m.rowId);
+    const track = s.catalog.find((t) => t.id === m.trackId);
+    if (!row || !track) continue;
+    // Revendicată deja printr-o cerere veche: nu intră în cererea nouă și nici în scrisoarea AI.
+    if (coveringPriorClaim(s.priorClaims, track.id, row.ogc, artist)) continue;
+    const { holder, role } = holderFor(m, row.rightType, artist);
+    if (s.claims.some((cl) => cl.matchIds.includes(m.id) && cl.holder === holder)) continue;
+    items.push({
+      match: m, row, track, holder, role,
+      share: Math.round(shareFor(track, row.rightType, a) * 100),
+      estimate: estimate(row, track, a),
+      deadline: deadlineFor(row, rules),
+    });
+  }
+  const created: Claim[] = [];
+  for (const claim of groupClaims(items)) {
+    claim.coverLetter = await buildClaimText(claim);
+    s.claims.push(claim);
+    created.push(claim);
+  }
+  saveState();
+  return created;
+}
+
 export async function buildClaimText(claim: Claim): Promise<string | undefined> {
   const state = getState();
-  const tracks = claim.matchIds.map((id) => {
+  // O piesă difuzată de mai multe ori apare o singură dată în scrisoare.
+  const seen = new Set<string>();
+  const tracks = claim.matchIds.flatMap((id) => {
     const m = state.matches.find((x) => x.id === id)!;
+    if (seen.has(m.trackId)) return [];
+    seen.add(m.trackId);
     const t = state.catalog.find((x) => x.id === m.trackId)!;
     const r = state.rows.find((x) => x.id === m.rowId)!;
-    return { title: t.title, artists: [...t.artists, ...t.featured].join(", "), isrc: t.isrc, period: r.period };
+    return [{ title: t.title, artists: [...t.artists, ...t.featured].join(", "), isrc: t.isrc, period: r.period }];
   });
   try {
     return await coverLetter({ ogc: claim.ogc, holder: claim.holder, holderRole: claim.holderRole, tracks });
@@ -105,13 +210,22 @@ export async function claimPdf(claim: Claim): Promise<Uint8Array> {
   write(`Valoare: ${money(claim.estimate)}   Termen: ${dl(claim.deadline)}`);
   y -= 10;
 
-  write("Fonograme revendicate", { size: 12, f: bold });
+  // Piesele o singură dată, cu toate rândurile (difuzările) de pe listă sub ele.
+  const byTrack = new Map<string, { m: Match; r: UnidentifiedRow }[]>();
   for (const id of claim.matchIds) {
     const m = state.matches.find((x) => x.id === id)!;
-    const t = state.catalog.find((x) => x.id === m.trackId)!;
     const r = state.rows.find((x) => x.id === m.rowId)!;
-    write(`- ${[...t.artists, ...t.featured].join(", ")} - ${t.title}${t.version ? ` (${t.version})` : ""}   ISRC ${t.isrc}`, { f: bold });
-    write(`  Pe listă: „${r.rawTitle}”${r.rawArtist ? ` / ${r.rawArtist}` : ""}${r.rawAuthor ? ` / autori: ${r.rawAuthor}` : ""}${r.broadcaster ? `, ${r.broadcaster}` : ""}${r.program ? `, emisiunea „${r.program}”` : ""}${r.period ? `, ${r.period}` : ""}`);
+    byTrack.set(m.trackId, [...(byTrack.get(m.trackId) ?? []), { m, r }]);
+  }
+  const rowsCount = claim.matchIds.length;
+  write(claim.rightType === "author" ? "Opere revendicate" : "Fonograme revendicate", { size: 12, f: bold });
+  write(`${byTrack.size} ${byTrack.size === 1 ? "piesă" : "piese"}, ${rowsCount} ${rowsCount === 1 ? "rând" : "rânduri"} pe listă`, { size: 9, color: [0.35, 0.35, 0.35] });
+  for (const [trackId, uses] of byTrack) {
+    const t = state.catalog.find((x) => x.id === trackId)!;
+    write(`- ${[...t.artists, ...t.featured].join(", ")} - ${t.title}${t.version ? ` (${t.version})` : ""}   ISRC ${t.isrc || "—"}`, { f: bold });
+    for (const { r } of uses) {
+      write(`  Pe listă: „${r.rawTitle}”${r.rawArtist ? ` / ${r.rawArtist}` : ""}${r.rawAuthor ? ` / autori: ${r.rawAuthor}` : ""}${r.broadcaster ? `, ${r.broadcaster}` : ""}${r.program ? `, emisiunea „${r.program}”` : ""}${r.period ? `, ${r.period}` : ""}`);
+    }
   }
   y -= 10;
 

@@ -42,11 +42,11 @@ Dacă porturile 3001/5173 sunt ocupate, oprește serverul vechi: `pkill -f "npm 
    - Varianta Spotify: `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_ARTIST_IDS` în `.env`, apoi `POST /api/catalog/sync`.
    - Gata când: „5 Chiperi” se potrivește automat, iar „Irima Rimes” ajunge la Confirmare.
 2. **Flux cap-coadă pe date reale**: Panou → Potriviri → confirmare → Cereri → PDF cerere → Termene.
-3. **Încărcare listă din UI** (`POST /api/lists/upload` + zonă de drag & drop pe Panou): calea sigură pentru demo dacă site-ul OGC nu răspunde.
-4. **Cereri grupate**: o cerere per titular + OGC + listă, cu toate piesele (tipul `Claim` are deja `matchIds[]`).
+3. ~~**Încărcare listă din UI**~~ ✅ gata: zona „Trage aici lista OGC” pe Panou (`POST /api/lists/upload`).
+4. ~~**Cereri grupate**~~ ✅ gata: o cerere per titular + OGC + listă; cartea din Cereri arată toate piesele.
 5. ~~**Diacritice în PDF-ul cererii**~~ ✅ gata: Noto Sans (OFL) în `server/assets/fonts/`, încărcat cu `@pdf-lib/fontkit`.
-6. **Comutatorul Label/Artist și alerta de feat-uri**: de verificat; filtrul pe artist compară cu `toLowerCase`, ar trebui `fold()` („Inna” = „INNA”).
-7. **Demo**: rezultatul scanării salvat în cache ca rezervă (`npm run warm`, de scris), `AI_OFFLINE=1`, 2–3 rulări de probă.
+6. ~~**Filtrul pe artist cu `fold()`**~~ ✅ gata („Inna” = „INNA”, artiști unici în comutator). Comutatorul: de verificat în browser.
+7. **Demo**: `npm run warm` (cu Claude logat, fără `AI_OFFLINE`) → commit pe `data/demo-state.json` și `data/cache/ai/`; pe scenă `AI_OFFLINE=1` și „Resetează la demo”. 2–3 rulări de probă.
 8. **După ora 03:00, fără funcții noi**: slide-uri, script, repetiții, video de rezervă.
 
 ## De știut

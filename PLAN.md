@@ -149,7 +149,7 @@ nu l-am integrat. Testat pe lista reală: 0 potriviri false cu acest catalog (du
 Criteriu de gata: după `npm run reset` + Scanează, lista reală UCMR-ADA dă cel puțin 3 potriviri reale, iar
 „Irima Rimes” ajunge la Confirmare.
 
-### F3. Încărcarea unei liste din UI ⬜ (Dev A + Dev B, ~1 h)
+### F3. Încărcarea unei liste din UI ✅ (12 dec, Darius)
 
 Pentru demo e mai sigur decât crawler-ul live: tragi PDF-ul pe ecran și vezi rândurile apărând.
 
@@ -248,7 +248,7 @@ titular, tip drept, cotă, valoare, termen, piesele cu ISRC, scrisoarea de înso
 1. ⬜ (Dev A, 45 min) **O cerere per titular + OGC + listă**, cu toate piesele găsite (tipul `Claim` are deja `matchIds[]`).
    În `POST /api/claims`: grupează potrivirile după `(holder, ogc, sourceId)`; valoarea = suma estimărilor; termenul = cel mai apropiat.
    Scrisoarea primește toate piesele.
-2. ✅ (12 dec, Darius) **Diacritice în PDF**: `@pdf-lib/fontkit` + un TTF liber (Noto Sans sau DejaVu Sans) în `data/fonts/`;
+2. ✅ (12 dec, Darius) **Diacritice în PDF**: `@pdf-lib/fontkit` + Noto Sans (OFL) în `server/assets/fonts/`;
    scoatem funcția `ascii()`. De declarat în lista de librării.
 3. ⬜ (Design + pitch găsește formularele, Dev A le copiază structura, 1,5 h) **Formularul fiecărui OGC**: câmpurile din
    formularele publice UCMR-ADA / UPFR / CREDIDAM, într-un fișier `data/forms/<ogc>.json`
@@ -284,7 +284,7 @@ titular, tip drept, cotă, valoare, termen, piesele cu ISRC, scrisoarea de înso
 
 Toate textele în română; datele fictive au eticheta SIMULAT, textul AI eticheta „Generat cu AI”.
 
-### F11. Demo fără internet ⬜ (Dev A, 30 min)
+### F11. Demo fără internet 🟡 (`npm run warm` și `reset?demo=1` gata, 12 dec, Darius; rămân cache-ul în git și video-ul)
 
 - Script `npm run warm`: reset → scan complet cu AI → generează cererile → toate răspunsurile Claude ajung în `data/cache/ai/`.
   Commit pe cache.
@@ -379,9 +379,12 @@ Plan B: `AI_OFFLINE=1` + `demo-state.json`; plan C: video.
 
 - AI: Claude Code (asistență la scrierea codului și, prin `claude -p` pe abonament, toate apelurile AI din aplicație), model `claude-opus-5-5`
   (extragere PDF scanat, separare artist/titlu, decizie pe potriviri, clasificarea documentelor găsite, scrisoarea de însoțire).
-- Server: Node, TypeScript, Hono, cheerio, exceljs, papaparse, pdf-lib, pdfjs-dist, zod.
+- Server: Node, TypeScript, Hono, cheerio, exceljs, papaparse, pdf-lib, @pdf-lib/fontkit, pdfjs-dist, zod.
 - Web: React, Vite, Tailwind CSS, react-router.
-- De adăugat când intră: @pdf-lib/fontkit, fontul TTF (licență OFL).
+- Font: Noto Sans Regular și Bold (The Noto Project Authors, SIL Open Font License 1.1), în `server/assets/fonts/`
+  cu licența alături (`OFL.txt`); folosit pentru diacriticele din PDF-ul cererii.
+- Teste și unelte: tsx, node:test, concurrently.
+- Date: listele publice UCMR-ADA (https://ucmr-ada.ro/membri/opere-muzicale-neidentificate/); restul datelor sunt marcate SIMULAT.
 
 ---
 
@@ -405,12 +408,12 @@ numi scurt: „F2.B” = al doilea pas din F2. Un pas nou se adaugă la final, c
 - [ ] **F.** Criteriu de gata: „5 Chiperi” se potrivește automat, „Irima Rimes” ajunge la Confirmare
 
 ### F3. Încărcarea unei liste din UI
-- [ ] **A.** `POST /api/lists/upload` + `ingestBuffer` comun cu `ingestLocalLists`
-- [ ] **B.** Zona „Trage aici lista OGC” pe Panou, cu formularul mic (OGC, țară, tip drept, data publicării)
+- [x] **A.** `POST /api/lists/upload` + `ingestBuffer` comun cu `ingestLocalLists` (12 dec, Darius)
+- [x] **B.** Zona „Trage aici lista OGC” pe Panou, cu formularul mic (OGC, țară, tip drept, data publicării, URL) (12 dec, Darius)
 
 ### F4. Crawler-ul
 - [x] **A.** Sursa UCMR-ADA activă (`download.php?cod=`, luna publicării, cele mai noi 3 liste)
-- [ ] **B.** Descărcările mari UCMR-ADA (2026-271 cade cu `terminated`): reîncercare cu `Range` sau limită de mărime
+- [x] **B.** Descărcările mari UCMR-ADA: 3 încercări, 180 s fiecare, verificare Content-Length (serverul nu acceptă `Range`; 2026-271 = 33 MB în ~1 min) (12 dec, Darius)
 - [ ] **C.** Pagina cu listele UPFR în `sources.json`
 - [ ] **D.** Pagina cu listele CREDIDAM în `sources.json`
 - [ ] **E.** Data publicării din `Last-Modified`
@@ -423,7 +426,7 @@ numi scurt: „F2.B” = al doilea pas din F2. Un pas nou se adaugă la final, c
 ### F6. Potrivire
 - [x] **A.** Cele 3 straturi (ISRC, fuzzy, Claude) și pragurile
 - [x] **B.** Prefiltrul `CatalogIndex` (12 dec, Darius)
-- [ ] **C.** Rândurile duplicate grupate în UI („5 Chiperi × 2 difuzări”)
+- [x] **C.** Rândurile duplicate grupate în UI („5 Chiperi × 2 difuzări”): aceeași piesă pe aceeași listă, comutator în Potriviri (12 dec, Darius)
 
 ### F7. Valoare și termen
 - [x] **A.** Valoare din listă sau estimare din ipoteze; termen din `deadline-rules.json`
@@ -432,36 +435,37 @@ numi scurt: „F2.B” = al doilea pas din F2. Un pas nou se adaugă la final, c
 - [ ] **D.** Articolele de lege verificate; nota „de verificat” scoasă
 
 ### F8. Cereri de revendicare
-- [ ] **A.** O cerere per titular + OGC + listă, cu toate piesele
+- [x] **A.** O cerere per titular + OGC + listă, cu toate piesele (`groupClaims`, sumă, termenul cel mai apropiat) (12 dec, Darius)
 - [x] **B.** Diacritice în PDF (`@pdf-lib/fontkit` + Noto Sans, `server/assets/fonts/`) (12 dec, Darius)
 - [ ] **C.** Formularul fiecărui OGC (`data/forms/<ogc>.json`); UCMR-ADA: declarația se generează pe platforma pentru membri
-- [ ] **D.** Ecranul Cereri: o carte per cerere, lista pieselor, suma totală, PDF / Aprob / Export CSV
+- [~] **D.** Ecranul Cereri: o carte per cerere cu lista pieselor (× rânduri) și sursa (12 dec, Darius); rămân suma totală pe pagină și Export CSV
 - [ ] **E.** `GET /api/claims/:id/csv`: anexa ca tabel
 - [x] **F.** Cereri depuse deja: PDF vechi încărcat, piesele din el sărite la cererile noi (12 dec)
 
 ### F9. Vederile Label și Artist
 - [x] **A.** Comutatorul și `?artist=` pe toate rutele
 - [x] **B.** Alerta feat.
-- [ ] **C.** Filtrul pe artist cu `fold()` în loc de `toLowerCase`
+- [x] **C.** Filtrul pe artist cu `fold()` în loc de `toLowerCase`, artiștii unici în comutator (12 dec, Darius)
 
 ### F10. Ecranele
 - [ ] **A.** Panou: numărul de rânduri citite, animat în timpul scanării
 - [ ] **B.** Potriviri: filtru pe OGC, căutare
-- [ ] **C.** Confirmare: scurtături Y/N, „confirmă toate pentru piesa X”
+- [x] **C.** Confirmare: scurtături Y/N, ↑/↓ (J/K), cartea selectată evidențiată (12 dec, Darius)
+- [ ] **D.** Confirmare: „confirmă toate pentru piesa X”
 
 ### F11. Demo fără internet
-- [ ] **A.** Scriptul `npm run warm` (reset → scanare cu AI → cereri)
-- [ ] **B.** Cache-ul AI pus în git
-- [ ] **C.** `data/demo-state.json` și `POST /api/reset?demo=1`
+- [x] **A.** Scriptul `npm run warm` (scanare → AI → cereri → `data/demo-state.json`; nu atinge `state.json`) (12 dec, Darius)
+- [ ] **B.** Cache-ul AI pus în git (după `npm run warm` rulat cu AI pornit)
+- [x] **C.** `data/demo-state.json` și `POST /api/reset?demo=1`, buton „Resetează la demo” pe Panou (12 dec, Darius)
 - [ ] **D.** Video de rezervă cu tot fluxul (2 min)
 
 ### F12. Teste
 - [x] **A.** Normalizare, potrivire, extragere, import catalog, cereri depuse deja
-- [ ] **B.** Gruparea cererilor (F8)
+- [x] **B.** Gruparea cererilor (F8) (12 dec, Darius)
 - [ ] **C.** `value.ts`: sumă din listă, estimare, regulă lipsă, `years: null`
 
 ### Predare
-- [ ] **A.** Declarația de librării actualizată (`@pdf-lib/fontkit`, fontul)
+- [x] **A.** Declarația de librării actualizată (`@pdf-lib/fontkit`, fontul) (12 dec, Darius)
 - [ ] **B.** Slide-urile
 - [ ] **C.** Scriptul demo repetat de 2–3 ori cu `AI_OFFLINE=1`
 - [ ] **D.** Commit final pe `main`, tag `v1-demo`

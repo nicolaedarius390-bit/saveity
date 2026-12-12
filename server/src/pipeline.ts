@@ -6,7 +6,7 @@ import { crawl, download, sniffFormat } from "./crawler.js";
 import { extract, type Extracted } from "./extract/index.js";
 import { AUTO_THRESHOLD, bestCandidates, knownArtists, matchRows, REVIEW_THRESHOLD } from "./match.js";
 import { fold } from "./normalize.js";
-import { DATA_DIR, getState, readJson, saveState } from "./store.js";
+import { DATA_DIR, getState, readJson, saveState, writeJson } from "./store.js";
 import type { Match, ScanStatus, SourceDocument, SourceFormat, SourceSeed, Track, UnidentifiedRow } from "./types.js";
 
 export const scan: ScanStatus = { running: false, events: [] };
@@ -62,37 +62,111 @@ function addDocument(doc: SourceDocument, ex: Extracted): number {
   return rows.length;
 }
 
+/** O listă dintr-un fișier (din data/lists sau încărcată din UI): extrage rândurile și o adaugă. Întoarce rândurile noi. */
+async function ingestBuffer(buf: Buffer, l: LocalList, format: SourceFormat, reason: string): Promise<number> {
+  const hash = hashOf(buf);
+  if (getState().sources.some((s) => s.hash === hash)) {
+    log("info", `${l.file}: lista e deja în aplicație`);
+    return 0;
+  }
+  const ex = await extract(format, buf, `${l.ogc} ${l.country}`);
+  const doc: SourceDocument = {
+    id: `doc_${hash}`,
+    seedId: "local",
+    url: l.url,
+    format,
+    ogc: l.ogc,
+    country: l.country,
+    rightType: l.rightType,
+    title: l.file,
+    period: l.period,
+    publishedAt: l.publishedAt,
+    hash,
+    fetchedAt: new Date().toISOString(),
+    isUnidentifiedList: true,
+    aiReason: reason,
+    simulated: l.simulated,
+  };
+  const n = addDocument(doc, ex);
+  log("extract", `${l.ogc} (${l.country}): ${n} rânduri din ${l.file}${l.simulated ? " [SIMULAT]" : ""}`);
+  return n;
+}
+
 async function ingestLocalLists() {
   const indexFile = path.join(DATA_DIR, "lists", "index.json");
   if (!fs.existsSync(indexFile)) return;
   const lists = readJson<LocalList[]>("lists/index.json");
   for (const l of lists) {
-    const buf = fs.readFileSync(path.join(DATA_DIR, "lists", l.file));
-    const format = l.file.split(".").pop()!.toLowerCase().replace("xls", "xlsx").replace("xlsxx", "xlsx") as SourceFormat;
     try {
-      const ex = await extract(format, buf, `${l.ogc} ${l.country}`);
-      const doc: SourceDocument = {
-        id: `doc_${hashOf(buf)}`,
-        seedId: "local",
-        url: l.url,
-        format,
-        ogc: l.ogc,
-        country: l.country,
-        rightType: l.rightType,
-        title: l.file,
-        period: l.period,
-        publishedAt: l.publishedAt,
-        hash: hashOf(buf),
-        fetchedAt: new Date().toISOString(),
-        isUnidentifiedList: true,
-        aiReason: "listă încărcată local",
-        simulated: l.simulated,
-      };
-      const n = addDocument(doc, ex);
-      log("extract", `${l.ogc} (${l.country}): ${n} rânduri din ${l.file}${l.simulated ? " [SIMULAT]" : ""}`);
+      const buf = fs.readFileSync(path.join(DATA_DIR, "lists", l.file));
+      await ingestBuffer(buf, l, sniffFormat(buf), "listă încărcată local");
     } catch (e) {
       log("error", `${l.file}: ${(e as Error).message}`);
     }
+  }
+}
+
+export interface UploadMeta {
+  ogc: string;
+  country: string;
+  rightType: SourceDocument["rightType"];
+  /** Adresa publică a listei; lipsă = „încărcată manual”. */
+  url?: string;
+  publishedAt?: string;
+  period?: string;
+}
+
+/** Un nume de fișier sigur pentru data/lists (fără căi, fără caractere ciudate), unic. */
+function safeListName(original: string, ogc: string): string {
+  const ext = (path.extname(original) || ".pdf").toLowerCase();
+  const base = fold(path.basename(original, path.extname(original))).replace(/\s+/g, "-").slice(0, 60) || "lista";
+  let name = `${fold(ogc).replace(/\s+/g, "-")}_${base}${ext}`;
+  for (let i = 2; fs.existsSync(path.join(DATA_DIR, "lists", name)); i++) name = `${fold(ogc).replace(/\s+/g, "-")}_${base}-${i}${ext}`;
+  return name;
+}
+
+/**
+ * F3: o listă OGC încărcată din UI. Se salvează în data/lists (și în index.json, ca după reset să fie tot acolo),
+ * se extrage și se potrivește cu catalogul. Rulează ca o scanare: jurnalul apare pe Panou.
+ */
+export async function runUpload(buf: Buffer, originalName: string, meta: UploadMeta) {
+  if (scan.running) return;
+  scan.running = true;
+  scan.startedAt = new Date().toISOString();
+  scan.finishedAt = undefined;
+  scan.events = [];
+  try {
+    const format = sniffFormat(buf);
+    const hash = hashOf(buf);
+    const existing = getState().sources.find((s) => s.hash === hash);
+    if (existing) {
+      log("info", `„${originalName}” e deja în aplicație (${existing.ogc}, ${existing.title ?? existing.url})`);
+    } else {
+      const file = safeListName(originalName, meta.ogc);
+      fs.writeFileSync(path.join(DATA_DIR, "lists", file), buf);
+      const entry: LocalList = {
+        file,
+        ogc: meta.ogc,
+        country: meta.country,
+        rightType: meta.rightType,
+        url: meta.url ?? `încărcată manual: ${originalName}`,
+        publishedAt: meta.publishedAt,
+        period: meta.period,
+        simulated: false,
+      };
+      const index = fs.existsSync(path.join(DATA_DIR, "lists", "index.json")) ? readJson<LocalList[]>("lists/index.json") : [];
+      writeJson("lists/index.json", [...index, entry]);
+      log("found", `${meta.ogc}: listă încărcată: ${originalName} (${format.toUpperCase()}, ${Math.round(buf.length / 1024)} KB)`);
+      await ingestBuffer(buf, entry, format, "listă încărcată din aplicație");
+    }
+    await runMatching();
+    saveState();
+    log("done", "încărcare terminată");
+  } catch (e) {
+    log("error", `${originalName}: ${(e as Error).message}`);
+  } finally {
+    scan.running = false;
+    scan.finishedAt = new Date().toISOString();
   }
 }
 
@@ -113,7 +187,8 @@ async function crawlSeeds() {
     }
     for (const c of candidates) {
       try {
-        const buf = c.format === "html" ? Buffer.from(await (await fetch(c.url)).text()) : await download(c.url);
+        if (c.format !== "html") log("crawl", `${seed.ogc}: descarc „${c.linkText}” (listele mari durează până la un minut)`);
+        const buf = c.format === "html" ? Buffer.from(await (await fetch(c.url)).text()) : await download(c.url, { onRetry: (msg) => log("info", `${seed.ogc}: „${c.linkText}”: ${msg}`) });
         const format = c.format ?? sniffFormat(buf);
         const hash = hashOf(buf);
         if (getState().sources.some((s) => s.hash === hash)) {

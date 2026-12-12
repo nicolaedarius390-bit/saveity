@@ -36,11 +36,12 @@ export default function Cereri() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Cereri de revendicare</h1>
           <p className="mt-1 text-sm text-muted">
-            Câte o cerere pentru fiecare titular și organism. {artist ? "Ca interpret, cererea merge la CREDIDAM (cu mandat)." : "Labelul o depune din contul lui."}
+            O cerere pentru fiecare titular, organism și listă, cu toate piesele găsite pe ea.{" "}
+            {artist ? "Ca interpret, cererea merge la CREDIDAM (cu mandat)." : "Labelul o depune din contul lui."}
           </p>
         </div>
         <button className="btn-primary" disabled={busy || ready.length === 0} onClick={generate}>
-          {busy ? "Generez…" : `Generează ${ready.length} ${ready.length === 1 ? "cerere" : "cereri"}`}
+          {busy ? "Generez…" : `Generează cererile (${ready.length} ${ready.length === 1 ? "potrivire" : "potriviri"})`}
         </button>
       </header>
 
@@ -59,11 +60,25 @@ export default function Cereri() {
   );
 }
 
+/** Piesele unei cereri, fiecare o dată, cu numărul de rânduri (difuzări) de pe listă. */
+function tracksOf(c: Claim, all: MatchView[]): { m: MatchView; uses: number }[] {
+  const ids = new Set(c.matchIds);
+  const byTrack = new Map<string, { m: MatchView; uses: number }>();
+  for (const m of all) {
+    if (!ids.has(m.id)) continue;
+    const cur = byTrack.get(m.trackId);
+    if (cur) cur.uses++;
+    else byTrack.set(m.trackId, { m, uses: 1 });
+  }
+  return [...byTrack.values()];
+}
+
 function ClaimCard({ c, onChange }: { c: Claim; onChange: () => void }) {
-  const [m, setM] = useState<MatchView>();
+  const [tracks, setTracks] = useState<{ m: MatchView; uses: number }[]>([]);
   useEffect(() => {
-    api.matches().then((all) => setM(all.find((x) => x.id === c.matchIds[0])));
+    api.matches().then((all) => setTracks(tracksOf(c, all)));
   }, [c]);
+  const source = tracks[0]?.m.row.location.url;
   return (
     <div className="card space-y-3 p-5">
       <div className="flex items-start justify-between">
@@ -73,8 +88,24 @@ function ClaimCard({ c, onChange }: { c: Claim; onChange: () => void }) {
         </div>
         <span className={`tag ${c.status === "draft" ? "bg-white/5 text-muted" : "bg-accent/15 text-accent"}`}>{c.status === "draft" ? "ciornă" : c.status === "approved" ? "aprobată" : "exportată"}</span>
       </div>
-      {m && <TrackCell m={m} />}
-      <div className="flex items-center justify-between text-sm">
+      <div className="space-y-2">
+        <div className="text-xs text-muted">
+          {tracks.length} {tracks.length === 1 ? "piesă" : "piese"} · {c.matchIds.length} {c.matchIds.length === 1 ? "rând" : "rânduri"} pe listă
+          {source && (
+            <>
+              {" · "}
+              <a className="underline decoration-dotted hover:text-slate-200" href={source} target="_blank" rel="noreferrer">sursa</a>
+            </>
+          )}
+        </div>
+        {tracks.map(({ m, uses }) => (
+          <div key={m.trackId} className="flex items-center justify-between gap-3">
+            <TrackCell m={m} />
+            {uses > 1 && <span className="shrink-0 font-mono text-xs text-muted">× {uses}</span>}
+          </div>
+        ))}
+      </div>
+      <div className="flex items-center justify-between border-t border-line pt-3 text-sm">
         <span className="font-mono">{fmtMoney(c.estimate.low, c.estimate.high, c.estimate.currency)}</span>
         <DaysLeft d={c.deadline} />
       </div>
