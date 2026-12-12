@@ -254,8 +254,8 @@ titular, tip drept, cotă, valoare, termen, piesele cu ISRC, scrisoarea de înso
    formularele publice UCMR-ADA / UPFR / CREDIDAM, într-un fișier `data/forms/<ogc>.json`
    (`{ title, fields: [{ label, from }] }`); `claimPdf` desenează câmpurile după el. Rămâne marcat „MODEL” cât timp nu e
    formularul oficial.
-4. ⬜ (Dev B, 30 min) Ecranul Cereri: o carte per cerere cu lista pieselor, suma totală, butoanele PDF / Aprob / Export CSV.
-5. ⬜ (Dev A, 15 min) `GET /api/claims/:id/csv`: anexa ca tabel (ID OGC, titlu pe listă, piesă, ISRC, autori) pentru
+4. ✅ (12 dec, Darius) Ecranul Cereri: o carte per cerere cu lista pieselor, suma totală, butoanele PDF / Aprob / Export CSV.
+5. ✅ (12 dec, Darius) `GET /api/claims/:id/csv`: anexa ca tabel (ID OGC, titlu pe listă, piesă, ISRC, autori) pentru
    OGC-urile care cer Excel.
 6. Datele titularului (adresă, CNP, IBAN) **nu** le cerem și nu le trimitem la Claude: în PDF rămân câmpuri goale de completat de mână.
 7. ✅ (12 dec) **Cereri depuse deja**: pe ecranul Cereri se încarcă PDF-ul unei cereri vechi (`POST /api/prior-claims`,
@@ -438,8 +438,8 @@ numi scurt: „F2.B” = al doilea pas din F2. Un pas nou se adaugă la final, c
 - [x] **A.** O cerere per titular + OGC + listă, cu toate piesele (`groupClaims`, sumă, termenul cel mai apropiat) (12 dec, Darius)
 - [x] **B.** Diacritice în PDF (`@pdf-lib/fontkit` + Noto Sans, `server/assets/fonts/`) (12 dec, Darius)
 - [ ] **C.** Formularul fiecărui OGC (`data/forms/<ogc>.json`); UCMR-ADA: declarația se generează pe platforma pentru membri
-- [~] **D.** Ecranul Cereri: o carte per cerere cu lista pieselor (× rânduri) și sursa (12 dec, Darius); rămân suma totală pe pagină și Export CSV
-- [ ] **E.** `GET /api/claims/:id/csv`: anexa ca tabel
+- [x] **D.** Ecranul Cereri: o carte per cerere cu lista pieselor (× rânduri), sursa, PDF / CSV / Aprob; totalul pe pagină (12 dec, Darius)
+- [x] **E.** `GET /api/claims/:id/csv`: anexa ca tabel, un rând per rând de pe listă, BOM pentru Excel (12 dec, Darius)
 - [x] **F.** Cereri depuse deja: PDF vechi încărcat, piesele din el sărite la cererile noi (12 dec)
 
 ### F9. Vederile Label și Artist
@@ -462,7 +462,7 @@ numi scurt: „F2.B” = al doilea pas din F2. Un pas nou se adaugă la final, c
 ### F12. Teste
 - [x] **A.** Normalizare, potrivire, extragere, import catalog, cereri depuse deja
 - [x] **B.** Gruparea cererilor (F8) (12 dec, Darius)
-- [ ] **C.** `value.ts`: sumă din listă, estimare, regulă lipsă, `years: null`
+- [x] **C.** `value.ts`: sumă din listă, estimare, cote, regulă lipsă, `years: null`, termen trecut; anexa CSV (12 dec, Darius)
 
 ### Predare
 - [x] **A.** Declarația de librării actualizată (`@pdf-lib/fontkit`, fontul) (12 dec, Darius)

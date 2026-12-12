@@ -4,10 +4,11 @@ import { fileURLToPath } from "node:url";
 import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { coverLetter } from "./ai.js";
+import Papa from "papaparse";
 import { coveringPriorClaim } from "./priorClaims.js";
-import { getState, saveState } from "./store.js";
-import type { Claim, Deadline, Estimate, HolderRole, Match, Track, UnidentifiedRow } from "./types.js";
-import { deadlineFor, estimate, loadAssumptions, loadDeadlineRules, shareFor } from "./value.js";
+import { getState, saveState, type State } from "./store.js";
+import type { Claim, Deadline, DeadlineRule, Estimate, HolderRole, Match, Track, UnidentifiedRow } from "./types.js";
+import { deadlineFor, estimate, loadAssumptions, loadDeadlineRules, shareFor, type Assumptions } from "./value.js";
 
 // Cererea de revendicare. Cifrele și câmpurile le pune codul; doar scrisoarea e scrisă de AI.
 
@@ -178,6 +179,39 @@ function wrap(text: string, font: PDFFont, size: number, width: number): string[
 const money = (e: Estimate) =>
   e.basis === "list_amount" ? `${e.low.toFixed(2)} ${e.currency}` : `${e.low.toFixed(0)}-${e.high.toFixed(0)} ${e.currency} (estimare)`;
 const dl = (d: Deadline) => (d.date ? `${d.date} (${d.daysLeft} zile)` : d.rule);
+
+/** Coloanele anexei CSV (F8.E), în ordinea din tabel. */
+export const CLAIM_CSV_COLUMNS = [
+  "ID OGC", "Titlu pe listă", "Artist pe listă", "Autori pe listă", "Emisiune", "Post", "Perioada", "Pagina", "Rândul",
+  "Piesa din catalog", "Versiune", "Artiști", "ISRC", "ISWC", "Autori în catalog", "Cota %", "Valoare min", "Valoare max",
+  "Monedă", "Bază calcul", "Termen", "Scor potrivire", "Sursa",
+] as const;
+
+/**
+ * Anexa unei cereri ca tabel (pentru OGC-urile care cer Excel): un rând pe fiecare rând de pe listă.
+ * Cifrele le pune codul. BOM-ul de la început face ca Excel să citească diacriticele corect.
+ */
+export function claimCsv(claim: Claim, s: Pick<State, "matches" | "rows" | "catalog">, a: Assumptions, rules: DeadlineRule[]): string {
+  const data = claim.matchIds.flatMap((id) => {
+    const m = s.matches.find((x) => x.id === id);
+    const r = m && s.rows.find((x) => x.id === m.rowId);
+    const t = m && s.catalog.find((x) => x.id === m.trackId);
+    if (!m || !r || !t) return [];
+    const e = estimate(r, t, a);
+    const d = deadlineFor(r, rules);
+    const num = (x: number) => x.toFixed(2);
+    return [[
+      r.ref ?? "", r.rawTitle, r.rawArtist ?? "", r.rawAuthor ?? "", r.program ?? "", r.broadcaster ?? "", r.period ?? "",
+      r.location.page ?? "", r.location.row ?? "",
+      t.title, t.version ?? "", [...t.artists, ...t.featured].join("; "), t.isrc ?? "", t.iswc ?? "",
+      (t.writers ?? []).map((w) => `${w.name} (${w.share}%)`).join("; "),
+      Math.round(shareFor(t, r.rightType, a) * 100), num(e.low), num(e.high), e.currency,
+      e.basis === "list_amount" ? "sumă din listă" : `estimare: ${e.assumption ?? ""}`,
+      d.date ?? d.rule, Math.round(m.score * 100), r.location.url,
+    ]];
+  });
+  return "\uFEFF" + Papa.unparse({ fields: [...CLAIM_CSV_COLUMNS], data });
+}
 
 export async function claimPdf(claim: Claim): Promise<Uint8Array> {
   const state = getState();

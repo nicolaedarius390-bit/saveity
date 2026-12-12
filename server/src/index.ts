@@ -1,7 +1,7 @@
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import { exportCatalogCsv, importCatalogCsv, mergeCatalog } from "./catalog.js";
-import { claimPdf, createClaims } from "./claims.js";
+import { claimCsv, claimPdf, createClaims } from "./claims.js";
 import { runScan, runUpload, scan, type UploadMeta } from "./pipeline.js";
 import { coveringPriorClaim, parsePriorClaim, priorClaimsFor } from "./priorClaims.js";
 import { fold } from "./normalize.js";
@@ -120,6 +120,17 @@ app.get("/claims/:id/pdf", async (c) => {
   saveState();
   return new Response(Buffer.from(bytes), {
     headers: { "content-type": "application/pdf", "content-disposition": `inline; filename="cerere-${cl.ogc}-${cl.id}.pdf"` },
+  });
+});
+
+/** F8.E: anexa cererii ca tabel CSV (un rând per rând de pe listă), pentru OGC-urile care cer Excel. */
+app.get("/claims/:id/csv", (c) => {
+  const cl = getState().claims.find((x) => x.id === c.req.param("id"));
+  if (!cl) return c.json({ error: "cerere inexistentă" }, 404);
+  const csv = claimCsv(cl, getState(), loadAssumptions(), loadDeadlineRules());
+  return c.body(csv, 200, {
+    "content-type": "text/csv; charset=utf-8",
+    "content-disposition": `attachment; filename="anexa-${cl.ogc}-${cl.id}.csv"`,
   });
 });
 

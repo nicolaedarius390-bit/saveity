@@ -47,6 +47,8 @@ export default function Cereri() {
 
       <PriorClaims />
 
+      {visible.length > 0 && <ClaimsTotal claims={visible} />}
+
       {visible.length === 0 ? (
         <Empty>Nicio cerere încă. Confirmă potrivirile, apoi generează.</Empty>
       ) : (
@@ -57,6 +59,35 @@ export default function Cereri() {
         </div>
       )}
     </div>
+  );
+}
+
+/** Totalul tuturor cererilor afișate, pe monede, plus câte sunt aprobate și câte expiră curând. */
+function ClaimsTotal({ claims }: { claims: Claim[] }) {
+  const byCurrency = new Map<string, { low: number; high: number }>();
+  for (const c of claims) {
+    const cur = byCurrency.get(c.estimate.currency) ?? { low: 0, high: 0 };
+    cur.low += c.estimate.low;
+    cur.high += c.estimate.high;
+    byCurrency.set(c.estimate.currency, cur);
+  }
+  const approved = claims.filter((c) => c.status !== "draft").length;
+  const soon = claims.filter((c) => c.deadline.daysLeft != null && c.deadline.daysLeft < 90).length;
+  const rows = claims.reduce((s, c) => s + c.matchIds.length, 0);
+  return (
+    <section className="card flex flex-wrap items-center gap-x-8 gap-y-2 px-5 py-4">
+      <div>
+        <div className="text-xs uppercase tracking-wide text-muted">Total de revendicat</div>
+        <div className="mt-1 font-mono text-2xl font-semibold text-accent">
+          {[...byCurrency].map(([cur, v]) => fmtMoney(v.low, v.high, cur)).join(" + ")}
+        </div>
+      </div>
+      <div className="text-sm text-muted">
+        {claims.length} {claims.length === 1 ? "cerere" : "cereri"} · {rows} {rows === 1 ? "rând" : "rânduri"} pe liste
+      </div>
+      <div className="text-sm text-muted">{approved} din {claims.length} aprobate</div>
+      {soon > 0 && <div className="text-sm text-warn">{soon} cu termen în mai puțin de 90 de zile</div>}
+    </section>
   );
 }
 
@@ -117,6 +148,7 @@ function ClaimCard({ c, onChange }: { c: Claim; onChange: () => void }) {
       )}
       <div className="flex gap-2">
         <a className="btn-ghost" href={api.pdfUrl(c.id)} target="_blank" rel="noreferrer">PDF</a>
+        <a className="btn-ghost" href={api.csvUrl(c.id)} download title="Anexa ca tabel (Excel): un rând pentru fiecare rând de pe listă">CSV</a>
         {c.status === "draft" && (
           <button className="btn-primary" onClick={() => api.approveClaim(c.id).then(onChange)}>Aprob</button>
         )}
