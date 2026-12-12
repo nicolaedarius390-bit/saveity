@@ -1,0 +1,5 @@
+{
+  "note": "Artiștii al căror catalog îl aduce POST /api/catalog/sync (Deezer, după nume). Cu ?label=Global rămân doar albumele Global Records.",
+  "label": "Global Records",
+  "artists": ["INNA", "Irina Rimes", "Carla's Dreams", "The Motans", "Antonia", "Alina Eremia", "Minelli", "Holy Molly"]
+}

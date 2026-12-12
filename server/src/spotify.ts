@@ -25,10 +25,13 @@ async function token(): Promise<string> {
 async function get<T>(t: string, url: string): Promise<T> {
   const res = await fetch(url.startsWith("http") ? url : `${API}${url}`, { headers: { authorization: `Bearer ${t}` } });
   if (res.status === 429) {
-    await new Promise((r) => setTimeout(r, Number(res.headers.get("retry-after") ?? 2) * 1000));
+    const wait = Number(res.headers.get("retry-after") ?? 2);
+    // Aplicațiile Spotify în modul de dezvoltare primesc uneori blocaj de ~24 h: nu așteptăm, spunem cât durează.
+    if (wait > 60) throw new Error(`Spotify a limitat aplicația pentru ${Math.ceil(wait / 3600)} h (prea multe cereri); încearcă mai târziu sau cu alte chei`);
+    await new Promise((r) => setTimeout(r, wait * 1000));
     return get(t, url);
   }
-  if (!res.ok) throw new Error(`Spotify ${url}: HTTP ${res.status}`);
+  if (!res.ok) throw new Error(`Spotify ${url}: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
   return (await res.json()) as T;
 }
 
@@ -40,15 +43,15 @@ export async function fetchCatalog(artistIds: string[], labelFilter?: string): P
   const t = await token();
   const tracks = new Map<string, Track>();
   for (const artistId of artistIds) {
-    let next: string | null = `/artists/${artistId}/albums?include_groups=album,single,appears_on&limit=50`;
+    let next: string | null = `/artists/${artistId}/albums?include_groups=album,single,appears_on&limit=10`; // aplicațiile noi: max. 10 („Invalid limit” peste)
     const albumIds: string[] = [];
     while (next) {
       const page: { items: SAlbum[]; next: string | null } = await get(t, next);
       albumIds.push(...page.items.map((a) => a.id));
       next = page.next;
     }
-    for (let i = 0; i < albumIds.length; i += 20) {
-      const { albums } = await get<{ albums: (SAlbum & { tracks: { items: { id: string }[] } })[] }>(t, `/albums?ids=${albumIds.slice(i, i + 20).join(",")}`);
+    for (let i = 0; i < albumIds.length; i += 10) {
+      const { albums } = await get<{ albums: (SAlbum & { tracks: { items: { id: string }[] } })[] }>(t, `/albums?ids=${albumIds.slice(i, i + 10).join(",")}`);
       for (const album of albums) {
         if (labelFilter && album.label && !album.label.toLowerCase().includes(labelFilter.toLowerCase())) continue;
         const ids = album.tracks.items.map((x) => x.id);

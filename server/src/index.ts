@@ -5,6 +5,7 @@ import { claimCsv, claimPdf, createClaims } from "./claims.js";
 import { runScan, runUpload, scan, type UploadMeta } from "./pipeline.js";
 import { coveringPriorClaim, parsePriorClaim, priorClaimsFor } from "./priorClaims.js";
 import { fold } from "./normalize.js";
+import { fetchDeezerCatalog } from "./deezer.js";
 import { fetchCatalog } from "./spotify.js";
 import { getState, readJson, resetState, saveState, writeJson } from "./store.js";
 import type { MatchView, SourceSeed, Summary, Track } from "./types.js";
@@ -249,14 +250,34 @@ app.get("/artists", (c) => {
   }
   return c.json([...names.values()].sort((x, y) => x.localeCompare(y, "ro")));
 });
+/**
+ * Catalog din Deezer (implicit; artiștii din data/catalog-artists.json, fără chei) sau Spotify (?source=spotify, SPOTIFY_ARTIST_IDS).
+ * ?label=Global păstrează doar albumele labelului. ?mode=replace înlocuiește catalogul; implicit piesele se adaugă.
+ */
 app.post("/catalog/sync", async (c) => {
-  const ids = (process.env.SPOTIFY_ARTIST_IDS ?? "").split(",").map((x) => x.trim()).filter(Boolean);
-  if (ids.length === 0) return c.json({ error: "Setează SPOTIFY_ARTIST_IDS în .env" }, 400);
-  const tracks = await fetchCatalog(ids, c.req.query("label") || undefined);
-  writeJson("catalog.json", tracks);
-  getState().catalog = tracks;
+  const label = c.req.query("label") || undefined;
+  let tracks: Track[];
+  try {
+    if (c.req.query("source") === "spotify") {
+      const ids = (process.env.SPOTIFY_ARTIST_IDS ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+      if (ids.length === 0) return c.json({ error: "Setează SPOTIFY_ARTIST_IDS în .env" }, 400);
+      tracks = await fetchCatalog(ids, label);
+    } else {
+      const { artists } = readJson<{ artists: string[] }>("catalog-artists.json");
+      tracks = await fetchDeezerCatalog(artists, label);
+    }
+  } catch (e) {
+    return c.json({ error: (e as Error).message }, 502);
+  }
+  if (tracks.length === 0) return c.json({ error: "nicio piesă găsită (verifică artiștii și filtrul pe label)" }, 400);
+  const s = getState();
+  // La aceeași piesă câștigă ce e deja în catalog (CSV-ul are autorii, pe care Deezer și Spotify nu-i dau).
+  s.catalog = c.req.query("mode") === "replace" ? tracks : mergeCatalog(tracks, s.catalog);
+  const ids = new Set(s.catalog.map((t) => t.id));
+  s.matches = s.matches.filter((m) => ids.has(m.trackId));
+  writeJson("catalog.json", s.catalog);
   saveState();
-  return c.json({ tracks: tracks.length });
+  return c.json({ imported: tracks.length, total: s.catalog.length });
 });
 
 app.get("/sources", (c) => c.json({ seeds: readJson<SourceSeed[]>("sources.json"), documents: getState().sources }));

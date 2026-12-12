@@ -404,7 +404,7 @@ numi scurt: „F2.B” = al doilea pas din F2. Un pas nou se adaugă la final, c
 - [ ] **B.** Cheile Spotify în `.env` și `POST /api/catalog/sync` rulat o dată
 - [ ] **C.** Piesele Global Records reale în `data/catalog.csv`, cu ISRC
 - [ ] **D.** Autorii (`writers`) completați pentru piesele din demo
-- [ ] **E.** Verificat dacă „5 Chiperi”, „Hutulca”, „Doina Doina” sunt lansări Global Records
+- [x] **E.** Verificat dacă „5 Chiperi”, „Hutulca”, „Doina Doina” sunt lansări Global Records: **nu**. „5 Chiperi” e Versus Artist (2025, Deezer; și lista UCMR-ADA scrie „Versus Artist”); celelalte două nu sunt pe Deezer (12 dec)
 - [ ] **F.** Criteriu de gata: „5 Chiperi” se potrivește automat, „Irima Rimes” ajunge la Confirmare
 
 ### F3. Încărcarea unei liste din UI
