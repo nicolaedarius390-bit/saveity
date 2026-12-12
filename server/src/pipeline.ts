@@ -48,6 +48,7 @@ function addDocument(doc: SourceDocument, ex: Extracted): number {
     rawAuthor: r.author,
     isrc: r.isrc,
     broadcaster: r.broadcaster,
+    program: r.program,
     plays: r.plays,
     hours: r.hours,
     durationSec: r.durationSec,

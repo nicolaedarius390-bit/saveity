@@ -4,7 +4,7 @@ import { fold } from "../normalize.js";
 // Adaugă aici sinonimele întâlnite în listele reale.
 
 export type Field =
-  | "ref" | "title" | "artist" | "author" | "lyricist" | "isrc" | "broadcaster"
+  | "ref" | "title" | "artist" | "author" | "lyricist" | "isrc" | "broadcaster" | "program"
   | "plays" | "hours" | "minutes" | "seconds" | "amount";
 
 const SYNONYMS: Record<Field, string[]> = {
@@ -15,6 +15,7 @@ const SYNONYMS: Record<Field, string[]> = {
   lyricist: ["textier", "textieri", "lyricist", "texter", "textdichter", "sanoittaja"],
   isrc: ["isrc", "cod isrc"],
   broadcaster: ["post", "post radio", "radio", "utilizator", "broadcaster", "station", "sender", "kanava", "canal", "difuzor"],
+  program: ["emisiune", "emisiunea", "program", "programme", "show", "sendung", "ohjelma"],
   plays: ["difuzari", "nr difuzari", "numar difuzari", "executii", "nr executii", "plays", "spins", "anzahl", "esityskerrat"],
   hours: ["ore", "durata ore", "hours", "stunden", "tunnit"],
   minutes: ["minute", "min", "minutes", "minuten"],
@@ -50,6 +51,7 @@ export interface RawRow {
   durationSec?: number; // durata unei difuzări
   isrc?: string;
   broadcaster?: string;
+  program?: string; // emisiunea în care s-a difuzat (dovadă suplimentară)
   plays?: number;
   hours?: number;
   amount?: number;
@@ -58,6 +60,39 @@ export interface RawRow {
 }
 
 const text = (v: unknown) => (v != null ? String(v).trim() || undefined : undefined);
+
+/**
+ * Emisiunea, fără repetiții. UCMR-ADA scrie același nume de mai multe ori, plus o variantă „X (Y)” care doar le combină:
+ * „Protevelion 2026 | Revelion 2025 | Protevelion 2026 (revelion 2025)” → „Protevelion 2026 | Revelion 2025”.
+ */
+export function cleanProgram(v: unknown): string | undefined {
+  let raw = text(v) ?? "";
+  // Celula e înaltă și în PDF se mai prind capete din rândurile vecine (8 din 3.431 pe lista 2026-160):
+  // „Toamna 2016) Protevelion…” la început, „…(la Maruta 2026) Atletico Textila” sau „… (concert Irina” la final.
+  const firstOpen = raw.indexOf("(");
+  const firstClose = raw.indexOf(")");
+  if (firstClose >= 0 && (firstOpen < 0 || firstClose < firstOpen)) raw = raw.slice(firstClose + 1);
+  raw = raw.replace(/\)\s+[^()]*$/, ")");
+  if (raw.lastIndexOf("(") > raw.lastIndexOf(")")) raw = raw.slice(0, raw.lastIndexOf("|") < 0 ? 0 : raw.lastIndexOf("|"));
+
+  const parts = raw.split("|").map((p) => p.trim()).filter(Boolean);
+  const seen = new Set(parts.map(fold));
+  // părțile simple, fără varianta combinată „X (Y)” (altfel orice parte ar părea finalul ei)
+  const plain = parts.filter((p) => !/\([^()]*\)$/.test(p)).map(fold);
+  const out: string[] = [];
+  const kept = new Set<string>();
+  for (const p of parts) {
+    const f = fold(p);
+    const m = p.match(/^(.*?)\s*\(([^()]*)\)$/);
+    if (m && seen.has(fold(m[1])) && seen.has(fold(m[2]))) continue;
+    if (kept.has(f)) continue;
+    // un fragment care e doar finalul altei părți („Descantatele” lângă „Concert Irina Rimes Descantatele”)
+    if (plain.some((o) => o !== f && o.endsWith(` ${f}`))) continue;
+    kept.add(f);
+    out.push(p);
+  }
+  return out.length ? out.join(" | ") : undefined;
+}
 
 /** Găsește rândul de antet (primul rând cu o coloană „titlu”) și extrage restul. */
 export function rowsFromTable(table: unknown[][]): RawRow[] {
@@ -84,6 +119,7 @@ export function rowsFromTable(table: unknown[][]): RawRow[] {
       author: authors.length ? [...new Set(authors)].join(" | ") : undefined,
       isrc: text(get("isrc")),
       broadcaster: text(get("broadcaster")),
+      program: cleanProgram(get("program")),
       plays,
       hours,
       durationSec,

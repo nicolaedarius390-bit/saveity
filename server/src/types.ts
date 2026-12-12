@@ -80,6 +80,7 @@ export interface UnidentifiedRow {
   rawAuthor?: string; // autori / textieri, în listele de opere (UCMR-ADA)
   isrc?: string;
   broadcaster?: string;
+  program?: string; // emisiunea, dacă lista o are (UCMR-ADA: „Emisiune”)
   plays?: number;
   hours?: number;
   durationSec?: number;

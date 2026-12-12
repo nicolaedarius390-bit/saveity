@@ -109,7 +109,11 @@ Rândurile rupte între pagini se lipesc la loc (celulele sunt centrate pe ID: c
 cealaltă pagină); rămân 2 cazuri-limită, ambele cu muzică de bibliotecă.
 Test: `server/test/extract.test.ts`.
 
-**Rămas:** nimic obligatoriu. Opțional: coloana „Emisiune” ca dovadă suplimentară (5 min, `columns.ts` + `types.ts`).
+✅ (12 dec) Coloana „Emisiune” (`program` pe rând): apare la dovezi în Potriviri și în PDF-ul cererii. Valorile UCMR-ADA se
+repetă („X | X | X (Y)”) și uneori prind capete din rândul vecin; `cleanProgram` din `columns.ts` le curăță.
+Pe lista 2026-160: 3.429 de rânduri cu emisiune, 213 emisiuni distincte. Rândurile citite înainte nu o au: `npm run reset` + Scanează.
+
+**Rămas:** nimic obligatoriu.
 
 ### F2. Catalogul labelului 🟡 → prioritatea 1 (importul CSV e gata; lipsesc datele reale)
 
@@ -384,80 +388,81 @@ Plan B: `AI_OFFLINE=1` + `demo-state.json`; plan C: video.
 ## 10. Checklist
 
 Toți pașii din plan, într-un singur loc. **Când termini un pas, îl bifezi aici (`[x]`, cu data și cine l-a făcut)** și
-actualizezi starea din secțiunea funcției (⬜ → ✅). Un pas nou intră aici în momentul în care îl adaugi în plan.
+actualizezi starea din secțiunea funcției (⬜ → ✅). Un pas nou intră aici în momentul în care îl adaugi în plan. Pașii au litere în fiecare secțiune, ca să-i putem
+numi scurt: „F2.B” = al doilea pas din F2. Un pas nou se adaugă la final, cu litera următoare, ca literele vechi să nu se schimbe.
 
 ### F1. Citirea listelor
-- [x] HTML, Excel, CSV, PDF cu text (pe coordonate), PDF scanat prin Claude
-- [x] Rândurile rupte între pagini lipite la loc (lista 2026-160: 3.431 de rânduri)
-- [ ] (opțional) Coloana „Emisiune” ca dovadă suplimentară
+- [x] **A.** HTML, Excel, CSV, PDF cu text (pe coordonate), PDF scanat prin Claude
+- [x] **B.** Rândurile rupte între pagini lipite la loc (lista 2026-160: 3.431 de rânduri)
+- [x] **C.** Coloana „Emisiune” ca dovadă suplimentară, curățată de repetiții (12 dec)
 
 ### F2. Catalogul labelului
-- [x] Import CSV: `POST /api/catalog/import`, `npm run catalog:import`, butoanele de pe Panou (12 dec)
-- [ ] Cheile Spotify în `.env` și `POST /api/catalog/sync` rulat o dată
-- [ ] Piesele Global Records reale în `data/catalog.csv`, cu ISRC
-- [ ] Autorii (`writers`) completați pentru piesele din demo
-- [ ] Verificat dacă „5 Chiperi”, „Hutulca”, „Doina Doina” sunt lansări Global Records
-- [ ] Criteriu de gata: „5 Chiperi” se potrivește automat, „Irima Rimes” ajunge la Confirmare
+- [x] **A.** Import CSV: `POST /api/catalog/import`, `npm run catalog:import`, butoanele de pe Panou (12 dec)
+- [ ] **B.** Cheile Spotify în `.env` și `POST /api/catalog/sync` rulat o dată
+- [ ] **C.** Piesele Global Records reale în `data/catalog.csv`, cu ISRC
+- [ ] **D.** Autorii (`writers`) completați pentru piesele din demo
+- [ ] **E.** Verificat dacă „5 Chiperi”, „Hutulca”, „Doina Doina” sunt lansări Global Records
+- [ ] **F.** Criteriu de gata: „5 Chiperi” se potrivește automat, „Irima Rimes” ajunge la Confirmare
 
 ### F3. Încărcarea unei liste din UI
-- [ ] `POST /api/lists/upload` + `ingestBuffer` comun cu `ingestLocalLists`
-- [ ] Zona „Trage aici lista OGC” pe Panou, cu formularul mic (OGC, țară, tip drept, data publicării)
+- [ ] **A.** `POST /api/lists/upload` + `ingestBuffer` comun cu `ingestLocalLists`
+- [ ] **B.** Zona „Trage aici lista OGC” pe Panou, cu formularul mic (OGC, țară, tip drept, data publicării)
 
 ### F4. Crawler-ul
-- [x] Sursa UCMR-ADA activă (`download.php?cod=`, luna publicării, cele mai noi 3 liste)
-- [ ] Descărcările mari UCMR-ADA (2026-271 cade cu `terminated`): reîncercare cu `Range` sau limită de mărime
-- [ ] Pagina cu listele UPFR în `sources.json`
-- [ ] Pagina cu listele CREDIDAM în `sources.json`
-- [ ] Data publicării din `Last-Modified`
-- [ ] Test manual: crawl-ul găsește 2026-160 fără să o dubleze
+- [x] **A.** Sursa UCMR-ADA activă (`download.php?cod=`, luna publicării, cele mai noi 3 liste)
+- [ ] **B.** Descărcările mari UCMR-ADA (2026-271 cade cu `terminated`): reîncercare cu `Range` sau limită de mărime
+- [ ] **C.** Pagina cu listele UPFR în `sources.json`
+- [ ] **D.** Pagina cu listele CREDIDAM în `sources.json`
+- [ ] **E.** Data publicării din `Last-Modified`
+- [ ] **F.** Test manual: crawl-ul găsește 2026-160 fără să o dubleze
 
 ### F5. Normalizare
-- [x] Număr de la început, versiune, feat., artist lipit, pliere (diacritice, chirilică)
-- [ ] (opțional) „Magnat & Feoctist” tratat ca un singur act
+- [x] **A.** Număr de la început, versiune, feat., artist lipit, pliere (diacritice, chirilică)
+- [ ] **B.** (opțional) „Magnat & Feoctist” tratat ca un singur act
 
 ### F6. Potrivire
-- [x] Cele 3 straturi (ISRC, fuzzy, Claude) și pragurile
-- [x] Prefiltrul `CatalogIndex` (12 dec, Darius)
-- [ ] Rândurile duplicate grupate în UI („5 Chiperi × 2 difuzări”)
+- [x] **A.** Cele 3 straturi (ISRC, fuzzy, Claude) și pragurile
+- [x] **B.** Prefiltrul `CatalogIndex` (12 dec, Darius)
+- [ ] **C.** Rândurile duplicate grupate în UI („5 Chiperi × 2 difuzări”)
 
 ### F7. Valoare și termen
-- [x] Valoare din listă sau estimare din ipoteze; termen din `deadline-rules.json`
-- [ ] Tarife credibile TV/cablu la UCMR-ADA
-- [ ] Câmp `tvRate` separat de radio
-- [ ] Articolele de lege verificate; nota „de verificat” scoasă
+- [x] **A.** Valoare din listă sau estimare din ipoteze; termen din `deadline-rules.json`
+- [ ] **B.** Tarife credibile TV/cablu la UCMR-ADA
+- [ ] **C.** Câmp `tvRate` separat de radio
+- [ ] **D.** Articolele de lege verificate; nota „de verificat” scoasă
 
 ### F8. Cereri de revendicare
-- [ ] O cerere per titular + OGC + listă, cu toate piesele
-- [x] Diacritice în PDF (`@pdf-lib/fontkit` + Noto Sans, `server/assets/fonts/`) (12 dec, Darius)
-- [ ] Formularul fiecărui OGC (`data/forms/<ogc>.json`); UCMR-ADA: declarația se generează pe platforma pentru membri
-- [ ] Ecranul Cereri: o carte per cerere, lista pieselor, suma totală, PDF / Aprob / Export CSV
-- [ ] `GET /api/claims/:id/csv`: anexa ca tabel
-- [x] Cereri depuse deja: PDF vechi încărcat, piesele din el sărite la cererile noi (12 dec)
+- [ ] **A.** O cerere per titular + OGC + listă, cu toate piesele
+- [x] **B.** Diacritice în PDF (`@pdf-lib/fontkit` + Noto Sans, `server/assets/fonts/`) (12 dec, Darius)
+- [ ] **C.** Formularul fiecărui OGC (`data/forms/<ogc>.json`); UCMR-ADA: declarația se generează pe platforma pentru membri
+- [ ] **D.** Ecranul Cereri: o carte per cerere, lista pieselor, suma totală, PDF / Aprob / Export CSV
+- [ ] **E.** `GET /api/claims/:id/csv`: anexa ca tabel
+- [x] **F.** Cereri depuse deja: PDF vechi încărcat, piesele din el sărite la cererile noi (12 dec)
 
 ### F9. Vederile Label și Artist
-- [x] Comutatorul și `?artist=` pe toate rutele
-- [x] Alerta feat.
-- [ ] Filtrul pe artist cu `fold()` în loc de `toLowerCase`
+- [x] **A.** Comutatorul și `?artist=` pe toate rutele
+- [x] **B.** Alerta feat.
+- [ ] **C.** Filtrul pe artist cu `fold()` în loc de `toLowerCase`
 
 ### F10. Ecranele
-- [ ] Panou: numărul de rânduri citite, animat în timpul scanării
-- [ ] Potriviri: filtru pe OGC, căutare
-- [ ] Confirmare: scurtături Y/N, „confirmă toate pentru piesa X”
+- [ ] **A.** Panou: numărul de rânduri citite, animat în timpul scanării
+- [ ] **B.** Potriviri: filtru pe OGC, căutare
+- [ ] **C.** Confirmare: scurtături Y/N, „confirmă toate pentru piesa X”
 
 ### F11. Demo fără internet
-- [ ] Scriptul `npm run warm` (reset → scanare cu AI → cereri)
-- [ ] Cache-ul AI pus în git
-- [ ] `data/demo-state.json` și `POST /api/reset?demo=1`
-- [ ] Video de rezervă cu tot fluxul (2 min)
+- [ ] **A.** Scriptul `npm run warm` (reset → scanare cu AI → cereri)
+- [ ] **B.** Cache-ul AI pus în git
+- [ ] **C.** `data/demo-state.json` și `POST /api/reset?demo=1`
+- [ ] **D.** Video de rezervă cu tot fluxul (2 min)
 
 ### F12. Teste
-- [x] Normalizare, potrivire, extragere, import catalog, cereri depuse deja
-- [ ] Gruparea cererilor (F8)
-- [ ] `value.ts`: sumă din listă, estimare, regulă lipsă, `years: null`
+- [x] **A.** Normalizare, potrivire, extragere, import catalog, cereri depuse deja
+- [ ] **B.** Gruparea cererilor (F8)
+- [ ] **C.** `value.ts`: sumă din listă, estimare, regulă lipsă, `years: null`
 
 ### Predare
-- [ ] Declarația de librării actualizată (`@pdf-lib/fontkit`, fontul)
-- [ ] Slide-urile
-- [ ] Scriptul demo repetat de 2–3 ori cu `AI_OFFLINE=1`
-- [ ] Commit final pe `main`, tag `v1-demo`
-- [ ] Predarea: link repo + video + slide-uri
+- [ ] **A.** Declarația de librării actualizată (`@pdf-lib/fontkit`, fontul)
+- [ ] **B.** Slide-urile
+- [ ] **C.** Scriptul demo repetat de 2–3 ori cu `AI_OFFLINE=1`
+- [ ] **D.** Commit final pe `main`, tag `v1-demo`
+- [ ] **E.** Predarea: link repo + video + slide-uri

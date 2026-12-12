@@ -111,7 +111,7 @@ export async function claimPdf(claim: Claim): Promise<Uint8Array> {
     const t = state.catalog.find((x) => x.id === m.trackId)!;
     const r = state.rows.find((x) => x.id === m.rowId)!;
     write(`- ${[...t.artists, ...t.featured].join(", ")} - ${t.title}${t.version ? ` (${t.version})` : ""}   ISRC ${t.isrc}`, { f: bold });
-    write(`  Pe listă: „${r.rawTitle}”${r.rawArtist ? ` / ${r.rawArtist}` : ""}${r.rawAuthor ? ` / autori: ${r.rawAuthor}` : ""}${r.broadcaster ? `, ${r.broadcaster}` : ""}${r.period ? `, ${r.period}` : ""}`);
+    write(`  Pe listă: „${r.rawTitle}”${r.rawArtist ? ` / ${r.rawArtist}` : ""}${r.rawAuthor ? ` / autori: ${r.rawAuthor}` : ""}${r.broadcaster ? `, ${r.broadcaster}` : ""}${r.program ? `, emisiunea „${r.program}”` : ""}${r.period ? `, ${r.period}` : ""}`);
   }
   y -= 10;
 
