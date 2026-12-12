@@ -39,5 +39,35 @@
     "period": "Q1 2026 (distribuția 2026-160, cablu ProTV International)",
     "simulated": false,
     "note": "Listă reală: opere muzicale neidentificate. Publicată în „Iunie 2026” pe https://ucmr-ada.ro/membri/opere-muzicale-neidentificate/ (fișierul de la URL e identic cu cel din repo)."
+  },
+  {
+    "file": "ucmr-ada_2025-420.pdf",
+    "ogc": "UCMR-ADA",
+    "country": "RO",
+    "rightType": "author",
+    "url": "https://ucmr-ada.ro/neidentificate/download.php?cod=2025-420",
+    "publishedAt": "2026-03-01",
+    "simulated": false,
+    "note": "Listă reală UCMR-ADA 2025-420, încărcată din UI; publicată în luna 2026-03 pe https://ucmr-ada.ro/membri/opere-muzicale-neidentificate/."
+  },
+  {
+    "file": "ucmr-ada_2026-004.pdf",
+    "ogc": "UCMR-ADA",
+    "country": "RO",
+    "rightType": "author",
+    "url": "https://ucmr-ada.ro/neidentificate/download.php?cod=2026-004",
+    "publishedAt": "2026-01-01",
+    "simulated": false,
+    "note": "Listă reală UCMR-ADA 2026-004, încărcată din UI; publicată în luna 2026-01 pe https://ucmr-ada.ro/membri/opere-muzicale-neidentificate/."
+  },
+  {
+    "file": "ucmr-ada_2026-156.pdf",
+    "ogc": "UCMR-ADA",
+    "country": "RO",
+    "rightType": "author",
+    "url": "https://ucmr-ada.ro/neidentificate/download.php?cod=2026-156",
+    "publishedAt": "2026-06-01",
+    "simulated": false,
+    "note": "Listă reală UCMR-ADA 2026-156, încărcată din UI; publicată în luna 2026-06 pe https://ucmr-ada.ro/membri/opere-muzicale-neidentificate/."
   }
 ]
