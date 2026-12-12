@@ -1,6 +1,1161 @@
 isrc,title,version,artists,featured,writers,iswc,label,producerShare,album,releaseYear,durationSec,simulated,source
-ROSIM2500001,Te Vas,,INNA,,,,Global Records,100,,,176,1,
-ROSIM2500002,Te Vas,A Cappella,INNA,,,,Global Records,100,,,168,1,
-ROSIM2500003,Up,,INNA,Sean Paul,,,Global Records,100,,,172,1,
-ROSIM2500004,Șoaptă,,Irina Rimes,The Motans,Irina Rimes:50;Denis Roabeș:50,T-900.000.001-0,Global Records,100,,,201,1,
+ROSIM2500001,Te Vas,,INNA,,,,Global Records,100,,,176,1,csv
+ROSIM2500002,Te Vas,A Cappella,INNA,,,,Global Records,100,,,168,1,csv
+ROSIM2500003,Up,,INNA,Sean Paul,,,Global Records,100,,,172,1,csv
+ROSIM2500004,Șoaptă,,Irina Rimes,The Motans,Irina Rimes:50;Denis Roabeș:50,T-900.000.001-0,Global Records,100,,,201,1,csv
 ROSIM2500005,Visele,,Irina Rimes,,,,Global Records,100,,,189,1,simulat
+ROGRA2400148,Primera Vez,,INNA,,,,Global Records,100,El Pasado,2024,170,,deezer
+ROGRA2400144,Como Tu,,INNA,,,,Global Records,100,El Pasado,2024,239,,deezer
+ROGRA2400151,Enferma,,INNA,,,,Global Records,100,El Pasado,2024,222,,deezer
+ROGRA2400147,Hechizo,,INNA,,,,Global Records,100,El Pasado,2024,186,,deezer
+ROGRA2400146,En La Cama,,INNA,,,,Global Records,100,El Pasado,2024,172,,deezer
+ROGRA2400152,LaLaLa,,INNA,,,,Global Records,100,El Pasado,2024,151,,deezer
+ROGRA2400154,El Tiempo,,INNA,,,,Global Records,100,El Pasado,2024,158,,deezer
+ROGRA2400145,Dame La Mano,,INNA,,,,Global Records,100,El Pasado,2024,174,,deezer
+ROGRA2400149,Que Importa,,INNA,,,,Global Records,100,El Pasado,2024,178,,deezer
+ROGRA2400153,Cora,,INNA,,,,Global Records,100,El Pasado,2024,170,,deezer
+ROGRA2400150,Yo Sigo Aqui,,INNA,,,,Global Records,100,El Pasado,2024,179,,deezer
+ROGRA2202145,Cryo,,INNA,,,,Global Records,100,Champagne Problems #DQH2,2022,158,,deezer
+ROGRA2202146,Millennium,,INNA,,,,Global Records,100,Champagne Problems #DQH2,2022,180,,deezer
+ROGRA2202147,Take Me Home,,INNA,,,,Global Records,100,Champagne Problems #DQH2,2022,152,,deezer
+ROGRA2202148,Kumera,,INNA,,,,Global Records,100,Champagne Problems #DQH2,2022,167,,deezer
+ROGRA2202211,Oxygen,,INNA,,,,Global Records,100,Champagne Problems #DQH2,2022,172,,deezer
+ROGRA2202150,Karma,,INNA,,,,Global Records,100,Champagne Problems #DQH2,2022,167,,deezer
+ROGRA2202151,Breathless,,INNA,,,,Global Records,100,Champagne Problems #DQH2,2022,140,,deezer
+ROGRA2202149,Don't Let Me Down,,INNA,,,,Global Records,100,Champagne Problems #DQH2,2022,151,,deezer
+ROGRA2102019,Always On My Mind,,INNA,,,,Global Records,100,Champagne Problems #DQH1,2022,164,,deezer
+ROGRA2102020,Champagne Problems,,INNA,,,,Global Records,100,Champagne Problems #DQH1,2022,166,,deezer
+ROGRA2102021,Lonely,,INNA,,,,Global Records,100,Champagne Problems #DQH1,2022,176,,deezer
+ROGRA2102022,Love Bizarre,,INNA,,,,Global Records,100,Champagne Problems #DQH1,2022,190,,deezer
+ROGRA2102023,Baby,,INNA,,,,Global Records,100,Champagne Problems #DQH1,2022,182,,deezer
+ROGRA2102024,Fire & Ice,,INNA,,,,Global Records,100,Champagne Problems #DQH1,2022,189,,deezer
+ROGRA2102025,Solo,,INNA,,,,Global Records,100,Champagne Problems #DQH1,2022,156,,deezer
+ROGRA2102026,Ready Set Go,,INNA,,,,Global Records,100,Champagne Problems #DQH1,2022,155,,deezer
+ROGRA2001377,Maza Jaja,,INNA,,,,Global Records,100,Heartbreaker,2020,200,,deezer
+ROGRA2001378,One Reason,,INNA,,,,Global Records,100,Heartbreaker,2020,188,,deezer
+ROGRA2001374,Flashbacks,,INNA,,,,Global Records,100,Heartbreaker,2020,177,,deezer
+ROGRA2001373,Beautiful Lie,,INNA,,,,Global Records,100,Heartbreaker,2020,180,,deezer
+ROGRA2001375,Gucci Balenciaga,,INNA,,,,Global Records,100,Heartbreaker,2020,170,,deezer
+ROGRA2001376,Heartbreaker,,INNA,,,,Global Records,100,Heartbreaker,2020,180,,deezer
+ROGRA2001379,Sunset Dinner,,INNA,,,,Global Records,100,Heartbreaker,2020,172,,deezer
+ROGRA2001382,You and I,,INNA,,,,Global Records,100,Heartbreaker,2020,166,,deezer
+ROGRA2001380,Thicky,,INNA,,,,Global Records,100,Heartbreaker,2020,184,,deezer
+ROGRA2001381,Till Forever,,INNA,,,,Global Records,100,Heartbreaker,2020,190,,deezer
+ROGRA1800424,Te Vas,,INNA,,,,Global Records,100,YO,2019,171,,deezer
+ROGRA1800418,Tu Manera,,INNA,,,,Global Records,100,YO,2019,165,,deezer
+ROGRA1800417,Sin Ti,,INNA,,,,Global Records,100,YO,2019,168,,deezer
+ROGRA1800412,Locura,,INNA,,,,Global Records,100,YO,2019,207,,deezer
+ROGRA1800421,Fuego,,INNA,,,,Global Records,100,YO,2019,195,,deezer
+ROGRA1800422,Ra,,INNA,,,,Global Records,100,YO,2019,175,,deezer
+ROGRA1800410,Iguana,,INNA,,,,Global Records,100,YO,2019,161,,deezer
+ROGRA1800409,"Si, Mama",,INNA,,,,Global Records,100,YO,2019,168,,deezer
+ROGRA1800420,Contigo,,INNA,,,,Global Records,100,YO,2019,176,,deezer
+ROGRA1800419,Gitana,,INNA,,,,Global Records,100,YO,2019,181,,deezer
+ROGRA1800411,La Vida,,INNA,,,,Global Records,100,YO,2019,157,,deezer
+FR59R1764016,Ruleta,,INNA,Erik,,,Global Records,100,Nirvana,2018,198,,deezer
+FRX201798818,My Dreams,,INNA,,,,Global Records,100,Nirvana,2018,191,,deezer
+FRX201795585,Tropical,,INNA,,,,Global Records,100,Nirvana,2018,194,,deezer
+FRX201797103,Hands Up,,INNA,,,,Global Records,100,Nirvana,2018,184,,deezer
+FRX201789205,Nirvana,,INNA,,,,Global Records,100,Nirvana,2018,194,,deezer
+FRX201795586,Don't Mind,,INNA,,,,Global Records,100,Nirvana,2018,194,,deezer
+FRX281702308,Lights,,INNA,,,,Global Records,100,Nirvana,2018,152,,deezer
+FRX281701855,Dream About the Ocean,,INNA,,,,Global Records,100,Nirvana,2018,190,,deezer
+FRX201708501,Nota De Plata,,The Motans,INNA,,,Global Records,100,Nirvana,2018,195,,deezer
+ROGRA2400447,Tequila,,INNA,,,,Global Records,100,Everything Or Nothing #DQH2,2024,148,,deezer
+ROGRA2400448,Bazooka,,INNA,,,,Global Records,100,Everything Or Nothing #DQH2,2024,133,,deezer
+ROGRA2400449,Black Lights,,INNA,,,,Global Records,100,Everything Or Nothing #DQH2,2024,145,,deezer
+ROGRA2400450,Desperado,,INNA,,,,Global Records,100,Everything Or Nothing #DQH2,2024,140,,deezer
+ROGRA2400451,Greatest Story Ever Told,,INNA,,,,Global Records,100,Everything Or Nothing #DQH2,2024,116,,deezer
+ROGRA2400031,Cheeky,,INNA,,,,Global Records,100,Everything Or Nothing #DQH1,2024,142,,deezer
+ROGRA2400139,Love Me,,INNA,,,,Global Records,100,Everything Or Nothing #DQH1,2024,149,,deezer
+ROGRA2400140,I Follow,,INNA,,,,Global Records,100,Everything Or Nothing #DQH1,2024,157,,deezer
+ROGRA2400141,Everything Or Nothing,,INNA,,,,Global Records,100,Everything Or Nothing #DQH1,2024,140,,deezer
+ROGRA2400142,Imagination,,INNA,,,,Global Records,100,Everything Or Nothing #DQH1,2024,170,,deezer
+ROGRA2400143,Be My Lover,,INNA,,,,Global Records,100,Everything Or Nothing #DQH1,2024,144,,deezer
+ROGRA2300109,Que Dolor,,INNA,,,,Global Records,100,Just Dance #DQH2,2023,144,,deezer
+ROGRA2300110,Can't Give You Up,,INNA,,,,Global Records,100,Just Dance #DQH2,2023,153,,deezer
+ROGRA2300111,In My Mind,,INNA,,,,Global Records,100,Just Dance #DQH2,2023,147,,deezer
+ROGRA2300112,Follow Me,,INNA,,,,Global Records,100,Just Dance #DQH2,2023,146,,deezer
+ROGRA2300113,Queen Of The Club,,INNA,,,,Global Records,100,Just Dance #DQH2,2023,183,,deezer
+ROGRA2300014,We Should Get Lost,,INNA,,,,Global Records,100,Just Dance #DQH1,2023,128,,deezer
+ROGRA2300015,Nothing I Won't Do,,INNA,,,,Global Records,100,Just Dance #DQH1,2023,113,,deezer
+ROGRA2300016,Something 'bout You,,INNA,,,,Global Records,100,Just Dance #DQH1,2023,141,,deezer
+ROGRA2300017,I'll Be There,,INNA,,,,Global Records,100,Just Dance #DQH1,2023,168,,deezer
+ROGRA2300018,Just Dance,,INNA,,,,Global Records,100,Just Dance #DQH1,2023,174,,deezer
+ROGRA2300019,Start A Fire,,INNA,,,,Global Records,100,Just Dance #DQH1,2023,183,,deezer
+ROGRA2600248,Morenito,,INNA,,,,Global Records,100,Morenito,2026,135,,deezer
+ROGRA2600290,Wizz Away,,INNA,,,,Global Records,100,Wizz Away,2026,133,,deezer
+ROGRA2600081,Ya Tabtab,,INNA,Char Bell,,,Global Records,100,Ya Tabtab,2026,173,,deezer
+ROGRA2600183,Dream Out Loud,,INNA;Matoma,,,,Global Records,100,Dream Out Loud,2026,184,,deezer
+ROGRA2500733,7 Dias,,INNA;Florian Rus,,,,Global Records,100,7 Dias,2025,162,,deezer
+ROGRA2500651,7 zile,,Florian Rus;INNA,,,,Global Records,100,7 zile,2025,158,,deezer
+ROGRA2500507,In Love,,Minelli;INNA,,,,Global Records,100,In Love,2025,168,,deezer
+ROGRA2500420,Mayana,,MoBlack;INNA,,,,Global Records,100,Mayana,2025,212,,deezer
+ROGRA2400699,Echo,,Babasha;INNA,,,,Global Records,100,Echo,2025,178,,deezer
+ROGRA2500037,Let It Talk To Me,,Sean Paul;INNA,,,,Global Records,100,Let It Talk To Me,2025,156,,deezer
+ROGRA2400739,Bilet doar dus,,INNA,,,,Global Records,100,Bilet doar dus,2024,141,,deezer
+ROGRA2400475,Take Me Home (Know You Better),,INNA;Makar,,,,Global Records,100,Take Me Home (Know You Better),2024,196,,deezer
+NLS242400094,Queen Of My Castle,,Kris Kross Amsterdam;INNA,,,,Global Records,100,Queen Of My Castle,2024,156,,deezer
+ROGRA2400041,Stuck In Limbo,,INNA;VINAI;jayover,,,,Global Records,100,Stuck In Limbo,2024,134,,deezer
+DEUM72400490,The Love (VIP Mix),,David Puentez;INNA,,,,Global Records,100,The Love (VIP Mix),2024,203,,deezer
+DEUM72312579,The Love,,David Puentez;INNA,,,,Global Records,100,The Love,2023,141,,deezer
+BEIW12300629,Freak (Antoine Delvig,Remix,Tujamo;Azteck;INNA,Antoine Delvig,,,Global Records,100,Freak (Antoine Delvig Remix),2023,155,,deezer
+ROGRA2300535,Dance Alone,,INNA;The Victor,,,,Global Records,100,Dance Alone,2023,174,,deezer
+AEA2D2300315,Rock My Body (with INNA & Sash!),,R3HAB;INNA;Sash!,,,,Global Records,100,Rock My Body (The Remixes),2023,137,,deezer
+AEA2D2300339,Rock My Body (with Sash!) (W&W X R3Hab VIP,Remix,R3HAB;W&W;INNA,Sash!,,,Global Records,100,Rock My Body (The Remixes),2023,168,,deezer
+AEA2D2300336,Rock My Body (with INNA) (Sam Feldt,Remix,R3HAB;Sam Feldt;Sash!,INNA,,,Global Records,100,Rock My Body (The Remixes),2023,169,,deezer
+AEA2D2300342,Rock My Body (with INNA & Sash!) (Marnik & Vinai,Remix,R3HAB;Marnik;VINAI,INNA;Sash!,,,Global Records,100,Rock My Body (The Remixes),2023,153,,deezer
+AEA2D2300346,Rock My Body (with INNA & Sash!) (Sash!,Remix,R3HAB;INNA;Sash!,,,,Global Records,100,Rock My Body (The Remixes),2023,147,,deezer
+AEA2D2300349,Rock My Body (with INNA & Sash!) (Olly James & Macks Wolf,Remix,R3HAB;Olly James;Macks Wolf,INNA;Sash!,,,Global Records,100,Rock My Body (The Remixes),2023,214,,deezer
+AEA2D2300352,Rock My Body (with Sash!) (Lunax,Remix,R3HAB;INNA;LUNAX,Sash!,,,Global Records,100,Rock My Body (The Remixes),2023,152,,deezer
+AEA2D2300355,Rock My Body (with Sash!) (Skytech,Remix,R3HAB;INNA;Skytech,Sash!,,,Global Records,100,Rock My Body (The Remixes),2023,145,,deezer
+AEA2D2300358,Rock My Body (with Sash!) (22Bullets,Remix,R3HAB;INNA;22Bullets,Sash!,,,Global Records,100,Rock My Body (The Remixes),2023,149,,deezer
+AEA2D2300361,Rock My Body (with Sash!) (Hüman,Remix,R3HAB;INNA;Human,,,,Global Records,100,Rock My Body (The Remixes),2023,178,,deezer
+AEA2D2400397,Rock My Body (Noyse,Remix,R3HAB;Noyse;INNA,Sash!,,,Global Records,100,Rock My Body (Noyse Remix),2023,152,,deezer
+ROGRA2300343,Bad Girls,,SICKOTOY;INNA;Antonia,Eva Timush,,,Global Records,100,Bad Girls,2023,186,,deezer
+BEIW12300399,Freak,,Tujamo;Azteck;INNA,,,,Global Records,100,Freak,2023,153,,deezer
+AEA2D2300373,Rock My Body (Sonny Wern,Remix,R3HAB;INNA,Sash!;Sonny Wern,,,Global Records,100,Rock My Body,2023,130,,deezer
+ROGRA2300097,My Crystal Nails,,INNA,,,,Global Records,100,My Crystal Nails,2023,108,,deezer
+ROGRA2300036,Yummy,,INNA;Dhurata Dora,,,,Global Records,100,Yummy,2023,186,,deezer
+ROGRA2202822,Yummy,,INNA;Stefflon Don,,,,Global Records,100,Yummy,2023,171,,deezer
+ROGRA2202733,Yummy,,INNA,,,,Global Records,100,Yummy,2022,169,,deezer
+ROGRA2300072,Yummy (Mert Hakan & Onur Betin,Remix,INNA,Mert Hakan;Onur Betin,,,Global Records,100,Yummy (Mert Hakan & Onur Betin Remix),2022,184,,deezer
+BEIW12200504,Blow It Up,,Timmy Trumpet;INNA;Love Harder,,,,Global Records,100,Blow It Up,2022,181,,deezer
+BEIW12200505,Blow It Up,Extended,Timmy Trumpet;INNA;Love Harder,,,,Global Records,100,Blow It Up,2022,218,,deezer
+ROGRA2202531,Hello Hello,,INNA;MELON;Dance Fruits Music,,,,Global Records,100,Hello Hello,2022,163,,deezer
+ROGRA2202510,Wherever You Go,,INNA;Reynmen,,,,Global Records,100,Wherever You Go,2022,171,,deezer
+ROGRA2202470,Wherever You Go,,INNA,,,,Global Records,100,Wherever You Go,2022,169,,deezer
+ROGRA2202646,Wherever You Go (Mert Hakan,Remix,INNA;Reynmen,Mert Hakan,,,Global Records,100,Wherever You Go (Mert Hakan Remix),2022,208,,deezer
+ROGRA2202516,Magical Love (Maesic,Remix,INNA,Maesic,,,Global Records,100,Magical Love (Maesic Remix),2022,161,,deezer
+ROGRA2202517,Magical Love (Maesic Extended,Remix,INNA,Maesic,,,Global Records,100,Magical Love (Maesic Remix),2022,228,,deezer
+ROGRA2202352,Magical Love,,INNA,,,,Global Records,100,Magical Love (Maesic Remix),2022,185,,deezer
+ROGRA2202787,Magical Love (Split & Dj Yaang,Remix,INNA,Dj Yaang;Split,,,Global Records,100,Magical Love (Split & Dj Yaang Remix),2022,222,,deezer
+DEE862200215,Talk,,Ilkay Sencan;INNA,,,,Global Records,100,Talk,2022,174,,deezer
+ROGRA2202232,Tare,,The Motans;INNA,,,,Global Records,100,Tare,2022,225,,deezer
+ROGRA2202479,Tare (SPLIT X Dj Yaang,Remix,The Motans;INNA,Split;Dj Yaang,,,Global Records,100,Tare (SPLIT X Dj Yaang Remix),2022,259,,deezer
+ROGRA2202355,Tare (Albwho,Remix,The Motans;INNA,Albwho,,,Global Records,100,Tare (Albwho Remix),2022,195,,deezer
+NLZ542200270,Deja Vu,,Yves V;INNA;Janieck,,,,Global Records,100,Deja Vu,2022,155,,deezer
+ROGRA2202235,Up (Kaluma,Remix,INNA,KALUMA,,,Global Records,100,Up (Kaluma Remix),2022,128,,deezer
+ROGRA2202234,Up (Arem Ozguc & Arman Aydin,Remix,INNA,Arem Ozguc;Arman Aydin,,,Global Records,100,Up (Arem Ozguc & Arman Aydin Remix),2022,136,,deezer
+ROGRA2102084,Lalele,,INNA,,,,Global Records,100,Lalele,2022,215,,deezer
+ROGRA2102066,UP,,INNA;Sean Paul,,,,Global Records,100,UP,2021,148,,deezer
+ROGRA2101984,De Dragul Tău,,INNA,,,,Global Records,100,De Dragul Tău,2021,192,,deezer
+ROGRA2101937,Up,,INNA,,,,Global Records,100,Up,2021,150,,deezer
+ROGRA2101927,Up (Casian,Remix,INNA,Casian,,,Global Records,100,Up (Casian Remix),2021,127,,deezer
+ROGRA2101976,Up (Robert Cristian,Remix,INNA,Robert Cristian,,,Global Records,100,Up (Robert Cristian Remix),2021,132,,deezer
+ROGRA2102091,Up (Mert Hakan & Onur Betin,Remix,INNA,Mert Hakan;Onur Betin,,,Global Records,100,Up (Mert Hakan & Onur Betin Remix),2021,154,,deezer
+ROGRA2202106,Up (Vadim Adamov & Hardphol,Remix,INNA,Vadim Adamov;Hardphol,,,Global Records,100,Up (Vadim Adamov & Hardphol Remix),2021,124,,deezer
+ROGRA2102094,Up (Barlas & Mert,Remix,INNA,Barlas & Mert,,,Global Records,100,Up (Barlas & Mert Remix),2021,132,,deezer
+ROGRA2102095,Up (Bzars,Remix,INNA,Bzars,,,Global Records,100,Up (Bzars Remix),2021,142,,deezer
+ROGRA2202108,Up (Filatov & Karas,Remix,INNA,Filatov & Karas,,,Global Records,100,Up (Filatov & Karas Remix),2021,170,,deezer
+ROGRA2202272,Up (Serdar Kirgiz,Remix,INNA,Serdar Kirgiz,,,Global Records,100,Up (Serdar Kirgiz Remix),2021,123,,deezer
+ES5702002014,Like That,,Brian Cross;INNA,,,,Global Records,100,Like That,2021,209,,deezer
+QMFMF2103996,Pretty Please,,Gaullin;INNA,,,,Global Records,100,Pretty Please,2021,158,,deezer
+ROGRA2101754,Aici,,Carla's Dreams;INNA;Irina Rimes;The Motans,,,,Global Records,100,Aici,2021,203,,deezer
+ROGRA2101724,Papa,,SICKOTOY;Elvana Gjata;INNA,,,,Global Records,100,Papa,2021,166,,deezer
+ROGRA2101884,Papa (Adrian Funk x OLiX,Remix,SICKOTOY;Elvana Gjata;INNA,Adrian Funk;Olix,,,Global Records,100,Papa (Adrian Funk x OLiX Remix),2021,152,,deezer
+ROGRA2101885,Papa (Vadim Adamov & Hardphol,Remix,SICKOTOY;Elvana Gjata;INNA,Vadim Adamov;Hardphol,,,Global Records,100,Papa (Vadim Adamov & Hardphol Remix),2021,134,,deezer
+ROGRA2101893,Papa (SADPAW,Remix,SICKOTOY;Elvana Gjata;INNA,SADPAW,,,Global Records,100,Papa (SADPAW Remix),2021,157,,deezer
+ZZOPM2106521,Summer's Not Ready,,Flo Rida;INNA;Timmy Trumpet,,,,Global Records,100,Summer's Not Ready,2021,151,,deezer
+ROGRA2101637,Maza,,INNA,,,,Global Records,100,Maza,2021,197,,deezer
+ROGRA2101744,Maza (Robert Cristian,Remix,INNA,Robert Cristian,,,Global Records,100,Maza (Robert Cristian Remix),2021,156,,deezer
+ROGRA2101718,Maza (US,Version,INNA;Thutmose,,,,Global Records,100,Maza (US Version),2021,199,,deezer
+ROGRA2101694,Maza (French,Version,INNA;Black M,,,,Global Records,100,Maza (French Version),2021,199,,deezer
+ROGRA2101755,Maza (Ilkan Günüç,Remix,INNA,Ilkan Gunuc,,,Global Records,100,Maza (Ilkan Günüç Remix),2021,154,,deezer
+ROGRA2101765,Maza (Casian,Remix,INNA,Casian,,,Global Records,100,Maza (Casian Remix),2021,158,,deezer
+ROGRA2101572,Oh My God,,INNA,,,,Global Records,100,Oh My God,2021,168,,deezer
+ROGRA2101641,Oh My God (Kean Dysso,Remix,INNA,KEAN DYSSO,,,Global Records,100,Oh My God (Kean Dysso Remix),2021,152,,deezer
+ROGRA2101655,Oh My God (Malik,Remix,INNA,Malik,,,Global Records,100,Oh My God (Malik Remix),2021,170,,deezer
+ROGRA2101662,Oh My God (DJ Tuncay Albayrak,Remix,INNA,DJ Tuncay Albayrak,,,Global Records,100,Oh My God (DJ Tuncay Albayrak Remix),2021,136,,deezer
+ROGRA2101685,Oh My God (Cosmo & Skoro,Remix,INNA,Cosmo & Skoro,,,Global Records,100,Oh My God (Cosmo & Skoro Remix),2021,154,,deezer
+ROGRA2101870,Oh My God (Modern Clvb,Remix,INNA,MODERN CLVB,,,Global Records,100,Oh My God (Modern Clvb Remix),2021,137,,deezer
+ROGRA2101465,Flashbacks (Maesic,Remix,INNA,Maesic,,,Global Records,100,Flashbacks (Maesic Remix),2020,153,,deezer
+ROGRA2101457,One Reason (Ferki,Remix,INNA,Ferki,,,Global Records,100,One Reason (Ferki Remix),2020,159,,deezer
+ROGRA2101495,Flashbacks (Robert Cristian,Remix,INNA,Robert Cristian,,,Global Records,100,Flashbacks (Robert Cristian Remix),2020,193,,deezer
+ROGRA2101528,Flashbacks (Nomad Digital,Remix,INNA,Nomad Digital,,,Global Records,100,Flashbacks (Nomad Digital Remix),2020,211,,deezer
+ROGRA2101527,Flashbacks (DJ Tuncay Albayrak,Remix,INNA;DJ Tuncay Albayrak,,,,Global Records,100,Flashbacks (DJ Tuncay Albayrak Remix),2020,166,,deezer
+ROGRA2101529,Flashbacks (Syde X Nvrmind,Remix,INNA,NVRMIND;Syde,,,Global Records,100,Flashbacks (Syde X Nvrmind Remix),2020,203,,deezer
+ROGRA2101545,"Flashbacks (GLDN, FIVE & LAST 60”",Remix,INNA,Gldn;Five,,,Global Records,100,"Flashbacks (GLDN, FIVE & LAST 60” Remix)",2020,134,,deezer
+ROGRA2101548,Flashbacks (Yalçın Aşan,Remix,INNA;Yalçın Aşan,,,,Global Records,100,Flashbacks (Yalçın Aşan Remix),2020,178,,deezer
+ROGRA2101544,Flashbacks (Suark,Remix,INNA,Suark,,,Global Records,100,Flashbacks (Suark Remix),2020,164,,deezer
+ROGRA2101561,Flashbacks (Danny Burg,Remix,INNA,Danny Burg,,,Global Records,100,Flashbacks (Danny Burg Remix),2020,175,,deezer
+ROGRA2101573,Flashbacks (Asher,Remix,INNA,Asher,,,Global Records,100,Flashbacks (Asher Remix),2020,212,,deezer
+ROGRA2101583,Flashbacks (DFM,Remix,INNA,DFM,,,Global Records,100,Flashbacks (DFM Remix),2020,227,,deezer
+ROGRA2101600,Flashbacks (Dj Dark & Mentol,Remix,INNA,Dj Dark;Mentol,,,Global Records,100,Flashbacks (Dj Dark & Mentol Remix),2020,175,,deezer
+ROGRA2101668,Flashbacks (Frost & NitugaL,Remix,INNA,Frost;NitugaL,,,Global Records,100,Flashbacks (Frost & NitugaL Remix),2020,183,,deezer
+ROGRA2101613,Flashbacks (Ilkan Günüç x Emrah Turken,Remix,INNA,Ilkan Gunuc;Emrah Türken,,,Global Records,100,Flashbacks (Ilkan Günüç x Emrah Turken Remix),2020,183,,deezer
+ROGRA2101684,Maza (Adrian Funk X OLiX,Remix,INNA,Adrian Funk;Olix,,,Global Records,100,Maza (Adrian Funk X OLiX Remix),2020,173,,deezer
+ROGRA2101692,Heartbreaker (Hayasa G X 2 Duds,Remix,INNA,Hayasa G;2 Duds,,,Global Records,100,Heartbreaker (Hayasa G X 2 Duds Remix),2020,208,,deezer
+NLT2H2000369,Pretty Thoughts,,Henri Purnell;INNA;Nobody Cares,,,,Global Records,100,Pretty Thoughts,2020,190,,deezer
+ROGRA2001202,Read My Lips,,INNA;FARIANA,,,,Global Records,100,Read My Lips,2020,170,,deezer
+ROGRA2001242,Read My Lips (Adrian Funk X OLiX,Remix,INNA;FARIANA,Adrian Funk;Olix,,,Global Records,100,Read My Lips (Adrian Funk X OLiX Remix),2020,161,,deezer
+ROGRA2001244,Read My Lips (Bttn,Remix,INNA;FARIANA,BTTN,,,Global Records,100,Read My Lips (Bttn Remix),2020,162,,deezer
+ROGRA2001269,Read My Lips (Asher,Remix,INNA;FARIANA,Asher,,,Global Records,100,Read My Lips (Asher Remix),2020,196,,deezer
+ROGRA2001257,Read My Lips (A-Connection,Remix,INNA;FARIANA,A-Connection,,,Global Records,100,Read My Lips (A-Connection Remix),2020,189,,deezer
+ROGRA2001432,Read My Lips (Deejay Killer,Remix,INNA;FARIANA,Deejay Killer,,,Global Records,100,Read My Lips (Deejay Killer Remix),2020,179,,deezer
+ROGRA2001281,Read My Lips (Kom,Remix,INNA;FARIANA,KOM,,,Global Records,100,Read My Lips (Kom Remix),2020,160,,deezer
+ROGRA2001274,Read My Lips (John Wojtech x Delighters x Shaza,Remix,INNA;FARIANA,John Wojtech;Delighters;Shaza,,,Global Records,100,Read My Lips (John Wojtech x Delighters x Shaza Remix),2020,156,,deezer
+ROGRA2001296,Read My Lips (Suark,Remix,INNA;FARIANA,Suark,,,Global Records,100,Read My Lips (Suark Remix),2020,144,,deezer
+ROGRA2001303,Read My Lips (Nomad Digital,Remix,INNA;FARIANA,Nomad Digital,,,Global Records,100,Read My Lips (Nomad Digital Remix),2020,164,,deezer
+ROGRA2001308,Read My Lips,Live Version,INNA,,,,Global Records,100,Read My Lips (Live Version),2020,152,,deezer
+ROGRA2101447,Read My Lips (Mert Hakan & Soner Karaca,Remix,INNA;FARIANA,Mert Hakan;Soner Karaca,,,Global Records,100,Read My Lips (Mert Hakan & Soner Karaca Remix),2020,168,,deezer
+ROGRA2101443,Read My Lips (Emrah Is & Furkan Syzo,Remix,INNA;FARIANA,Emrah Is;Furkan Syzo,,,Global Records,100,Read My Lips (Emrah Is & Furkan Syzo Remix),2020,174,,deezer
+ROGRA2001323,Read My Lips (Enver Yıldırım,Remix,INNA;FARIANA,Enver Yıldırım,,,Global Records,100,Read My Lips (Enver Yıldırım Remix),2020,159,,deezer
+ROGRA2001153,Discoteka,,Minelli;INNA,,,,Global Records,100,Discoteka,2020,169,,deezer
+ROGRA2001169,Discoteka (Enrico Ostendorf & DJ Blackstone Remix,Radio Edit,Minelli;INNA,Enrico Ostendorf;DJ Blackstone,,,Global Records,100,Discoteka (Remix Bundle),2020,161,,deezer
+ROGRA2001170,Discoteka (Enrico Ostendorf & DJ Blackstone Remix,Extended,Minelli;INNA,Enrico Ostendorf;DJ Blackstone,,,Global Records,100,Discoteka (Remix Bundle),2020,209,,deezer
+ROGRA2001171,Discoteka (Toka Remix,Radio Edit,Minelli;INNA,Toka,,,Global Records,100,Discoteka (Remix Bundle),2020,162,,deezer
+ROGRA2001172,Discoteka (Toka Remix Extended Club,Version,Minelli;INNA,Toka,,,Global Records,100,Discoteka (Remix Bundle),2020,224,,deezer
+ROGRA2001221,Discoteka (Adrian Funk X OLiX,Remix,Minelli;INNA,Adrian Funk;Olix,,,Global Records,100,Discoteka (Adrian Funk X OLiX Remix),2020,175,,deezer
+ROGRV2000751,Nobody,,INNA,,,,Global Records,100,Nobody,2020,171,,deezer
+ROGRA2001205,Nobody,Extended Mix,INNA,,,,Global Records,100,Nobody (Extended Mix),2020,252,,deezer
+ROGRA2001173,Nobody (Ferki,Remix,INNA,Ferki,,,Global Records,100,Nobody (Ferki Remix),2020,183,,deezer
+ROGRA2001045,VKTM,,SICKOTOY;INNA;The Anti Group,,,,Global Records,100,VKTM,2020,149,,deezer
+ROGRA2001032,Sober,,INNA,,,,Global Records,100,Sober,2020,162,,deezer
+ROGRA2001206,Sober,Extended Mix,INNA,,,,Global Records,100,Sober (Extended Mix),2020,238,,deezer
+ROGRA2000989,Not My Baby,,INNA,,,,Global Records,100,Not My Baby,2020,168,,deezer
+ROGRA2001040,Not My Baby (Stefanescu,Remix,INNA,Stefanescu,,,Global Records,100,Not My Baby (Stefanescu Remix),2020,182,,deezer
+ROGRA2001006,Not My Baby (Mert Can,Remix,INNA,Mert Can,,,Global Records,100,Not My Baby (Mert Can Remix),2020,159,,deezer
+ROGRA2001039,Not My Baby (Maesic,Remix,INNA,Maesic,,,Global Records,100,Not My Baby (Maesic Remix),2020,171,,deezer
+ROGRA2001041,Not My Baby (Karim Naas,Remix,INNA,Karim Naas,,,Global Records,100,Not My Baby (Karim Naas Remix),2020,180,,deezer
+ROGRA2001061,Not My Baby (Ferki,Remix,INNA,Ferki,,,Global Records,100,Not My Baby (Ferki Remix),2020,199,,deezer
+ROGRA2001065,Not My Baby (Adrian Funk X OLiX,Remix,INNA,Adrian Funk;Olix,,,Global Records,100,Not My Baby (Adrian Funk X OLiX Remix),2020,161,,deezer
+ROGRA2001020,Not My Baby (DJ Criswell,Remix,INNA,DJ Criswell,,,Global Records,100,Not My Baby (DJ Criswell Remix),2020,209,,deezer
+ROGRA2001037,Not My Baby (Beatz Projekted,Remix,INNA,Beatz Projekted,,,Global Records,100,Not My Baby (Beatz Projekted Remix),2020,177,,deezer
+ROGRA2001018,Not My Baby (Szanto Denis,Remix,INNA,Szanto Denis,,,Global Records,100,Not My Baby (Szanto Denis Remix),2020,180,,deezer
+ROGRA2001066,Not My Baby (Dimarno,Remix,INNA,Dimarno,,,Global Records,100,Not My Baby (Dimarno Remix),2020,145,,deezer
+ROGRA2001068,Not My Baby (Pessto,Remix,INNA,Pessto,,,Global Records,100,Not My Baby (Pessto Remix),2020,205,,deezer
+ROGRA2001069,Not My Baby (ScreeN,Remix,INNA,Screen,,,Global Records,100,Not My Baby (ScreeN Remix),2020,179,,deezer
+ROGRA2001030,Not My Baby (Mia Amare,Remix,INNA,Mia Amare,,,Global Records,100,Not My Baby (Mia Amare Remix),2020,174,,deezer
+ROGRA2001085,Not My Baby (Joe Hike,Remix,INNA,Joe Hike,,,Global Records,100,Not My Baby (Joe Hike Remix),2020,162,,deezer
+ROGRA2001082,Not My Baby (ToldorTunes,Remix,INNA,Toldortunes,,,Global Records,100,Not My Baby (ToldorTunes Remix),2020,196,,deezer
+ROGRA2001135,Sober (Nomad Digital,Remix,INNA,,,,Global Records,100,Sober (Nomad Digital Remix),2020,162,,deezer
+ROGRA2001140,Sober (Delighters & LeGround,Remix,INNA,Delighters;LeGround,,,Global Records,100,Sober (Delighters & LeGround Remix),2020,154,,deezer
+ROGRA2001183,Sober (Francis VI,Remix,INNA,francis VI,,,Global Records,100,Sober (Francis VI Remix),2020,148,,deezer
+ROGRA2001208,Not My Baby (NRD1 From SHANGUY,Remix,INNA,NRD1,,,Global Records,100,Not My Baby (NRD1 From SHANGUY Remix),2020,165,,deezer
+ROGRA2001212,Sober (Mally Gulbetekin,Remix,INNA,Mally Gülbetekin,,,Global Records,100,Sober (Mally Gulbetekin Remix),2020,163,,deezer
+ROGRA2001217,Not My Baby (Tha Groove Junkeez,Remix,INNA,Tha Groove Junkeez,,,Global Records,100,Not My Baby (Tha Groove Junkeez Remix),2020,156,,deezer
+ROGRA1900906,Bebe (Yaniss,Remix,INNA;Vinka,Yaniss,,,Global Records,100,Bebe (Yaniss Remix),2020,148,,deezer
+ROGRA1900914,Bebe (Yaniss Remix,Extended Mix,INNA;Vinka,Yaniss,,,Global Records,100,Bebe (Yaniss Remix),2020,180,,deezer
+ROGRA2000951,Bebe (Eric Deray,Remix,INNA;Vinka,Eric Deray,,,Global Records,100,Bebe (Eric Deray Remix),2020,176,,deezer
+ROGRA2000923,Bebe (Asher,Remix,INNA;Vinka,Asher,,,Global Records,100,Bebe (Asher Remix),2020,199,,deezer
+ROGRA2000922,Bebe (AYA,Remix,INNA;Vinka,AYA,,,Global Records,100,Bebe (AYA Remix),2020,259,,deezer
+ROGRA1900870,Bebe (Tennebreck & Disco Biscuit,Remix,INNA;Vinka,Tennebreck;Disco Biscuit,,,Global Records,100,Bebe (Tennebreck & Disco Biscuit Remix),2019,140,,deezer
+ROGRA1900876,Bebe (Stefanescu,Remix,INNA;Vinka,Stefanescu,,,Global Records,100,Bebe (Stefanescu Remix),2019,186,,deezer
+ROGRA1900874,Bebe (Asproiu,Remix,INNA;Vinka,Asproiu,,,Global Records,100,Bebe (Asproiu Remix),2019,187,,deezer
+ROGRA1900875,Bebe (Beni-B & Delighters,Remix,INNA;Vinka,Beni-B;Delighters,,,Global Records,100,Bebe (Beni-B & Delighters Remix),2019,213,,deezer
+ROGRA1900897,Bebe (Chris Hype & Marc Rayen Radio,Remix,INNA;Vinka,Chris Hype;Marc Rayen,,,Global Records,100,Bebe (Chris Hype & Marc Rayen Remix),2019,185,,deezer
+ROGRA1900900,Bebe (Chris Hype & Marc Rayen,Remix,INNA;Vinka,Chris Hype;Marc Rayen,,,Global Records,100,Bebe (Chris Hype & Marc Rayen Remix),2019,245,,deezer
+ROGRA1900835,Bebe,,INNA;Vinka,,,,Global Records,100,Bebe,2019,173,,deezer
+ROGRA2001000,Te Vas (Nomad Digital,Remix,INNA,,,,Global Records,100,Te Vas (Nomad Digital Remix),2019,146,,deezer
+ROGRA1800435,"Si, Mama (Pascal Junior",Remix,INNA,PASCAL,,,Global Records,100,"Si, Mama (Pascal Junior Remix)",2019,259,,deezer
+FR96X1985518,"Si, Mama (Asher",Remix,INNA,Asher,,,Global Records,100,"Si, Mama (Asher Remix)",2019,255,,deezer
+ROGRA1900790,Tu Manera (Chris River & Reat Kay Remix),Radio Edit,INNA,Chris River;Reat Kay,,,Global Records,100,Tu Manera (Chris River & Reat Kay Remix),2019,140,,deezer
+ROGRA1900789,Tu Manera (Chris River & Reat Kay,Remix,INNA,Chris River;Reat Kay,,,Global Records,100,Tu Manera (Chris River & Reat Kay Remix),2019,320,,deezer
+ROGRA1800506,Locura (Manda,Remix,INNA,Manda,,,Global Records,100,Locura (Manda Remix),2019,240,,deezer
+ROGRA1800448,La Vida (Hyenas,Remix,INNA,Hyenas,,,Global Records,100,La Vida (Hyenas Remix),2019,200,,deezer
+ROGRA1800458,Locura (Asher,Remix,INNA,Asher,,,Global Records,100,Locura (Asher Remix),2019,311,,deezer
+ROGRA1800446,Gitana (Hyenas,Remix,INNA,Hyenas,,,Global Records,100,Gitana (Hyenas Remix),2019,191,,deezer
+ROGRA1800452,Sin Ti (Hyenas,Remix,INNA,,,,Global Records,100,Sin Ti (Hyenas Remix),2019,168,,deezer
+ROGRA1800445,Fuego (Hyenas,Remix,INNA,,,,Global Records,100,Fuego (Hyenas Remix),2019,202,,deezer
+ROGRA1800447,Iguana (Hyenas,Remix,INNA,Hyenas,,,Global Records,100,Iguana (Hyenas Remix),2019,182,,deezer
+ROGRA1800454,Locura (Hyenas,Remix,INNA,Hyenas,,,Global Records,100,Locura (Hyenas Remix),2019,232,,deezer
+ROGRA1800459,La Vida (Asher,Remix,INNA,Asher,,,Global Records,100,La Vida (Asher Remix),2019,199,,deezer
+FR59R1997608,"Si, Mama (Panski",Remix,INNA,,,,Global Records,100,"Si, Mama (Panski Remix)",2019,192,,deezer
+ROGRA1900777,Te Vas (Mircea Stefanescu,Remix,INNA,,,,Global Records,100,Te Vas (Mircea Stefanescu Remix),2019,211,,deezer
+ROGRA1900778,Te Vas (Maesic,Remix,INNA,Maesic,,,Global Records,100,Te Vas (Maesic Remix),2019,196,,deezer
+ROGRA1900762,Te Vas (Elemer,Remix,INNA,,,,Global Records,100,Te Vas (Elemer Remix),2019,179,,deezer
+ROGRA1900763,Te Vas (Elemer Remix,Extended,INNA,Elemer,,,Global Records,100,Te Vas (Elemer Remix),2019,269,,deezer
+ROGRA1800451,Te Vas (Hyenas,Remix,INNA,,,,Global Records,100,Te Vas (Hyenas Remix),2019,188,,deezer
+ROGRA1900760,Te Vas (Gøme,Remix,INNA,,,,Global Records,100,Te Vas (Gøme Remix),2019,231,,deezer
+ROGRV1800384,Gitana,,INNA,,,,Global Records,100,Gitana,2019,181,,deezer
+FR2X41999437,Tu Manera (Alex Parker,Remix,INNA,,,,Global Records,100,Tu Manera (Alex Parker Remix),2019,187,,deezer
+FR2X41999438,Tu Manera (Alex Parker Remix,Extended Mix,INNA,Alex Parker,,,Global Records,100,Tu Manera (Alex Parker Remix),2019,218,,deezer
+FRX201859471,Iguana (Asher,Remix,INNA,,,,Global Records,100,Iguana (Asher Remix),2018,238,,deezer
+FRX201804297,RA (Hyenas,Remix,INNA,Hyenas,,,Global Records,100,RA (Hyenas Remix),2018,197,,deezer
+FRX201805155,Ra (Q o D Ë S,Remix,INNA,,,,Global Records,100,Ra (Q o D Ë S Remix),2018,262,,deezer
+FR96X1804880,No Help,,INNA,,,,Global Records,100,No Help,2018,182,,deezer
+FR2X41888867,Pentru Că (Dirty Nano,Remix,INNA,The Motans,,,Global Records,100,Pentru Că (Dirty Nano Remix),2018,324,,deezer
+FR2X41879312,Pentru Ca (Asher,Remix,INNA,The Motans,,,Global Records,100,Pentru Ca (Asher Remix),2018,228,,deezer
+FR2X41879313,Pentru Ca (Dario Vega,Remix,INNA,The Motans,,,Global Records,100,Pentru Ca (Dario Vega Remix),2018,201,,deezer
+FR2X41860690,Pentru Ca (Elemer,Remix,INNA,The Motans,,,Global Records,100,Pentru Ca (Elemer Remix),2018,249,,deezer
+FR2X41860691,Pentru Ca (Nema Cutura,Remix,INNA,The Motans,,,Global Records,100,Pentru Ca (Nema Cutura Remix),2018,199,,deezer
+FR2X41860692,Pentru Ca (DJ Criswell,Remix,INNA,The Motans,,,Global Records,100,Pentru Ca (DJ Criswell Remix),2018,241,,deezer
+FR2X41851811,Pentru Că (Midi Culture,Remix,INNA,The Motans,,,Global Records,100,Pentru Că (Midi Culture Remix),2018,261,,deezer
+FR2X41851812,Pentru Că (Vladish,Remix,INNA,The Motans,,,Global Records,100,Pentru Că (Vladish Remix),2018,213,,deezer
+FR2X41841017,Pentru Ca,,INNA,The Motans,,,Global Records,100,Pentru Ca,2018,209,,deezer
+FR10S1877232,Nirvana (Mert Hakan & Ilkay Sencan,Remix,INNA,Mert Hakan;Ilkay Sencan,,,Global Records,100,Nirvana (Mert Hakan & Ilkay Sencan Remix),2018,206,,deezer
+FR10S1824906,Nirvana (A-Lex Latin,Remix,INNA,A-lex Latin,,,Global Records,100,Nirvana (A-Lex Latin Remix),2018,149,,deezer
+FR10S1824905,Nirvana (Ness,Remix,INNA,Ness,,,Global Records,100,Nirvana (Ness Remix),2018,212,,deezer
+FR10S1824890,Nirvana (Asher,Remix,INNA,Asher,,,Global Records,100,Nirvana (Asher Remix),2018,220,,deezer
+FR10S1824891,Nirvana (Invaders,Remix,INNA,Invaders,,,Global Records,100,Nirvana (Invaders Remix),2018,182,,deezer
+FR10S1824902,Nirvana (Alfred Beck & White Vox,Remix,INNA,Alfred Beck;White Vox,,,Global Records,100,Nirvana (Alfred Beck & White Vox Remix),2018,176,,deezer
+FR10S1824903,Nirvana (Deepierro,Remix,INNA,Deepierro,,,Global Records,100,Nirvana (Deepierro Remix),2018,209,,deezer
+FR10S1824904,Nirvana (Andros,Remix,INNA,Andros,,,Global Records,100,Nirvana (Andros Remix),2018,172,,deezer
+FRX281706078,Lights,,INNA,,,,Global Records,100,Lights,2017,152,,deezer
+FR96X1770703,Ruleta (DJ Dark & MD DJ,Remix,INNA,Erik;Dj Dark;MD DJ,,,Global Records,100,Ruleta (DJ Dark & MD DJ Remix),2017,173,,deezer
+FR96X1764690,Ruleta (Dirty Nano,Remix,INNA,Erik;Dirty Nano,,,Global Records,100,Ruleta (Dirty Nano Remix),2017,221,,deezer
+FR96X1748566,Ruleta (Asher,Remix,INNA,Erik;Asher,,,Global Records,100,Ruleta (Asher Remix),2017,218,,deezer
+FR96X1725398,Ruleta (Arflix,Remix,INNA,Erik;Arflix,,,Global Records,100,Ruleta (Arflix Remix),2017,220,,deezer
+FR96X1725399,Ruleta (Enpon & Sven,Remix,INNA,Erik;EnPon;Sven,,,Global Records,100,Ruleta (Enpon & Sven Remix),2017,198,,deezer
+FR96X1720119,Ruleta (Domg,Remix,INNA,Erik;DOMG,,,Global Records,100,Ruleta (Domg Remix),2017,207,,deezer
+FR96X1715556,Ruleta (A-Lex,Remix,INNA,Erik;A-Lex,,,Global Records,100,Ruleta (A-Lex Remix),2017,220,,deezer
+FR96X1715555,Ruleta (Andros,Remix,INNA,Erik;Andros,,,Global Records,100,Ruleta (Andros Remix),2017,160,,deezer
+FR96X1705670,Ruleta (Christian Petcu,Remix,INNA,Erik;Christian Petcu,,,Global Records,100,Ruleta (Christian Petcu Remix),2017,168,,deezer
+FR96X1705662,Ruleta (Vannys,Remix,INNA,Erik;Vannys,,,Global Records,100,Ruleta (Vannys Remix),2017,284,,deezer
+FR96X1705667,Ruleta (Midi Culture,Remix,INNA,Erik;Midi Culture,,,Global Records,100,Ruleta (Midi Culture Remix),2017,322,,deezer
+FR96X1705668,Ruleta (Kato Jiménez & Jesús Sánchez,Remix,INNA,Erik;Kato Jimenez;Jesus Sanchez,,,Global Records,100,Ruleta (Kato Jiménez & Jesús Sánchez Remix),2017,201,,deezer
+FR96X1705669,Ruleta (Deepierro,Remix,INNA,Erik;Deepierro,,,Global Records,100,Ruleta (Deepierro Remix),2017,198,,deezer
+FR96X1705671,Ruleta (Adrian Funk X OLiX,Remix,INNA,Erik;Adrian Funk;Olix,,,Global Records,100,Ruleta (Adrian Funk X OLiX Remix),2017,235,,deezer
+ROGRA2202126,Un altfel de ieri,,Irina Rimes,,,,Global Records,100,ACASĂ,2022,168,,deezer
+ROGRA2101896,Taie,,Irina Rimes,,,,Global Records,100,ACASĂ,2022,162,,deezer
+ROGRA2202127,Iartă-mă că nu te sun prea des,,Irina Rimes,,,,Global Records,100,ACASĂ,2022,154,,deezer
+ROGRA2202128,Abia aștept să nu te mai iubesc,,Irina Rimes,,,,Global Records,100,ACASĂ,2022,236,,deezer
+ROGRA2202129,Iubește-mă acum,,Irina Rimes,,,,Global Records,100,ACASĂ,2022,193,,deezer
+ROGRA2202130,Sunt a nimănui,,Irina Rimes,,,,Global Records,100,ACASĂ,2022,236,,deezer
+ROGRA2101913,Pentru totdeauna,,Irina Rimes;Grasu XXL,,,,Global Records,100,ACASĂ,2022,168,,deezer
+ROGRA2101596,N-avem timp,,Irina Rimes,,,,Global Records,100,ACASĂ,2022,185,,deezer
+ROGRA2202131,M-am încurcat,,Irina Rimes,,,,Global Records,100,ACASĂ,2022,231,,deezer
+ROGRA2202132,S-a dus,,Irina Rimes,,,,Global Records,100,ACASĂ,2022,210,,deezer
+ROGRA2202133,"Ce te legeni, Codrule?",,Irina Rimes,,,,Global Records,100,ACASĂ,2022,205,,deezer
+ROGRA2202134,Nu știu,,Irina Rimes,,,,Global Records,100,ACASĂ,2022,190,,deezer
+ROGRA2202135,Drumul,,Irina Rimes,,,,Global Records,100,ACASĂ,2022,190,,deezer
+ROGRA2202136,Acasă,,Irina Rimes,,,,Global Records,100,ACASĂ,2022,337,,deezer
+ROGRA2202137,Outro,,Irina Rimes,,,,Global Records,100,ACASĂ,2022,178,,deezer
+ROGRA2001070,Treci La Nu,,Irina Rimes,,,,Global Records,100,Pastila,2020,164,,deezer
+ROGRA2001071,Perna Ta,,Irina Rimes,Amuly,,,Global Records,100,Pastila,2020,240,,deezer
+ROGRA2001079,Tic Tac,,Irina Rimes,,,,Global Records,100,Pastila,2020,226,,deezer
+ROGRA2001072,Somn Usor,,Irina Rimes,,,,Global Records,100,Pastila,2020,141,,deezer
+ROGRA2001073,Singuri,,Irina Rimes,Nane,,,Global Records,100,Pastila,2020,273,,deezer
+ROGRA2001074,Copilul Pierdut,,Irina Rimes,,,,Global Records,100,Pastila,2020,226,,deezer
+ROGRA2001075,Vin Si Pastile,,Irina Rimes,,,,Global Records,100,Pastila,2020,199,,deezer
+ROGRA2001076,Baga,,Irina Rimes,BRUJA,,,Global Records,100,Pastila,2020,180,,deezer
+ROGRA2001077,Perfectul Imperfect,,Irina Rimes,,,,Global Records,100,Pastila,2020,214,,deezer
+ROGRA2001078,Mica Si Slaba,,Irina Rimes,,,,Global Records,100,Pastila,2020,292,,deezer
+ROGRA1800511,Dorule,,Irina Rimes,,,,Global Records,100,Cosmos,2018,233,,deezer
+ROGRA1800512,Ce Se Intampla Doctore,,Irina Rimes,,,,Global Records,100,Cosmos,2018,197,,deezer
+ROGRA1800513,Baiatul Meu Frumos,,Irina Rimes,,,,Global Records,100,Cosmos,2018,262,,deezer
+ROGRA1800518,Beau,,Irina Rimes,,,,Global Records,100,Cosmos,2018,210,,deezer
+ROGRA1800519,In Locul Meu,,Irina Rimes,,,,Global Records,100,Cosmos,2018,174,,deezer
+ROGRA1800520,Cel Mai Bun Prieten,,Irina Rimes,,,,Global Records,100,Cosmos,2018,180,,deezer
+ROGRA1800514,24:00,,Irina Rimes,,,,Global Records,100,Cosmos,2018,210,,deezer
+ROGRA1800515,Nicaieri,,Irina Rimes,,,,Global Records,100,Cosmos,2018,242,,deezer
+ROGRA1800516,Sarea De Pe Rana,,Irina Rimes,,,,Global Records,100,Cosmos,2018,225,,deezer
+ROGRA1800517,Dans,,Irina Rimes,,,,Global Records,100,Cosmos,2018,162,,deezer
+ROGRA1800405,Cel Mai Bun DJ,,Irina Rimes,The Motans,,,Global Records,100,Cosmos,2018,193,,deezer
+ROGRA1800472,Nu Stii Tu Sa Fii Barbat,,Irina Rimes,,,,Global Records,100,Cosmos,2018,194,,deezer
+ROGRA2400643,Origini (LIVE DWMT),,Irina Rimes,,,,Global Records,100,Origini (LIVE DWMT),2024,790,,deezer
+ROGRA2400419,fișier19.m4a,,Irina Rimes,,,,Global Records,100,Origini,2024,91,,deezer
+ROGRA2400359,Dorul călător,,Irina Rimes,,,,Global Records,100,Origini,2024,224,,deezer
+ROGRA2400360,Pădure,,Irina Rimes,,,,Global Records,100,Origini,2024,145,,deezer
+ROGRA2400343,Dudadu,,Irina Rimes,,,,Global Records,100,Origini,2024,156,,deezer
+ROGRA2400361,Cu surorile,,Irina Rimes,,,,Global Records,100,Origini,2024,176,,deezer
+ROGRA2400362,Bădiță,,Irina Rimes,,,,Global Records,100,Origini,2024,137,,deezer
+ROGRA2400363,Brumărelul,,Irina Rimes,,,,Global Records,100,Origini,2024,178,,deezer
+ROGRA1900625,Muzica E Pentru Toti (Funky Soul Mix),,Irina Rimes,,,,Global Records,100,Muzica E Pentru Toti,2019,148,,deezer
+ROGRA1900626,Muzica E Pentru Toti (Electronic Mix),,Vanotek,,,,Global Records,100,Muzica E Pentru Toti,2019,163,,deezer
+ROGRA1900628,Muzica E Pentru Toti (Balkan Mix),,Mahala Rai Banda,,,,Global Records,100,Muzica E Pentru Toti,2019,153,,deezer
+ROGRA1900632,Muzica E Pentru Toti (Reggae Mix),,Irina Rimes;Mahala Rai Banda,,,,Global Records,100,Muzica E Pentru Toti,2019,164,,deezer
+ROGRA1900634,Muzica E Pentru Toti (Deep House Mix),,Vanotek;Mahala Rai Banda,,,,Global Records,100,Muzica E Pentru Toti,2019,184,,deezer
+ROGRA1900637,Muzica E Pentru Toti (Dance Mix),,Irina Rimes;Vanotek,,,,Global Records,100,Muzica E Pentru Toti,2019,146,,deezer
+ROGRA2600513,Picătura chinezească,,Irina Rimes,,,,Global Records,100,Picătura chinezească,2026,291,,deezer
+ROGRA2600459,Oare m-ai iubi,,Irina Rimes;The Motans,,,,Global Records,100,Oare m-ai iubi,2026,172,,deezer
+ROGRA2600212,Există,,Irina Rimes,,,,Global Records,100,Există,2026,231,,deezer
+ROGRA2600074,Petale,,Irina Rimes;Delia,,,,Global Records,100,Petale,2026,213,,deezer
+ROGRA2500807,Imnul celor care au iubit,,Irina Rimes,,,,Global Records,100,Imnul celor care au iubit,2025,227,,deezer
+ROGRA2500739,HORA,,Irina Rimes;Jerry Heil,,,,Global Records,100,HORA,2025,145,,deezer
+ROGRA2500586,Mărgele,,Irina Rimes,,,,Global Records,100,Mărgele,2025,167,,deezer
+ROGRA2500528,DnB Moldovenesc,,Irina Rimes,,,,Global Records,100,DnB Moldovenesc,2025,130,,deezer
+US38Y2564802,Hora flip,,Goldcher;Irina Rimes,,,,Global Records,100,Hora flip,2025,167,,deezer
+ROGRA2500366,Hora fetelor,,Irina Rimes,,,,Global Records,100,Hora fetelor,2025,144,,deezer
+ROGRA2500328,Dudadu (Basstrick,Remix,Irina Rimes,Basstrick,,,Global Records,100,Dudadu (Basstrick Remix),2025,149,,deezer
+ROGRA2500163,Să nu uiți cât te-am iubit (Live Piano,Version,Irina Rimes,,,,Global Records,100,Să nu uiți cât te-am iubit (Live Piano Version),2025,255,,deezer
+ROGRA2500080,Să nu uiți cât te-am iubit,,Irina Rimes,,,,Global Records,100,Să nu uiți cât te-am iubit,2025,196,,deezer
+ROGRA2500011,Easy,,Irina Rimes,,,,Global Records,100,Easy,2025,175,,deezer
+ROGRA2500006,Mama,,David Ciente;Irina Rimes,Surorile Osoianu,,,Global Records,100,Mama,2025,194,,deezer
+ROGRA2400752,Cazane,,Irina Rimes,,,,Global Records,100,Cazane,2024,192,,deezer
+QT2VB2489351,Matahale,,Goldcher;Irina Rimes;Manuel Riva,,,,Global Records,100,Matahale,2024,192,,deezer
+NLZ542400708,Dudada,,Tiësto;Goldcher;Irina Rimes,,,,Global Records,100,Dudada,2024,128,,deezer
+ROGRA2400470,Dudadu,Remix,Steve Aoki;Irina Rimes,,,,Global Records,100,Dudadu (Remix),2024,182,,deezer
+ROGRA2400471,Dudadu (Extended,Version,Steve Aoki;Irina Rimes,,,,Global Records,100,Dudadu (Remix),2024,225,,deezer
+ROGRA2400462,Dau tonul,,Irina Rimes,,,,Global Records,100,Dau tonul,2024,120,,deezer
+QM24S2403925,Dudadu Flip,,Goldcher;Irina Rimes,,,,Global Records,100,Dudadu Flip,2024,199,,deezer
+ROGRA2400441,Dulce amară,,Irina Rimes,,,,Global Records,100,Dulce amară,2024,157,,deezer
+ROCSR2400001,Dis-moi maman,,Irina Rimes,,,,Global Records,100,Dis-moi maman,2024,183,,deezer
+ROGRA2400215,Surprize pe fundal,,Alina Eremia;Irina Rimes,,,,Global Records,100,Surprize pe fundal,2024,209,,deezer
+ROGRA2400179,Ultima noapte,,Dan Balan;Irina Rimes,,,,Global Records,100,Ultima noapte,2024,161,,deezer
+ROGRA2400300,Nimic (Live dintr-o sufragerie),,Irina Rimes,,,,Global Records,100,Nimic (Live dintr-o sufragerie),2024,209,,deezer
+ROGRA2400013,Ultima,,Irina Rimes,,,,Global Records,100,Ultima,2024,174,,deezer
+ROCSR2300003,L'hiver avec toi,,Irina Rimes,,,,Global Records,100,L'hiver avec toi,2023,196,,deezer
+ROGRA2300554,"Stinge luminile (From ""Miami Bici 2"" The Movie)",,Irina Rimes;Theo Rose,,,,Global Records / THR Music,100,"Stinge luminile (From ""Miami Bici 2"" The Movie)",2023,183,,deezer
+ROGRA2300401,Gelos,,Irina Rimes,,,,Global Records,100,Gelos,2023,212,,deezer
+ROGRA2300357,Flori de mai,,Irina Rimes,,,,Global Records,100,Flori de mai,2023,177,,deezer
+ROGRA2300225,Străin în țara lui,,David Ciente;Irina Rimes,,,,Global Records,100,Străin în țara lui,2023,208,,deezer
+ROCSR2300001,Changer,,Irina Rimes,,,,Global Records,100,Changer,2023,189,,deezer
+ROGRA2300064,Neiubita ta,,Irina Rimes,,,,Global Records,100,Neiubita ta,2023,169,,deezer
+ROGRA2202821,Un altfel de ieri & Nu știu (Live @ Carusel),,Irina Rimes,,,,Global Records,100,Live @ Carusel,2022,432,,deezer
+ROGRA2202820,Drumul (Live @ Carusel),,Irina Rimes,,,,Global Records,100,Live @ Carusel,2022,261,,deezer
+ROGRA2202819,Sunt a nimănui (Live @ Carusel),,Irina Rimes,,,,Global Records,100,Live @ Carusel,2022,249,,deezer
+ROGRA2202810,Prolog,Live,Irina Rimes,,,,Global Records,100,"Live @ Diud, Where's My Tune?",2022,213,,deezer
+ROGRA2202811,Vara în care nu ne-am combinat,Live,Irina Rimes,,,,Global Records,100,"Live @ Diud, Where's My Tune?",2022,158,,deezer
+ROGRA2202812,Măriță,Live,Irina Rimes,,,,Global Records,100,"Live @ Diud, Where's My Tune?",2022,206,,deezer
+ROGRA2202732,Gata de zbor,,The Motans;Irina Rimes,,,,Global Records,100,Gata de zbor,2022,180,,deezer
+ROCSR2200001,Laisse tomber les filles,,Irina Rimes,Goldcher,,,Global Records,100,Laisse tomber les filles,2022,166,,deezer
+ROGRA2202507,Acasă,Radio Edit,Irina Rimes,,,,Global Records,100,Acasă (Radio Edit),2022,213,,deezer
+ROGRA2202369,Ielele,,David Ciente;Irina Rimes,,,,Global Records,100,Ielele,2022,149,,deezer
+ROGRA2202212,Ba ba ba (Inima mea bate),,Irina Rimes,,,,Global Records,100,Ba ba ba (Inima mea bate),2022,210,,deezer
+ROGRA2102072,Pentru totdeauna (Live Session),,Irina Rimes;Grasu XXL,,,,Global Records,100,Pentru totdeauna (Live Session),2021,174,,deezer
+ROGRA2102099,Pentru totdeauna,,Irina Rimes;Grasu XXL;Cristi Nitzu,Motzu,,,Global Records,100,Pentru totdeauna,2021,178,,deezer
+ROGRA2101873,Навсегда,,Irina Rimes;Jah Khalib,,,,Global Records,100,Навсегда,2021,169,,deezer
+ROGRA2101665,N-Avem Timp (Live Session),,Irina Rimes,,,,Global Records,100,N-Avem Timp (Live Session),2021,522,,deezer
+ROGRA2101664,N-Avem Timp (Nomad Digital,Remix,Irina Rimes,Nomad Digital,,,Global Records,100,N-Avem Timp (Nomad Digital Remix),2021,220,,deezer
+ROGRA2101670,N-Avem Timp (Arty Violin,Remix,Irina Rimes,Arty Violin,,,Global Records,100,N-Avem Timp (Arty Violin Remix),2021,194,,deezer
+ROGRA2101688,N-Avem Timp (MoonSound & Cristi Nitzu,Remix,Irina Rimes,Moonsound;Cristi Nitzu,,,Global Records,100,N-Avem Timp (MoonSound & Cristi Nitzu Remix),2021,198,,deezer
+ROGRA2101436,Urbanist Sessions,,Irina Rimes,,,,Global Records,100,Urbanist Sessions,2021,446,,deezer
+ROGRA2001233,Your Love,,Irina Rimes;Cris Cab,,,,Global Records,100,Your Love,2020,192,,deezer
+ROGRA2001285,Your Love (MoonSound & Cristi Nitzu,Remix,Irina Rimes;Cris Cab;Cristi Nitzu,Moonsound,,,Global Records,100,Your Love (MoonSound & Cristi Nitzu Remix),2020,207,,deezer
+ROGRA2001287,Your Love (Radio Twist,Remix,Irina Rimes;Cris Cab,,,,Global Records,100,Your Love (Radio Twist Remix),2020,170,,deezer
+ROGRA2001301,Your Love,Live Version,Irina Rimes;Cris Cab,,,,Global Records,100,Your Love (Live Version),2020,228,,deezer
+ROGRA2001383,Your Love (Deejay Killer,Remix,Irina Rimes;Cris Cab,Deejay Killer,,,Global Records,100,Your Love (Deejay Killer Remix),2020,169,,deezer
+ROGRA2001384,Your Love (Nvrmind & Syde,Remix,Irina Rimes;Cris Cab,NVRMIND;Syde,,,Global Records,100,Your Love (Nvrmind & Syde Remix),2020,190,,deezer
+ROGRA2101493,Your Love (Michael Tsaousopoulos & Arcade,Remix,Irina Rimes;Cris Cab,Michael Tsaousopoulos;Arcade,,,Global Records,100,Your Love (Michael Tsaousopoulos & Arcade Remix),2020,164,,deezer
+ROGRA2001014,3 Inimi (Adrian Funk X OLiX,Remix,Irina Rimes,Carla's Dreams,,,Global Records,100,3 Inimi (Adrian Funk X OLiX Remix),2020,196,,deezer
+ROGRA2000990,3 Inimi,,Irina Rimes;Carla's Dreams,,,,Global Records,100,3 Inimi,2020,166,,deezer
+ROGRA2001142,3 Inimi (DJ Stone,Remix,Irina Rimes;Carla's Dreams,DJ Stone,,,Global Records,100,3 Inimi (DJ Stone Remix),2020,180,,deezer
+ROGRA2000919,In Palme (Koss,Remix,Irina Rimes,,,,Global Records,100,In Palme (Koss Remix),2020,170,,deezer
+ROGRA1900910,Dor De Casa,,Cuza;George Hora;Irina Rimes,Carmen Tanase,,,Global Records,100,Dor De Casa,2019,193,,deezer
+ROGRA1900799,In Palme,,Irina Rimes,,,,Global Records,100,In Palme,2019,219,,deezer
+FR96X1931326,Visele (Gøme,Remix,Irina Rimes,Tudor Gomeaja,,,Global Records,100,Visele (Gøme Remix),2019,251,,deezer
+FRX201857855,Nu Stii Tu Sa Fii Barbat (Nesco & NA-NO,Remix,Irina Rimes,,,,Global Records,100,Nu Stii Tu Sa Fii Barbat (Nesco & NA-NO Remix),2018,147,,deezer
+FRX201826500,Nu Stii Tu Sa Fii Barbat (Asher,Remix,Irina Rimes,,,,Global Records,100,Nu Stii Tu Sa Fii Barbat (Asher Remix),2018,297,,deezer
+FRX201823804,Nu Stii Tu Sa Fii Barbat (Manda,Remix,Irina Rimes,,,,Global Records,100,Nu Stii Tu Sa Fii Barbat (Manda Remix),2018,199,,deezer
+FRX201821404,Nu Stii Tu Sa Fii Barbat (Pascal Junior,Remix,Irina Rimes,,,,Global Records,100,Nu Stii Tu Sa Fii Barbat (Pascal Junior Remix),2018,193,,deezer
+FR96X1896079,Nu Stii Tu Sa Fii Barbat,,Irina Rimes,,,,Global Records,100,Nu Stii Tu Sa Fii Barbat,2018,194,,deezer
+FR59R1893275,Cel Mai Bun DJ (Themma,Remix,Irina Rimes,The Motans,,,Global Records,100,Cel Mai Bun DJ (Themma Remix),2018,198,,deezer
+FR59R1860180,Cel Mai Bun DJ,,Irina Rimes,The Motans,,,Global Records,100,Cel Mai Bun DJ,2018,193,,deezer
+FR2X41895284,Ce S-A Intamplat Cu Noi (Comaroni,Remix,Irina Rimes,Comaroni,,,Global Records,100,Ce S-A Intamplat Cu Noi (Comaroni Remix),2018,210,,deezer
+FR2X41884592,Beau (Elemer,Remix,Irina Rimes,,,,Global Records,100,Beau (Elemer Remix),2018,185,,deezer
+FR2X41884603,Beau (Empower,Remix,Irina Rimes,,,,Global Records,100,Beau (Empower Remix),2018,238,,deezer
+FR2X41884604,Beau (Nema Cutura,Remix,Irina Rimes,,,,Global Records,100,Beau (Nema Cutura Remix),2018,210,,deezer
+FR2X41884591,Beau (ChrisDayMan,Remix,Irina Rimes,,,,Global Records,100,Beau (ChrisDayMan Remix),2018,157,,deezer
+FR2X41870797,Cel Mai Bun Prieten,,Irina Rimes,,,,Global Records,100,Cel Mai Bun Prieten,2018,180,,deezer
+FR2X41854660,In Locul Meu,,Irina Rimes,,,,Global Records,100,In Locul Meu,2018,174,,deezer
+FR2X41811744,Beau,,Irina Rimes,,,,Global Records,100,Beau,2018,210,,deezer
+ROGRA2202495,Beau (Speed-up,Version,Irina Rimes,,,,Global Records,100,Beau,2018,178,,deezer
+FRX201733251,Eroii Pieselor Noastre,,Irina Rimes,,,,Global Records,100,Eroii Pieselor Noastre,2017,243,,deezer
+FRX201733250,Octombrie Rosu,,Irina Rimes,,,,Global Records,100,Octombrie Rosu,2017,202,,deezer
+FRX201733249,Cosmos,,Irina Rimes,,,,Global Records,100,Cosmos,2017,227,,deezer
+FRX201733248,Bolnavi Amandoi,,Irina Rimes,,,,Global Records,100,Bolnavi Amandoi,2017,215,,deezer
+FRX201730008,Bandana,,Irina Rimes,Killa Fonic,,,Global Records,100,Bandana,2017,187,,deezer
+FRX201726253,My Favourite Man (Dario Vega,Remix,Irina Rimes,Dario Vega,,,Global Records,100,My Favourite Man (Dario Vega Remix),2017,227,,deezer
+FRX201725888,My Favourite Man (Andros,Remix,Irina Rimes,Andros,,,Global Records,100,My Favourite Man (Andros Remix),2017,222,,deezer
+FRX201725889,My Favourite Man (Afgo,Remix,Irina Rimes,Afgo,,,Global Records,100,My Favourite Man (Afgo Remix),2017,285,,deezer
+FRX201726254,My Favourite Man (A-Lex Latin,Remix,Irina Rimes,A-Lex,,,Global Records,100,My Favourite Man (A-Lex Latin Remix),2017,232,,deezer
+FRX201726251,My Favourite Man (Romanescu Codrin,Remix,Irina Rimes,Romanescu Codrin,,,Global Records,100,My Favourite Man (Romanescu Codrin Remix),2017,204,,deezer
+FRX201726252,My Favourite Man (Na-No,Remix,Irina Rimes,NA-NO,,,Global Records,100,My Favourite Man (Na-No Remix),2017,184,,deezer
+FR96X1768170,My Favourite Man,,Irina Rimes,,,,Global Records,100,My Favourite Man,2017,187,,deezer
+ROQMA1700003,Vivons les,,Irina Rimes,,,,Global Records,100,Vivons les,2017,202,,deezer
+ROGRA1700196,Ce S-A Intamplat Cu Noi,,Irina Rimes,,,,Global Records,100,Ce S-a Intamplat Cu Noi,2017,209,,deezer
+FR10S1793472,Da Ce Tu (ScreeN,Remix,Irina Rimes,Screen,,,Global Records,100,Da Ce Tu (ScreeN Remix),2017,202,,deezer
+FR10S1793492,Iubirea Noastra Muta (Invaders,Remix,Irina Rimes,Invaders,,,Global Records,100,Iubirea Noastra Muta (Invaders Remix),2017,193,,deezer
+FR10S1793470,Da Ce Tu (ChrisDayMan,Remix,Irina Rimes,Chrisdayman,,,Global Records,100,Da Ce Tu (ChrisDayMan Remix),2017,216,,deezer
+FR10S1793491,Iubirea Noastra Muta (Mike Haden,Remix,Irina Rimes,Mike Haden,,,Global Records,100,Iubirea Noastra Muta (Mike Haden Remix),2017,216,,deezer
+FR10S1793493,Iubirea Noastra Muta (DJ Elemer,Remix,Irina Rimes,Dj Elemer,,,Global Records,100,Iubirea Noastra Muta (DJ Elemer Remix),2017,213,,deezer
+FR10S1793495,Iubirea Noastra Muta (DJ Dark & MD DJ,Remix,Irina Rimes,Dj Dark;MD DJ,,,Global Records,100,Iubirea Noastra Muta (DJ Dark & MD DJ Remix),2017,192,,deezer
+FR10S1793494,Iubirea Noastra Muta (Asher,Remix,Irina Rimes,Asher,,,Global Records,100,Iubirea Noastra Muta (Asher Remix),2016,212,,deezer
+TCACT1649980,Da Ce Tu,,Irina Rimes,,,,Global Records,100,Da Ce Tu,2016,232,,deezer
+TCACT1649997,Haina Ta,,Irina Rimes,,,,Global Records,100,Haina Ta,2016,205,,deezer
+TCACT1647512,Iubirea Noastra Muta,,Irina Rimes,,,,Global Records,100,Iubirea Noastra Muta,2016,226,,deezer
+TCACO1607603,Visele,,Irina Rimes,,,,Global Records,100,Visele,2016,198,,deezer
+FR59R1702294,Antiexemplu,,Carla's Dreams,,,,Global Records,100,Antiexemplu,2017,212,,deezer
+FR59R1702295,Imperfect,,Carla's Dreams,,,,Global Records,100,Antiexemplu,2017,213,,deezer
+FR59R1702296,Tu Si Eu,,Carla's Dreams,INNA,,,Global Records,100,Antiexemplu,2017,191,,deezer
+FR59R1702297,Ne Bucuram In Ciuda Lor,,Carla's Dreams,,,,Global Records,100,Antiexemplu,2017,201,,deezer
+FR59R1702298,Animal De Prada,,Carla's Dreams,,,,Global Records,100,Antiexemplu,2017,257,,deezer
+FR59R1702299,Unde,,Carla's Dreams,,,,Global Records,100,Antiexemplu,2017,225,,deezer
+FR59R1702300,Inima,,Carla's Dreams,Delia,,,Global Records,100,Antiexemplu,2017,262,,deezer
+FR59R1702301,Треугольники,,Carla's Dreams,,,,Global Records,100,Antiexemplu,2017,214,,deezer
+FR59R1702302,Anti CSD,,Carla's Dreams,,,,Global Records,100,Antiexemplu,2017,183,,deezer
+FR59R1702303,Pana La Sange,,Carla's Dreams,,,,Global Records,100,Antiexemplu,2017,239,,deezer
+FR59R1702304,Acele,,Carla's Dreams,,,,Global Records,100,Antiexemplu,2017,206,,deezer
+FR59R1702305,Formula Apei,,Carla's Dreams,,,,Global Records,100,Antiexemplu,2017,210,,deezer
+TCACO1612589,Te Rog,,Carla's Dreams,,,,Global Records,100,Ngoc,2016,234,,deezer
+TCACO1612590,Sub Pielea Mea,,Carla's Dreams,,,,Global Records,100,Ngoc,2016,208,,deezer
+TCACO1612591,Aripile,,Carla's Dreams,,,,Global Records,100,Ngoc,2016,212,,deezer
+TCACO1612592,Dragostea Din Plic,,Carla's Dreams,,,,Global Records,100,Ngoc,2016,255,,deezer
+TCACO1612595,Suna-Ma,,Carla's Dreams,,,,Global Records,100,Ngoc,2016,219,,deezer
+TCACO1612596,Rachete,,Carla's Dreams,,,,Global Records,100,Ngoc,2016,255,,deezer
+TCACO1612598,Zarplata,,Carla's Dreams,,,,Global Records,100,Ngoc,2016,206,,deezer
+TCACO1612599,Mai Stai,,Carla's Dreams,,,,Global Records,100,Ngoc,2016,227,,deezer
+TCACO1612601,Ratusca,,Carla's Dreams,,,,Global Records,100,Ngoc,2016,198,,deezer
+TCACO1612602,Atat De Liberi,,Carla's Dreams,,,,Global Records,100,Ngoc,2016,213,,deezer
+TCACO1612605,Esti Altfel,,Carla's Dreams,,,,Global Records,100,Ngoc,2016,186,,deezer
+TCACO1612606,Funeral Face,,Carla's Dreams,,,,Global Records,100,Ngoc,2016,218,,deezer
+TCACO1612608,Nascut In Moldova,,Carla's Dreams,,,,Global Records,100,Ngoc,2016,289,,deezer
+TCACO1612609,Scrisoare Fratelui Mai Mic,,Carla's Dreams,,,,Global Records,100,Ngoc,2016,239,,deezer
+TCACO1612610,Hobson'S Choice,,Carla's Dreams,,,,Global Records,100,Ngoc,2016,156,,deezer
+TCACO1612611,Fallin',,Carla's Dreams,,,,Global Records,100,Ngoc,2016,231,,deezer
+TCACO1612613,Lumea Ta,,Carla's Dreams,Loredana,,,Global Records,100,Ngoc,2016,203,,deezer
+TCACO1612614,P.O.H.U.I.,,Carla's Dreams,INNA,,,Global Records,100,Ngoc,2016,234,,deezer
+TCACO1612615,Cum Ne Noi,,Carla's Dreams,Delia,,,Global Records,100,Ngoc,2016,240,,deezer
+ROGRA2600554,Seara asta,,Carla's Dreams,,,,Global Records,100,Seara asta,2026,221,,deezer
+ROGRA2600496,Mai e,,Carla's Dreams,,,,Global Records,100,Mai e,2026,189,,deezer
+ROGRA2600495,Imperfect (The Symphony),,Carla's Dreams,,,,Global Records,100,The Symphony,2026,228,,deezer
+ROGRA2600518,Ne Bucuram In Ciuda Lor (The Symphony),,Carla's Dreams,,,,Global Records,100,The Symphony,2026,218,,deezer
+ROGRA2500591,Bem Coniac,,Carla's Dreams;Magnat;Feoctist,,,,Global Records,100,Bem Coniac,2025,245,,deezer
+ROGRA2400649,Lalele,,Carla's Dreams,,,,Global Records,100,Lalele,2024,226,,deezer
+ROGRA2400460,"Să fiu, să fim, să fii (Tempus Fugit 4)",,Carla's Dreams,,,,Global Records,100,"Să fiu, să fim, să fii (Tempus Fugit 4)",2024,175,,deezer
+ROGRA2400430,Nu Știi,,Carla's Dreams;Blacklist,,,,Global Records,100,Nu Știi,2024,182,,deezer
+ROGRA2300645,100 - 0 sută de ani,,Carla's Dreams,,,,Global Records,100,100 - 0 sută de ani,2023,185,,deezer
+ROGRA2300235,Noaptea pe la 3,,Satoshi;Carla's Dreams,,,,Global Records,100,Noaptea pe la 3,2023,218,,deezer
+ROGRA2300207,ae,,Carla's Dreams,,,,Global Records,100,ae,2023,187,,deezer
+ROGRA2300322,ae (Speed Up,Version,Carla's Dreams,,,,Global Records,100,ae (Speed Up Version),2023,156,,deezer
+ROGRA2300350,ae (Adrian Funk & Olix,Remix,Carla's Dreams,Adrian Funk;Olix,,,Global Records,100,ae (Adrian Funk & Olix Remix),2023,247,,deezer
+ROGRA2202828,Din cauza ta,,Nicole Cherry;Carla's Dreams,,,,Global Records,100,Din cauza ta,2023,202,,deezer
+ROGRA2202784,Adidașii gri,,Carla's Dreams,,,,Global Records,100,Adidașii gri,2022,178,,deezer
+ROGRA2202683,Doar Tu,,Carla's Dreams,,,,Global Records,100,Doar Tu,2022,268,,deezer
+ROGRA2202364,Înapoi,,Carla's Dreams,,,,Global Records,100,Înapoi,2022,247,,deezer
+ROGRA2102079,Victima,,Carla's Dreams,,,,Global Records,100,Victima,2022,252,,deezer
+ROGRA2202252,Victima (Adrian Funk & OLiX,Remix,Carla's Dreams,Adrian Funk;Olix,,,Global Records,100,Victima (Adrian Funk & OLiX Remix),2022,184,,deezer
+ROGRA2202261,Victima,Remix,Carla's Dreams;NVRMIND;RAZER,,,,Global Records,100,Victima (Remix),2022,204,,deezer
+ROGRA2202325,Victima,Remix,Dirty Nano;Carla's Dreams,,,,Global Records,100,Victima (Remix),2022,282,,deezer
+ROGRA2101701,N-Aud,,Carla's Dreams;Emaa,,,,Global Records,100,N-Aud,2021,219,,deezer
+ROGRA2101785,N-Aud (PAX,Remix,Carla's Dreams;Emaa,PAX Paradise Auxiliary,,,Global Records,100,N-Aud (PAX Remix),2021,186,,deezer
+ROGRA2101786,N-Aud (Dirty Nano,Remix,Carla's Dreams;Emaa,Dirty Nano,,,Global Records,100,N-Aud (Dirty Nano Remix),2021,343,,deezer
+ROGRA2101605,Sub Pielea Mea (Robert Cristian,Remix,Carla's Dreams,Robert Cristian,,,Global Records,100,Sub Pielea Mea (Robert Cristian Remix),2021,150,,deezer
+ROGRA2001434,Simplu Si Usor,,Carla's Dreams,,,,Global Records,100,Simplu Si Usor,2020,191,,deezer
+ROGRA2101456,Simplu Si Usor (Asher,Remix,Carla's Dreams,Asher,,,Global Records,100,Simplu Si Usor (Asher Remix),2020,153,,deezer
+ROGRA2001226,"Scara 2, Etajul 7",,Carla's Dreams,,,,Global Records,100,"Scara 2, Etajul 7",2020,215,,deezer
+ROGRA2001280,"Scara 2, Etajul 7 (Asher",Remix,Carla's Dreams,Asher,,,Global Records,100,"Scara 2, Etajul 7 (Asher Remix)",2020,196,,deezer
+ROGRA2101437,"Scara 2, Etajul 7 (DeepCreative",Remix,Carla's Dreams,DeepCreative,,,Global Records,100,"Scara 2, Etajul 7 (DeepCreative Remix)",2020,187,,deezer
+FRX452090505,Secrete (Andrew Maze Official,Remix,Carla's Dreams,Andrew Maze Official,,,Global Records,100,Secrete (Andrew Maze Official Remix),2020,209,,deezer
+ROGRA2000982,Secrete,,Carla's Dreams,,,,Global Records,100,Secrete,2020,222,,deezer
+ROGRA2000936,Seara De Seara (Adrian Funk X OLiX,Remix,Carla's Dreams,,,,Global Records,100,Seara De Seara (Adrian Funk X OLiX Remix),2020,218,,deezer
+ROGRA1900903,Seara De Seara,,Carla's Dreams,,,,Global Records,100,Seara De Seara,2019,220,,deezer
+ROGRA1900830,Baila Conmigo,,Carla's Dreams;Blacklist,,,,Global Records,100,Baila Conmigo,2019,208,,deezer
+ROGRA1900643,Anxietate,,Carla's Dreams,Antonia,,,Global Records,100,Anxietate,2019,264,,deezer
+ROGRA1900642,Gust Amar,,Carla's Dreams,,,,Global Records,100,Gust Amar,2019,199,,deezer
+FR59R1903815,Ne Topim (DJ Vianu,Remix,Carla's Dreams,,,,Global Records,100,Ne Topim (DJ Vianu Remix),2019,296,,deezer
+FR59R1903812,Ne Topim (Szanto Denis,Remix,Carla's Dreams,,,,Global Records,100,Ne Topim (Szanto Denis Remix),2019,306,,deezer
+FR2X41998439,Ne Topim (Dorian Oswin,Remix,Carla's Dreams,,,,Global Records,100,Ne Topim (Dorian Oswin Remix),2019,292,,deezer
+FR2X41999839,Ne Topim (Arty Violin,Remix,Carla's Dreams,,,,Global Records,100,Ne Topim (Arty Violin Remix),2019,315,,deezer
+FR2X41968862,Dependent,,Carla's Dreams;Deliric,,,,Global Records,100,Dependent,2019,255,,deezer
+FR2X41947997,Ne Topim,,Carla's Dreams,,,,Global Records,100,Ne Topim,2019,256,,deezer
+FR2X41935601,Te-Ascund In Vise,,Carla's Dreams,,,,Global Records,100,Te-Ascund In Vise,2019,230,,deezer
+FR2X41915650,Itsova,,Carla's Dreams,,,,Global Records,100,Itsova,2019,194,,deezer
+FR10S1901330,Luna (DJ Criswell,Remix,Carla's Dreams,,,,Global Records,100,Luna (DJ Criswell Remix),2019,278,,deezer
+FRX201854871,Luna (Afgo,Remix,Carla's Dreams,,,,Global Records,100,Luna (Afgo Remix),2018,203,,deezer
+FRX201854870,Luna (MoonSound,Remix,Carla's Dreams,,,,Global Records,100,Luna (MoonSound Remix),2018,174,,deezer
+FRX201828101,Luna,,Carla's Dreams,,,,Global Records,100,Luna,2018,231,,deezer
+FRX201823803,CRV,,Carla's Dreams,,,,Global Records,100,CRV,2018,227,,deezer
+FRX201819307,Regina Goala,,Carla's Dreams,,,,Global Records,100,Regina Goala,2018,151,,deezer
+FRX201812357,Karma,,Carla's Dreams,,,,Global Records,100,Karma,2018,215,,deezer
+FR96X1891647,Ca Benzina,,Carla's Dreams,,,,Global Records,100,Ca Benzina,2018,216,,deezer
+FR96X1871918,Praf De Stele,,Carla's Dreams,,,,Global Records,100,Praf De Stele,2018,209,,deezer
+FR96X1806404,Lacrimi Si Pumni In Pereti (Dayman,Remix,Carla's Dreams,,,,Global Records,100,Lacrimi Si Pumni In Pereti (Dayman Remix),2018,154,,deezer
+FR96X1806405,Lacrimi Si Pumni In Pereti (Tennebreck,Remix,Carla's Dreams,,,,Global Records,100,Lacrimi Si Pumni In Pereti (Tennebreck Remix),2018,204,,deezer
+FR59R1896138,Lacrimi Şi Pumni În Pereţi (Albwho,Remix,Carla's Dreams,,,,Global Records,100,Lacrimi Şi Pumni În Pereţi (Albwho Remix),2018,212,,deezer
+FR59R1830507,Lacrimi Si Pumni In Pereti,,Carla's Dreams,,,,Global Records,100,Lacrimi Si Pumni In Pereti,2018,232,,deezer
+FR2X41851368,Monomaniac,,Carla's Dreams,,,,Global Records,100,Monomaniac,2018,245,,deezer
+FR2X41817739,Poetic Si Murdar,,Carla's Dreams,,,,Global Records,100,Poetic Si Murdar,2018,297,,deezer
+FR10S1848994,Pe Umerii Tai Slabi,,Carla's Dreams,,,,Global Records,100,Pe Umerii Tai Slabi,2018,242,,deezer
+FR10S1825919,17 Ani,,Carla's Dreams,,,,Global Records,100,17 Ani,2018,221,,deezer
+FR10S1820483,413,,Carla's Dreams,,,,Global Records,100,413,2018,165,,deezer
+FRX281719249,Beretta (Q O D Ë S,Remix,Carla's Dreams,,,,Global Records,100,Beretta (Q O D Ë S Remix),2017,255,,deezer
+FRX281713419,Beretta (You Name It,Remix,Carla's Dreams,,,,Global Records,100,Beretta (You Name It Remix),2017,212,,deezer
+FRX281713420,Beretta (DJ Vianu,Remix,Carla's Dreams,,,,Global Records,100,Beretta (DJ Vianu Remix),2017,303,,deezer
+FRX201771172,Frica,,Carla's Dreams,,,,Global Records,100,Frica,2017,215,,deezer
+FRX201729123,Beretta,,Carla's Dreams,,,,Global Records,100,Beretta,2017,228,,deezer
+FR59R1764888,Pana La Sange (Asher,Remix,Carla's Dreams,,,,Global Records,100,Pana La Sange (Asher Remix),2017,246,,deezer
+FR59R1714287,Pana La Sange (Domg,Remix,Carla's Dreams,DOMG,,,Global Records,100,Pana La Sange (Domg Remix),2017,271,,deezer
+FR59R1712499,Pana La Sange (Invaders,Remix,Carla's Dreams,,,,Global Records,100,Pana La Sange (Invaders Remix),2017,233,,deezer
+FR59R1701877,Pana La Sange,,Carla's Dreams,,,,Global Records,100,Pana La Sange,2017,239,,deezer
+FR59R1703160,Pana La Sange (Vanotek,Remix,Carla's Dreams,,,,Global Records,100,Pana La Sange (Vanotek Remix),2017,272,,deezer
+FR59R1703161,Pana La Sange (Afgo,Remix,Carla's Dreams,,,,Global Records,100,Pana La Sange (Afgo Remix),2017,323,,deezer
+FR2X41778904,Tu Si Eu,,Carla's Dreams,INNA,,,Global Records,100,Tu Si Eu,2017,191,,deezer
+FR2X41735445,Anti CSD,,Carla's Dreams,,,,Global Records,100,Anti CSD,2017,183,,deezer
+FR2X41715982,Antiexemplu (DJ Elemer,Remix,Carla's Dreams,,,,Global Records,100,Antiexemplu (DJ Elemer Remix),2017,207,,deezer
+FR2X41715983,Antiexemplu (Claudio Cristo,Remix,Carla's Dreams,,,,Global Records,100,Antiexemplu (Claudio Cristo Remix),2017,432,,deezer
+FR2X41702790,Antiexemplu (Asher,Remix,Carla's Dreams,,,,Global Records,100,Antiexemplu (Asher Remix),2017,212,,deezer
+ROGRA1700193,Dragostea Din Plic,,Carla's Dreams,,,,Global Records,100,Dragostea Din Plic,2017,255,,deezer
+FR10S1796102,Ne Bucuram In Ciuda Lor (Adrian Funk X OLiX,Remix,Carla's Dreams,,,,Global Records,100,Ne Bucuram In Ciuda Lor (Adrian Funk X OLiX Remix),2017,251,,deezer
+FR10S1770009,Antiexemplu,,Carla's Dreams,,,,Global Records,100,Antiexemplu,2017,212,,deezer
+TCACT1638358,Ne Bucuram In Ciuda Lor,,Carla's Dreams,,,,Global Records,100,Ne Bucuram In Ciuda Lor,2016,201,,deezer
+TCACT1640403,Sub Pielea Mea | #Eroina,,Carla's Dreams,,,,Global Records,100,Sub Pielea Mea | #Eroina,2016,208,,deezer
+TCACT1604344,Imperfect (Taralunga Albert & Ovidiu Lupu,Remix,Carla's Dreams,,,,Global Records,100,Imperfect (Taralunga Albert & Ovidiu Lupu Remix),2016,188,,deezer
+TCACS1694365,Треугольники (Asher,Remix,Carla's Dreams,,,,Global Records,100,Треугольники (Asher Remix),2016,255,,deezer
+TCACS1694375,Треугольники (DJ Andy Light & DJ O'Neill Sax,Remix,Carla's Dreams,,,,Global Records,100,Треугольники (DJ Andy Light & DJ O'Neill Sax Remix),2016,189,,deezer
+TCACS1694505,Acele (Deepen Groove & Ralph Kayden,Remix,Carla's Dreams,,,,Global Records,100,Acele (Deepen Groove & Ralph Kayden Remix),2016,187,,deezer
+TCACS1694265,Imperfect (Addictive Elements & Mika Violin,Remix,Carla's Dreams,,,,Global Records,100,Imperfect (Addictive Elements & Mika Violin Remix),2016,238,,deezer
+TCACS1694436,Aripile (Alin Dragan,Remix,Carla's Dreams,,,,Global Records,100,Aripile (Alin Dragan Remix),2016,320,,deezer
+TCACS1694500,Acele (Adrian Funk X OLiX,Remix,Carla's Dreams,,,,Global Records,100,Acele (Adrian Funk X OLiX Remix),2016,352,,deezer
+TCACS1694258,Imperfect (ScreeN,Remix,Carla's Dreams,Screen,,,Global Records,100,Imperfect (ScreeN Remix),2016,155,,deezer
+TCACS1694268,Imperfect (DJ Criswell,Remix,Carla's Dreams,,,,Global Records,100,Imperfect (DJ Criswell Remix),2016,194,,deezer
+TCACS1694395,Unde (Studio Affairs,Remix,Carla's Dreams,,,,Global Records,100,Unde (Studio Affairs Remix),2016,182,,deezer
+TCACS1694497,Acele (Vanotek,Remix,Carla's Dreams,,,,Global Records,100,Acele (Vanotek Remix),2016,246,,deezer
+TCACS1694307,Imperfect (Tiben,Remix,Carla's Dreams,,,,Global Records,100,Imperfect (Tiben Remix),2016,292,,deezer
+TCACS1694360,Треугольники (Addictive Elements & Mika Violin,Remix,Carla's Dreams,,,,Global Records,100,Треугольники (Addictive Elements & Mika Violin Remix),2016,225,,deezer
+TCACS1694288,Imperfect (Dario Vega,Remix,Carla's Dreams,,,,Global Records,100,Imperfect (Dario Vega Remix),2016,261,,deezer
+TCACS1694274,Imperfect (DJ George A. & Future Nation,Remix,Carla's Dreams,DJ George A.;Future Nation,,,Global Records,100,Imperfect (DJ George A. & Future Nation Remix),2016,263,,deezer
+TCACS1694298,Imperfect (Asher,Remix,Carla's Dreams,,,,Global Records,100,Imperfect (Asher Remix),2016,312,,deezer
+TCACS1694369,Треугольник (Adrian Funk X Olix Remix,Extended,Carla's Dreams,,,,Global Records,100,Треугольник (Adrian Funk X Olix Remix Extended),2016,322,,deezer
+TCACR1665445,Imperfect,,Carla's Dreams,,,,Global Records,100,Imperfect,2016,213,,deezer
+TCACR1655656,Треугольники,,Carla's Dreams,,,,Global Records,100,Треугольники,2016,214,,deezer
+TCACP1656783,Unde (Addictive Elements & Mika Violin,Remix,Carla's Dreams,,,,Global Records,100,Unde (Addictive Elements & Mika Violin Remix),2016,220,,deezer
+TCACP1626390,Unde,,Carla's Dreams,,,,Global Records,100,Unde,2016,225,,deezer
+TCACP1623062,Acele (Dirty Nano,Remix,Carla's Dreams,,,,Global Records,100,Acele (Dirty Nano Remix),2016,233,,deezer
+TCACO1684845,Acele (Asher,Remix,Carla's Dreams,,,,Global Records,100,Acele (Asher Remix),2016,219,,deezer
+TCACO1684857,Aripile (Asher,Remix,Carla's Dreams,,,,Global Records,100,Aripile (Asher Remix),2016,228,,deezer
+TCACO1635040,Acele,,Carla's Dreams,,,,Global Records,100,Acele,2016,206,,deezer
+TCACM1608794,Aripile,,Carla's Dreams,,,,Global Records,100,Aripile,2016,212,,deezer
+ROGRA1600087,Sub pielea mea (Dj Dark,Remix,Carla's Dreams,Dj Dark,,,Global Records,100,Sub pielea mea (Dj Dark Remix),2016,202,,deezer
+ROGRA1600083,Sub pielea mea (Adrian Funk,Remix,Carla's Dreams,Adrian Funk,,,Global Records,100,Sub pielea mea (Adrian Funk Remix),2016,275,,deezer
+ROGRA1600082,Sub pielea mea (Midi Culture,Remix,Carla's Dreams,Midi Culture,,,Global Records,100,Sub pielea mea (Midi Culture Remix),2016,228,,deezer
+TCACJ1537172,Te Rog,,Carla's Dreams,,,,Global Records,100,Te Rog,2015,234,,deezer
+ROCMA1510293,Cum ne noi,Radio Edit,Carla's Dreams feat. Delia,,,,"Cat Music,Global Records",100,Cum ne noi (Original),2015,240,,deezer
+TCACN1665355,Te Rog (Asher,Remix,Carla's Dreams,Asher;Dj Dark,,,Global Records,100,Te Rog (Asher Remix),2015,286,,deezer
+TCACN1665352,Te Rog (Pascal Junior,Remix,Carla's Dreams,,,,Global Records,100,Te Rog (Pascal Junior Remix),2016,385,,deezer
+ROGRA2202314,Tot ce contează,,The Motans,,,,Global Records,100,Great Expectations,2022,163,,deezer
+ROGRA2202315,Café de Flore,,The Motans,,,,Global Records,100,Great Expectations,2022,163,,deezer
+ROGRA2202316,Pe bune,,The Motans,,,,Global Records,100,Great Expectations,2022,216,,deezer
+ROGRA2202317,În glumă,,The Motans,,,,Global Records,100,Great Expectations,2022,205,,deezer
+ROGRA2202318,Molii,,The Motans,,,,Global Records,100,Great Expectations,2022,176,,deezer
+ROGRA2101776,Copiii Care Au Visat Greșit,,The Motans,,,,Global Records,100,Great Expectations,2022,163,,deezer
+ROGRA2202205,Toate Drumurile,,The Motans,,,,Global Records,100,Great Expectations,2022,157,,deezer
+ROGRA2001246,Astrologic Vorbind,,The Motans,,,,Global Records,100,Great Expectations,2022,193,,deezer
+ROGRA2101981,În Golul Tău,,The Motans,,,,Global Records,100,Great Expectations,2022,194,,deezer
+ROGRA2001252,Insula,,The Motans;Emaa,,,,Global Records,100,Great Expectations,2022,191,,deezer
+ROGRA2001253,Povestea unui naufragiat,,The Motans,,,,Global Records,100,Great Expectations,2022,194,,deezer
+ROGRA2101960,La Nesfârșit,,The Motans,,,,Global Records,100,Great Expectations,2022,197,,deezer
+ROGRA2000977,Intro,,The Motans,,,,Global Records,100,My Rhythm & Soul,2020,213,,deezer
+ROGRA1800438,Înainte Să Ne Fi Născut,,The Motans,,,,Global Records,100,My Rhythm & Soul,2020,240,,deezer
+ROGRA1900614,Ani Lumina,,The Motans,,,,Global Records,100,My Rhythm & Soul,2020,199,,deezer
+ROGRA1800498,Maraton,,The Motans,,,,Global Records,100,My Rhythm & Soul,2020,239,,deezer
+ROGRA1900547,Invitat,,The Motans,,,,Global Records,100,My Rhythm & Soul,2020,194,,deezer
+FRX282060620,Poem,,The Motans,Irina Rimes,,,Global Records,100,My Rhythm & Soul,2020,220,,deezer
+ROGRA2000976,Intamplator,,The Motans,,,,Global Records,100,My Rhythm & Soul,2020,249,,deezer
+ROGRA1800382,Jackpot,,The Motans,,,,Global Records,100,My Rhythm & Soul,2020,211,,deezer
+ROGRA1900842,Bine Indispus,,The Motans,,,,Global Records,100,My Rhythm & Soul,2020,235,,deezer
+ROGRA1800383,Mr. Tort,,The Motans,,,,Global Records,100,My Rhythm & Soul,2020,250,,deezer
+ROGRA2001168,Spirit Ateist,,The Motans,,,,Global Records,100,My Rhythm & Soul,2020,159,,deezer
+ROGRA1900783,Valuri Mari,,The Motans,,,,Global Records,100,My Rhythm & Soul,2020,230,,deezer
+ROGRA1800532,Saint Loneliness,,The Motans,Marea Neagra,,,Global Records,100,My Rhythm & Soul,2020,221,,deezer
+TCACT1664092,Versus,,The Motans,,,,Global Records,100,My Gorgeous Drama Queens,2018,288,,deezer
+FR59R1721417,August,,The Motans,,,,Global Records,100,My Gorgeous Drama Queens,2018,240,,deezer
+TCACU1604531,Jumatate Stai,,The Motans,,,,Global Records,100,My Gorgeous Drama Queens,2018,187,,deezer
+TCACU1642422,42,,The Motans,,,,Global Records,100,My Gorgeous Drama Queens,2018,187,,deezer
+ROCMA1711047,Weekend,,The Motans,Delia,,,Global Records,100,My Gorgeous Drama Queens,2018,214,,deezer
+ROGRA1700195,Fifty Fifty,,The Motans,,,,Global Records,100,My Gorgeous Drama Queens,2018,202,,deezer
+ROGRA1700201,1000 RPM,,The Motans,,,,Global Records,100,My Gorgeous Drama Queens,2018,202,,deezer
+TCACT1695748,Tu,,The Motans,,,,Global Records,100,My Gorgeous Drama Queens,2018,219,,deezer
+FRX281713418,Friend Zone,,The Motans,,,,Global Records,100,My Gorgeous Drama Queens,2018,218,,deezer
+FRX201788838,Lilith,,The Motans,Keed,,,Global Records,100,My Gorgeous Drama Queens,2018,211,,deezer
+FR10S1867432,Drama Queen,,The Motans,,,,Global Records,100,My Gorgeous Drama Queens,2018,206,,deezer
+ROCMA1711080,Weekend (Criswell Official,Remix,The Motans,Delia,,,Cat Music / Global Records,100,Weekend,2017,176,,deezer
+ROCMA1711081,Weekend (DJ Asher,Remix,The Motans,Delia,,,Cat Music / Global Records,100,Weekend,2017,221,,deezer
+ROCMA1711082,Weekend (Romanescu Codrin,Remix,The Motans,Delia,,,Cat Music / Global Records,100,Weekend,2017,259,,deezer
+ROCMA1711083,Weekend (INVADERS,Remix,The Motans,Delia,,,Cat Music / Global Records,100,Weekend,2017,180,,deezer
+ROCMA1711084,Weekend (Exploit & lostnvked,Remix,The Motans,Delia,,,Cat Music / Global Records,100,Weekend,2017,229,,deezer
+ROCMA1711086,Weekend (DOMG,Remix,The Motans,Delia,,,Cat Music / Global Records,100,Weekend,2017,188,,deezer
+ROGRA2600085,Ține-mă minte,Remix,The Motans;Pado&Belu,,,,Global Records,100,Ține-mă minte (Remixes),2026,272,,deezer
+ROGRA2600205,Ține-mă minte (Dj Dark,Remix,The Motans,Dj Dark,,,Global Records,100,Ține-mă minte (Remixes),2026,205,,deezer
+ROGRA2600204,Ține-mă minte (Gridan & Vick Black,Remix,The Motans,Gridan;Vik Black,,,Global Records,100,Ține-mă minte (Remixes),2026,181,,deezer
+ROGRA2600206,Ține-mă minte (X-Ader & V-217,Remix,The Motans,X-Ader;V-217,,,Global Records,100,Ține-mă minte (Remixes),2026,276,,deezer
+ROGRA2300054,Sativa,,The Motans,,,,Global Records,100,Rehab,2023,208,,deezer
+ROGRA2300090,Opium,,The Motans,,,,Global Records,100,Rehab,2023,156,,deezer
+ROGRA2300091,Sangria,,The Motans;Debu,,,,Global Records,100,Rehab,2023,201,,deezer
+ROGRA2300092,Flagrant,,The Motans,,,,Global Records,100,Rehab,2023,174,,deezer
+ROGRA2202850,Versus,,The Motans;911,,,,Global Records,100,Midnight Gems,2023,269,,deezer
+ROGRA2202849,În golul tău,,The Motans;Rava,,,,Global Records,100,Midnight Gems,2023,156,,deezer
+ROGRA2202848,42,,The Motans;Bvcovia,,,,Global Records,100,Midnight Gems,2023,179,,deezer
+ROGRA2202847,Jackpot,,The Motans;Dhali,,,,Global Records,100,Midnight Gems,2023,212,,deezer
+ROGRA2202852,La nesfârșit,,The Motans;Berechet,,,,Global Records,100,Midnight Gems,2023,142,,deezer
+ROGRA2600510,Minunata lume nouă,,The Motans,,,,Global Records,100,Minunata lume nouă,2026,235,,deezer
+ROGRA2600433,Starea mea de bine,,The Motans,,,,Global Records,100,Starea mea de bine,2026,198,,deezer
+FRX282618323,Telefonul,,Zodier;The Motans,,,,Global Records,100,Telefonul,2026,210,,deezer
+ROGRA2600259,Unde mi-am dorit,,Gran Error;The Motans,,,,Global Records,100,Unde mi-am dorit,2026,224,,deezer
+ROGRA2600213,La Galop,,The Motans,,,,Global Records,100,La Galop,2026,146,,deezer
+ROGRA2600006,Ține-mă minte,,The Motans,,,,Global Records,100,Ține-mă minte,2026,210,,deezer
+ROGRA2500581,Cămașa,,The Motans,,,,Global Records,100,Cămașa,2025,153,,deezer
+ROGRA2500614,Rămâi cu bine,,The Motans,,,,Global Records,100,Rămâi cu bine,2025,188,,deezer
+ROGRA2500526,"Tatuaje, Flori",,TOSH;The Motans,,,,Global Records,100,"Tatuaje, Flori",2025,180,,deezer
+ROGRA2500473,Regele Lumii,,The Motans,,,,Global Records,100,Regele Lumii,2025,176,,deezer
+ROGRA2500263,Neintenționat,,Holy Molly;The Motans,,,,Global Records & Creator Records,100,Neintenționat,2025,180,,deezer
+ROGRA2500501,Neintenționat (DJ Stone,Remix,Holy Molly;The Motans,DJ Stone,,,Global Records & Creator Records,100,Neintenționat (DJ Stone Remix),2025,174,,deezer
+ROGRA2500065,Jackpot (Remix 2024),,Dirty Nano;The Motans,,,,Global Records,100,Jackpot (Remix 2024),2024,366,,deezer
+ROGRA2400708,Forever 18,,The Motans,,,,Global Records,100,Forever 18,2024,203,,deezer
+ROGRA2400603,Viitorul sună bine,,The Motans,,,,Global Records,100,Viitorul sună bine,2024,208,,deezer
+ROGRA2400184,Înapoi în viitor,,The Motans;Andra,,,,Global Records / Andra Records,100,Înapoi în viitor,2024,165,,deezer
+ROGRA2300619,București,,The Motans;Deliric,,,,Global Records,100,București,2024,168,,deezer
+ROGRA2300622,Tu O'clock,,The Motans;Delia,,,,Global Records,100,Tu O'clock,2023,203,,deezer
+ROGRA2300371,La ce te gândești,,The Motans;Emaa,,,,Global Records,100,La ce te gândești,2023,161,,deezer
+ROGRA2300342,Generic,,The Motans,,,,Global Records,100,Generic,2023,116,,deezer
+ROGRA2300129,STESUN,,The Motans;Killa Fonic,,,,Global Records,100,STESUN,2023,158,,deezer
+ROGRA2202230,Supererou,,The Motans,,,,Global Records,100,Supererou,2022,163,,deezer
+ROGRA2102071,În Golul Tău (Radio,Version,The Motans,,,,Global Records,100,În Golul Tău (Radio Version),2021,194,,deezer
+ROGRA2202143,În Golul Tău (Adrian Funk x OLiX,Remix,The Motans,Adrian Funk X OLiX,,,Global Records,100,În Golul Tău (Adrian Funk x OLiX Remix),2021,239,,deezer
+ROGRA2102093,În Golul Tău (Live Session),,The Motans;Olivia Addams;Holy Molly,,,,Global Records,100,În Golul Tău (Live Session),2021,214,,deezer
+ROGRA2102102,În Golul Tāu (Sadpaw,Remix,The Motans,SADPAW,,,Global Records,100,În Golul Tāu (Sadpaw Remix),2021,150,,deezer
+ROGRA2101903,A Mea,,The Motans,,,,Global Records,100,A Mea,2021,177,,deezer
+ROGRA2101659,Vara În Care M-ai Găsit,,PAX Paradise Auxiliary;The Motans,,,,Global Records,100,Vara În Care M-ai Găsit,2021,192,,deezer
+ROGRA2101734,Vara În Care M-Ai Găsit (Adrian Funk & OLiX,Remix,PAX Paradise Auxiliary;The Motans,Adrian Funk;Olix,,,Global Records,100,Vara În Care M-Ai Găsit (Adrian Funk & OLiX Remix),2021,184,,deezer
+ROGRA2101774,Vara În Care M-Ai Găsit (Jay Ko,Remix,PAX Paradise Auxiliary;The Motans,Jay Ko,,,Global Records,100,Vara În Care M-Ai Găsit (Jay Ko Remix),2021,204,,deezer
+ROGRA2101892,Vara În Care M-Ai Găsit (James Aki X Mike Kross,Remix,PAX Paradise Auxiliary;The Motans,James Aki;Mike Kross,,,Global Records,100,Vara În Care M-Ai Găsit (James Aki X Mike Kross Remix),2021,202,,deezer
+ROGRA2101899,Vara În Care M-Ai Găsit (Softbeat,Remix,PAX Paradise Auxiliary;The Motans,Softbeat,,,Global Records,100,Vara În Care M-Ai Găsit (Softbeat Remix),2021,182,,deezer
+ROGRA2101490,Povestea Unui Naufragiat,,The Motans,,,,Global Records,100,Povestea Unui Naufragiat,2021,194,,deezer
+ROGRA2101534,Povestea Unui Naufragiat (Official,Remix,PAX Paradise Auxiliary;The Motans,,,,Global Records,100,Povestea Unui Naufragiat (Official Remix),2021,253,,deezer
+ROGRA2101559,Povestea Unui Naufragiat,Acoustic Version,The Motans,,,,Global Records,100,Povestea Unui Naufragiat (Acoustic Version),2021,224,,deezer
+ROGRA2001390,Sigur,,The Motans,,,,Global Records,100,Sigur,2020,174,,deezer
+ROGRA2001284,Insula (Dirty Nano,Remix,The Motans;Emaa,Dirty Nano,,,Global Records,100,Insula (Dirty Nano Remix),2020,397,,deezer
+ROGRA2001320,Insula (Arty Violin,Remix,The Motans;Emaa,Arty Violin,,,Global Records,100,Insula (Arty Violin Remix),2020,213,,deezer
+ROGRA2001325,Insula (Adrian Funk & OLiX,Remix,The Motans;Emaa,Adrian Funk;Olix,,,Global Records,100,Insula (Adrian Funk & OLiX Remix),2020,176,,deezer
+ROGRA2001300,Insula (DJ Dark & Mentol,Remix,The Motans;Emaa,Dj Dark;Mentol,,,Global Records,100,Insula (DJ Dark & Mentol Remix),2020,197,,deezer
+ROGRA2101480,Insula (Nomad Digital,Remix,The Motans;Emaa,Nomad Digital,,,Global Records,100,Insula (Nomad Digital Remix),2020,281,,deezer
+ROGRA2001259,Insula (PAX Paradise Auxiliary,Remix,The Motans;Emaa,Pax,,,Global Records,100,Insula (PAX Paradise Auxiliary REMIX),2020,179,,deezer
+ROGRA2001241,Cel Din Oglinda,,The Motans,,,,Global Records,100,Cel Din Oglinda,2020,161,,deezer
+ROGRA2001277,Cel Din Oglindă (James Aki & Mike Kross,Remix,The Motans,James Aki;Mike Kross,,,Global Records,100,Cel Din Oglindă (James Aki & Mike Kross Remix),2020,149,,deezer
+ROGRA2001192,Spirit Ateist (Alternative,Version,The Motans,,,,Global Records,100,Spirit Ateist (Alternative Version),2020,138,,deezer
+ROGRA2001088,Din Trecut,,The Motans,Alina Eremia,,,Global Records,100,Din Trecut,2020,186,,deezer
+ROGRA2001130,Din Trecut (Adrian Funk X OLiX,Remix,The Motans,,,,Global Records,100,Din Trecut (Adrian Funk X OLiX Remix),2020,172,,deezer
+FRX452081838,Intamplator (Adrian Funk X OLiX,Remix,The Motans,,,,Global Records,100,Intamplator (Adrian Funk X OLiX Remix),2020,177,,deezer
+ROGRA2000983,Intamplator (Arty Violin,Remix,The Motans,,,,Global Records,100,Intamplator (Arty Violin Remix),2020,240,,deezer
+FR10S2025173,Bine Indispus (Asher,Remix,The Motans,,,,Global Records,100,Bine Indispus (Asher Remix),2020,284,,deezer
+FR10S2025174,Bine Indispus,Extended Mix,The Motans,,,,Global Records,100,Bine Indispus (Asher Remix),2020,411,,deezer
+ROGRA2000945,Bine Indispus (DJ Mate & Robert Georgescu,Remix,The Motans,,,,Global Records,100,Bine Indispus (DJ Mate & Robert Georgescu Remix),2020,216,,deezer
+ROGRA2000941,Bine Indispus (Wise,Remix,The Motans,,,,Global Records,100,Bine Indispus (Wise Remix),2020,217,,deezer
+FRX281968883,Bine Indispus (James Aki & Mike Kross,Remix,The Motans,,,,Global Records,100,Bine Indispus (James Aki & Mike Kross Remix),2020,225,,deezer
+ROGRA1900915,Bine Indispus (Softbeat,Remix,The Motans,,,,Global Records,100,Bine Indispus (Softbeat Remix),2020,210,,deezer
+ROGRA1900913,Bine Indispus (Dirty Nano,Remix,The Motans,,,,Global Records,100,Bine Indispus (Dirty Nano Remix),2019,273,,deezer
+ROGRA1900905,Bine Indispus (Adrian Funk X OLiX,Remix,The Motans,,,,Global Records,100,Bine Indispus (Adrian Funk X OLiX Remix),2019,214,,deezer
+FR96X1944467,Valuri Mari (Elemer,Remix,The Motans,,,,Global Records,100,Valuri Mari (Elemer Remix),2019,190,,deezer
+FR59R1908094,Poem (Elemer,Remix,The Motans,Irina Rimes,,,Global Records,100,Poem (Elemer Remix),2019,214,,deezer
+FR59R1906809,Poem (Arias,Remix,The Motans,Irina Rimes,,,Global Records,100,Poem (Arias Remix),2019,245,,deezer
+FR59R1903814,Poem (DJ Andi vs. The Motans),,The Motans,Irina Rimes,,,Global Records,100,Poem (DJ Andi vs. The Motans),2019,196,,deezer
+FR2X41980589,Poem (DJ Dark,Remix,The Motans,Irina Rimes,,,Global Records,100,Poem (DJ Dark Remix),2019,213,,deezer
+FR2X41944267,Invitat (Invaders,Remix,The Motans,Invaders,,,Global Records,100,Invitat (Invaders Remix),2019,153,,deezer
+ROGRA1900593,POEM,,The Motans,Irina Rimes,,,Global Records,100,POEM,2019,220,,deezer
+FR2X41919411,Ramai,,Delia;The Motans,,,,Global Records,100,Ramai,2019,208,,deezer
+FR2X41905330,Invitat (Nema Cutura,Remix,The Motans,Nema Cutura,,,Global Records,100,Invitat (Nema Cutura Remix),2019,197,,deezer
+FR10S1997303,Invitat (Zeno,Remix,The Motans,Zeno,,,Global Records,100,Invitat (Zeno Remix),2019,192,,deezer
+FR10S1996408,Invitat (DJ Criswell,Remix,The Motans,DJ Criswell,,,Global Records,100,Invitat (DJ Criswell Remix),2019,198,,deezer
+FR10S1983239,Invitat (Dirty Nano,Remix,The Motans,Dirty Nano,,,Global Records,100,Invitat (Dirty Nano Remix),2019,273,,deezer
+FR10S1916199,Saint Loneliness (Softbeat,Remix,The Motans,,,,Global Records,100,Saint Loneliness (Softbeat Remix),2019,192,,deezer
+FRX201851657,Saint Loneliness,,The Motans,Marea Neagra,,,Global Records,100,Saint Loneliness,2018,221,,deezer
+FRX201839562,Maraton (Pascal Junior,Remix,The Motans;PASCAL,,,,Global Records,100,Maraton (Pascal Junior Remix),2018,194,,deezer
+FRX201836459,Maraton (Manda,Remix,The Motans,,,,Global Records,100,Maraton (Manda Remix),2018,188,,deezer
+FRX201833215,Maraton (Midi Culture,Remix,The Motans,,,,Global Records,100,Maraton (Midi Culture Remix),2018,225,,deezer
+FRX201835001,Maraton (Elemer,Remix,The Motans,,,,Global Records,100,Maraton (Elemer Remix),2018,195,,deezer
+FRX201812804,Maraton,,The Motans,,,,Global Records,100,Maraton,2018,239,,deezer
+FRX201800890,Înainte Să Ne Fi Născut (Ikarus,Remix,The Motans,Ikarus,,,Global Records,100,Înainte Să Ne Fi Născut (Ikarus Remix),2018,284,,deezer
+FR96X1889965,Inainte Sa Ne Fi Nascut (DJ Vianu,Remix,The Motans,DJ Vianu,,,Global Records,100,Inainte Sa Ne Fi Nascut (DJ Vianu Remix),2018,241,,deezer
+FR96X1889964,Inainte Sa Ne Fi Nascut (Tennebreck,Remix,The Motans,Tennebreck,,,Global Records,100,Inainte Sa Ne Fi Nascut (Tennebreck Remix),2018,243,,deezer
+FR96X1891415,Înainte Să Ne Fi Născut (Asher,Remix,The Motans,Asher,,,Global Records,100,Înainte Să Ne Fi Născut (Asher Remix),2018,315,,deezer
+FR96X1891646,Inainte Sa Ne Fi Nascut (Pascal Junior,Remix,The Motans,PASCAL,,,Global Records,100,Inainte Sa Ne Fi Nascut (Pascal Junior Remix),2018,192,,deezer
+FR96X1889962,Inainte Sa Ne Fi Nascut (Moving Elements & DJ Jonnessey,Remix,The Motans,Moving Elements;DJ Jonnessey,,,Global Records,100,Inainte Sa Ne Fi Nascut (Moving Elements & DJ Jonnessey Remix),2018,220,,deezer
+FR96X1876553,Inainte Sa Ne Fi Nascut (Dirty Nano,Remix,The Motans,Dirty Nano,,,Global Records,100,Inainte Sa Ne Fi Nascut (Dirty Nano Remix),2018,342,,deezer
+FR96X1850617,Înainte Să Ne Fi Născut,,The Motans,,,,Global Records,100,Înainte Să Ne Fi Născut,2018,240,,deezer
+FR59R1839822,Jackpot (Moving Elements & DJ Jonnessey,Remix,The Motans,Moving Elements;DJ Jonnessey,,,Global Records,100,Jackpot (Moving Elements & DJ Jonnessey Remix),2018,268,,deezer
+FR2X41862715,Mr. Tort,,The Motans,,,,Global Records,100,Mr. Tort,2018,250,,deezer
+FR2X41858357,Jackpot (DJ Dark & MD DJ,Remix,The Motans,Dj Dark;MD DJ,,,Global Records,100,Jackpot (DJ Dark & MD DJ Remix),2018,211,,deezer
+FR2X41845253,Jackpot (Dirty Nano Extended,Remix,The Motans,Dirty Nano,,,Global Records,100,Jackpot (Dirty Nano Extended Remix),2018,392,,deezer
+FR2X41830754,Jackpot (Asher,Remix,The Motans,Asher,,,Global Records,100,Jackpot (Asher Remix),2018,275,,deezer
+FR2X41828101,Jackpot (Midi Culture,Remix,The Motans,Midi Culture,,,Global Records,100,Jackpot (Midi Culture Remix),2018,251,,deezer
+FR2X41826282,Jackpot (Vladish,Remix,The Motans,Vladish,,,Global Records,100,Jackpot (Vladish Remix),2018,193,,deezer
+FR2X41810934,Jackpot (Dirty Nano,Remix,The Motans,Dirty Nano,,,Global Records,100,Jackpot (Dirty Nano Remix),2018,301,,deezer
+FR10S1897191,Jackpot,,The Motans,,,,Global Records,100,Jackpot,2018,211,,deezer
+FRX201776670,Nota De Plata (DJ Grande,Remix,The Motans,INNA;Dj Grande,,,Global Records,100,Nota De Plata (DJ Grande Remix),2017,288,,deezer
+FRX201776671,Nota De Plata (DoubleV,Remix,The Motans,INNA;DoubleV,,,Global Records,100,Nota De Plata (DoubleV Remix),2017,225,,deezer
+FRX201755651,Nota De Plata (Dirty Nano,Remix,The Motans,INNA;Dirty Nano,,,Global Records,100,Nota De Plata (Dirty Nano Remix),2017,293,,deezer
+FRX201746200,Nota De Plata (Pascal Junior,Remix,The Motans,INNA;PASCAL,,,Global Records,100,Nota De Plata (Pascal Junior Remix),2017,248,,deezer
+FRX201744575,August (Dirty Nano,Remix,The Motans,,,,Global Records,100,August (Dirty Nano Remix),2017,334,,deezer
+FRX201739355,Nota De Plata (Asher,Remix,The Motans,INNA;Asher,,,Global Records,100,Nota De Plata (Asher Remix),2017,255,,deezer
+FRX201739373,Nota De Plata (Invaders,Remix,The Motans,INNA;Invaders,,,Global Records,100,Nota De Plata (Invaders Remix),2017,214,,deezer
+FRX201727918,Nota De Plata (Afgo,Remix,The Motans,INNA,,,Global Records,100,Nota De Plata (Afgo Remix),2017,206,,deezer
+FR59R1769273,August (EagleClouds,Remix,The Motans,,,,Global Records,100,August (EagleClouds Remix),2017,246,,deezer
+FR59R1766149,August (Adrian Funk X OLiX,Remix,The Motans,,,,Global Records,100,August (Adrian Funk X OLiX Remix),2017,215,,deezer
+FR59R1750152,August (Asher,Remix,The Motans,,,,Global Records,100,August (Asher Remix),2017,254,,deezer
+FR59R1735318,August (Midi Culture,Remix,The Motans,,,,Global Records,100,August (Midi Culture Remix),2017,235,,deezer
+FR59R1735329,August (DJ Dark & MD DJ,Remix,The Motans,,,,Global Records,100,August (DJ Dark & MD DJ Remix),2017,193,,deezer
+FR59R1735316,August (Pascal Junior,Remix,The Motans,,,,Global Records,100,August (Pascal Junior Remix),2017,295,,deezer
+FR59R1727851,August (DJ U-Gin X Marco & Seba,Remix,The Motans,,,,Global Records,100,August (DJ U-Gin X Marco & Seba Remix),2017,340,,deezer
+FR10S1721125,Tu (Les Shobolans,Remix,The Motans,,,,Global Records,100,Tu (Les Shobolans Remix),2017,223,,deezer
+TCACU1612961,Versus (Dirty Nano,Remix,The Motans,,,,Global Records,100,Versus (Dirty Nano Remix),2016,305,,deezer
+TCACT1683312,Versus (Invaders,Remix,The Motans,,,,Global Records,100,Versus (Invaders Remix),2016,240,,deezer
+TCACT1678545,Versus (OT BEATZ,Remix,The Motans,,,,Global Records,100,Versus (OT BEATZ Remix),2016,192,,deezer
+TCACT1674552,Versus (SmaX,Remix,The Motans,,,,Global Records,100,Versus (SmaX Remix),2016,182,,deezer
+TCACT1674562,Versus (Studio 66,Remix,The Motans,,,,Global Records,100,Versus (Studio 66 Remix),2016,233,,deezer
+TCACT1674548,Versus (ScreeN,Remix,The Motans,,,,Global Records,100,Versus (ScreeN Remix),2016,195,,deezer
+TCACT1674531,Versus (Adrian Funk X OLiX,Remix,The Motans,,,,Global Records,100,Versus (Adrian Funk X OLiX Remix),2016,271,,deezer
+TCACT1674526,Versus (Addictive Elements,Remix,The Motans,Addictive Elements,,,Global Records,100,Versus (Addictive Elements Remix),2016,240,,deezer
+TCACT1674541,Versus (DJ George A. & Future Nation,Remix,The Motans,,,,Global Records,100,Versus (DJ George A. & Future Nation Remix),2016,304,,deezer
+ROGRA1900610,Ctrl Alt Delete,,The Motans,,,,Global Records,100,Ctrl Alt Delete,2016,217,,deezer
+ROGRA2600264,NO HATE,,Antonia,,,,Global Records,100,NO HATE,2026,163,,deezer
+ROGRA2600219,Levitate,,Gran Error;Antonia,,,,Global Records,100,Levitate,2026,134,,deezer
+ROGRA2600036,A la long,,Liviu Teodorescu;Antonia,,,,Global Records,100,A la long,2026,151,,deezer
+ROGRA2500700,S.O.S.,,Antonia;Killa Fonic,,,,Global Records,100,S.O.S.,2025,138,,deezer
+ROGRA2500641,Tiritera,,Antonia;Jenn Morel,,,,Global Records,100,Tiritera,2025,125,,deezer
+ROGRA2500582,S.O.S.,,Antonia,,,,Global Records,100,S.O.S.,2025,140,,deezer
+ROGRA2500258,De ce te uiți așa?,,Babasha;Antonia,,,,Global Records,100,De ce te uiți așa?,2025,143,,deezer
+ROGRA2400762,Nu mai am pentru tine,,Antonia;Oscar,,,,Global Records,100,Nu mai am pentru tine,2024,165,,deezer
+ROGRA2400625,Bahebek,,Faydee;Antonia,,,,Global Records,100,Bahebek,2024,133,,deezer
+ROGRA2400496,Ploi de Tequila,,Antonia,,,,Global Records,100,Ploi de Tequila,2024,146,,deezer
+ROGRA2400592,PLOI DE TEQUILA (Deny,Remix,Antonia,Deny,,,Global Records,100,PLOI DE TEQUILA (Deny Remix),2024,164,,deezer
+ROGRA2400428,Prieteni,,Antonia,,,,Global Records,100,Prieteni,2024,169,,deezer
+ROGRA2400202,Cum se împarte dragostea,,Puya;Antonia,,,,Global Records,100,Cum se împarte dragostea,2024,202,,deezer
+ROGRA2400046,Amor (Official,Remix,Antonia;DOMINO,,,,Global Records,100,Amor (Official Remix),2024,155,,deezer
+ROGRA2300717,Hasta Luego,,Antonia,,,,Global Records,100,Hasta Luego,2024,157,,deezer
+ROGRA2400174,Hasta Luego (Split & Dj Yaang,Remix,Antonia,Split;Dj Yaang,,,Global Records,100,Hasta Luego (Split & Dj Yaang Remix),2024,161,,deezer
+ROGRA2300744,Iubirea mea e cu tupeu,,Antonia,,,,Global Records,100,Iubirea mea e cu tupeu,2023,160,,deezer
+ROGRA2300668,Ping Pong,,Antonia;Rafa Pabön,,,,Global Records,100,Ping Pong,2023,146,,deezer
+ROGRA2300256,Moonlight,,Antonia;KiDi,,,,Global Records,100,Moonlight,2023,130,,deezer
+ROGRA2300377,Campionul din Tine,,Antonia;Vescan;SuperLiga,,,,Global Records,100,Campionul din Tine,2023,212,,deezer
+ROGRA2300346,Ping Pong,,Antonia,,,,Global Records,100,Ping Pong,2023,154,,deezer
+ROGRA2300222,Late Night Feelings,,Antonia,,,,Global Records,100,Late Night Feelings,2023,153,,deezer
+ROGRA2300326,Late Night Feelings (Extended,Version,Antonia,,,,Global Records,100,Late Night Feelings,2023,208,,deezer
+ROGRA2202405,Dududum,,Antonia;Florian Rus,,,,Global Records,100,Dududum,2023,165,,deezer
+ROGRA2202729,Ibiza (On Air Experience),,Antonia,,,,Global Records,100,Ibiza (On Air Experience),2022,144,,deezer
+ROGRA2202509,Ibiza,,Antonia,,,,Global Records,100,Ibiza (On Air Experience),2022,149,,deezer
+ROGRA2202730,Clap Clap (On Air Experience),,Antonia,,,,Global Records,100,Clap Clap (On Air Experience),2022,145,,deezer
+ROGRA2202374,Clap Clap,,Gran Error;Elvana Gjata;Antonia,,,,Global Records,100,Clap Clap (On Air Experience),2022,149,,deezer
+ROGRA2202805,Clap Clap (RHM,Remix,Gran Error;Elvana Gjata;Antonia,Rhm,,,Global Records,100,Clap Clap (RHM Remix),2022,140,,deezer
+ROGRA2202806,Clap Clap (DJ Trojan,Remix,Gran Error;Elvana Gjata;Antonia,DJ Trojan,,,Global Records,100,Clap Clap (DJ Trojan Remix),2022,154,,deezer
+ROGRA2202804,Clap Clap (Robbe,Remix,Gran Error;Elvana Gjata;Antonia,Robbe,,,Global Records,100,Clap Clap (Robbe Remix),2022,141,,deezer
+ROGRA2202803,Clap Clap (Arien,Remix,Gran Error;Elvana Gjata;Antonia,Arien,,,Global Records,100,Clap Clap (Arien Remix),2022,169,,deezer
+ROGRA2202383,Una Favela (Deejay Fly,Remix,Antonia;Qodës,Deejay Fly,,,Global Records / Qodes,100,Una Favela (Deejay Fly Remix),2022,177,,deezer
+ROGRA2202251,Una Favela,,Antonia;Qodës,,,,Global Records / Qodes,100,Una Favela (Deejay Fly Remix),2022,172,,deezer
+ROGRA2202459,Clap Clap,Extended,Gran Error;Elvana Gjata;Antonia,,,,Global Records,100,Clap Clap (Extended),2022,179,,deezer
+ROGRA2202373,Tranquilo Papi,,Alex Velea;Antonia,,,,Global Records,100,Tranquilo Papi,2022,121,,deezer
+ROGRA2202152,Complicated,,Arkanian;Antonia,,,,Global Records,100,Complicated,2022,173,,deezer
+ROGRA2101975,Amor,,Antonia,,,,Global Records,100,Amor,2021,204,,deezer
+ROGRA2101954,Benny Hana (Harddope,Remix,Antonia;Guilty Pleasure;Harddope,Pitt Leffer,,,Global Records,100,Benny Hana (Harddope Remix),2021,146,,deezer
+ROGRA2101974,Benny Hana (Adrian Funk X OLiX,Remix,Antonia;Pitt Leffer;Guilty Pleasure,Adrian Funk;Olix,,,Global Records,100,Benny Hana (Adrian Funk X OLiX Remix),2021,151,,deezer
+ROGRA2101883,Benny Hana,,Antonia;Pitt Leffer;Guilty Pleasure,,,,Global Records,100,Benny Hana,2021,170,,deezer
+ROGRA2101753,Take Me Somewhere,,Avalan;Antonia,,,,Global Records,100,Take Me Somewhere,2021,165,,deezer
+ROGRA2101707,I Think I Love Him,,Antonia,,,,Global Records,100,I Think I Love Him,2021,187,,deezer
+ROGRA2101764,I Think I Love Him (Kean Dysso,Remix,Antonia,KEAN DYSSO,,,Global Records,100,I Think I Love Him (Kean Dysso Remix),2021,173,,deezer
+ROGRA2101908,I Think I Love Him,Remix,Antonia;Moses;EMR3YGUL,,,,Global Records,100,I Think I Love Him (Remix),2021,145,,deezer
+ROGRA2101474,Imi Placi Tu,,Antonia,,,,Global Records,100,Imi Placi Tu,2021,190,,deezer
+ROGRA2101481,Typhoon,,Antonia;ToTo H,,,,Global Records,100,Typhoon,2021,190,,deezer
+ROGRA2101461,Dinero,,Antonia;Yoss Bones,,,,Global Records,100,Dinero,2021,151,,deezer
+ROGRA2101524,Dinero (Adrian Funk X OLiX,Remix,Antonia;Yoss Bones,Olix;Adrian Funk,,,Global Records,100,Dinero (Adrian Funk X OLiX Remix),2021,178,,deezer
+ROGRA2101538,Dinero (Chopin Beats,Remix,Antonia;Yoss Bones,Chopin Beats,,,Global Records,100,Dinero (Chopin Beats Remix),2021,154,,deezer
+ROGRA2101653,Dinero (Alex Pizzuti,Remix,Antonia;Yoss Bones,Alex Pizzuti,,,Global Records,100,Dinero (Alex Pizzuti Remix),2021,161,,deezer
+ROGRA2101731,Dinero (D'Amico & Valax,Remix,Antonia;Yoss Bones,D'Amico & Valax,,,Global Records,100,Dinero (D'Amico & Valax Remix),2021,155,,deezer
+ROGRA2101729,Dinero (TonyLaces & LUTCH,Remix,Antonia;Yoss Bones,TonyLaces;Lutch,,,Global Records,100,Dinero (TonyLaces & LUTCH Remix),2021,118,,deezer
+ROGRA2101730,Dinero (Socievole & Adalwolf,Remix,Antonia;Yoss Bones,Socievole;Adalwolf,,,Global Records,100,Dinero (Socievole & Adalwolf Remix),2021,216,,deezer
+ROGRA2101438,Taifun,,Antonia,,,,Global Records,100,Taifun,2021,188,,deezer
+ROGRA2001224,Rebound,,Antonia,,,,Global Records,100,Rebound,2020,168,,deezer
+ROGRA2001033,Como ¡Ay!,,Antonia,,,,Global Records,100,Como ¡Ay!,2020,167,,deezer
+ROGRA2001103,Como ¡ay! (Stefanescu,Remix,Antonia,,,,Global Records,100,Como ¡ay! (Stefanescu Remix),2020,166,,deezer
+ROGRA2001146,Como ¡Ay! (Andrew Maze Official & Skyshot,Remix,Antonia,Andrew Maze Official;Skyshot,,,Global Records,100,Como ¡Ay! (Andrew Maze Official & Skyshot Remix),2020,166,,deezer
+ROGRA2001141,Como ¡Ay! (Delighters & LeGround,Remix,Antonia,Delighters;LeGround,,,Global Records,100,Como ¡Ay! (Delighters & LeGround Remix),2020,190,,deezer
+ROGRA2001023,Lie I Tell Myself (Elemer,Remix,Antonia,,,,Global Records,100,Lie I Tell Myself (Elemer Remix),2020,182,,deezer
+ROGRA2001009,Muți,,Antonia,,,,Global Records,100,Muți,2020,188,,deezer
+ROGRA2000972,Lie I Tell Myself,,Antonia,,,,Global Records,100,Lie I Tell Myself,2020,179,,deezer
+ROGRA2001064,Lie I Tell Myself (SkiDropz,Remix,Antonia,,,,Global Records,100,Lie I Tell Myself (SkiDropz Remix),2020,187,,deezer
+ROGRA1900862,Touch Me,Live,Antonia,,,,Global Records,100,Touch Me (Live),2019,196,,deezer
+ROGRA1900832,Trika Trika,,Faydee;Antonia,,,,Global Records,100,Trika Trika,2019,168,,deezer
+ROGRA1900765,Touch Me (Woodchopper,Remix,Antonia,Woodchopper,,,Global Records,100,Touch Me (Woodchopper Remix),2019,228,,deezer
+ROGRA1900766,Touch Me (Woodchopper Remix,Extended,Antonia,Woodchopper,,,Global Records,100,Touch Me (Woodchopper Remix),2019,297,,deezer
+ROGRA1900747,Matame (Charming Horses,Remix,Antonia,Erik Frank;Charming Horses,,,Global Records,100,Matame (Charming Horses Remix),2019,167,,deezer
+FR2X41993848,Touch Me (Big up,Remix,Antonia,,,,Global Records,100,Touch Me (Big up Remix),2019,200,,deezer
+FR2X41976695,Touch Me,,Antonia,,,,Global Records,100,Touch Me,2019,190,,deezer
+FR2X41938738,În Oglindă,,Antonia,,,,Global Records,100,În Oglindă,2019,173,,deezer
+FR10S1971783,Matame (REALM,Remix,Antonia,Realm,,,Global Records,100,Matame (Realm Remix),2019,148,,deezer
+FR10S1954444,Matame (DJ Criswell,Remix,Antonia,Erik Frank;DJ Criswell,,,Global Records,100,Matame (DJ Criswell Remix),2019,171,,deezer
+FR10S1951115,Matame (Zeno,Remix,Antonia,Erik Frank;Zeno,,,Global Records,100,Matame (Zeno Remix),2019,193,,deezer
+FR10S1922401,Mátame (Elemer,Remix,Antonia,Elemer,,,Global Records,100,Mátame (Elemer Remix),2019,235,,deezer
+FRX201857892,Matame (Muratt Mat & Kemal Nalbant,Remix,Antonia,Erik Frank;Muratt Mat;Kemal Nalbant,,,Global Records,100,Matame (Muratt Mat & Kemal Nalbant Remix),2018,167,,deezer
+FRX201854810,Matame (Asher,Remix,Antonia,Erik Frank;Asher,,,Global Records,100,Matame (Asher Remix),2018,198,,deezer
+FR96X1891753,Matame,,Antonia,Erik Frank,,,Global Records,100,Matame,2018,174,,deezer
+FR2X41869768,Hotel Lounge,,Antonia,,,,Global Records,100,Hotel Lounge,2018,176,,deezer
+FR10S1867431,Tango,,Antonia,,,,Global Records,100,Tango,2018,212,,deezer
+FR10S1803262,Adio,,Antonia,Connect-R,,,Global Records,100,Adio,2018,258,,deezer
+FRX201737521,Amya,,Antonia,,,,Global Records,100,Amya,2017,229,,deezer
+FR59R1761940,Iubirea Mea,,Antonia,,,,Global Records,100,Iubirea Mea,2017,203,,deezer
+FR10S1721133,Dor De Tine,,Antonia,,,,Global Records,100,Dor De Tine,2017,210,,deezer
+TCACS1619767,Get up and Dance,,Antonia,Achi,,,Global Records,100,Get up and Dance,2016,196,,deezer
+FR10S1793469,Suna-Ma,,Antonia,Carla's Dreams,,,Global Records,100,Suna-Ma,2017,219,,deezer
+TCACN1689780,Vorbeste Lumea,,Antonia,,,,Global Records,100,Vorbeste Lumea,2016,184,,deezer
+TCACM1627195,Gresesc,,Antonia,,,,Global Records,100,Gresesc,2016,208,,deezer
+ROGRA1900795,Printre Cuvinte,,Alina Eremia,,,,Global Records,100,Déjà Vu,2021,168,,deezer
+ROGRA2000921,Aripi De Vis,,Alina Eremia,,,,Global Records,100,Déjà Vu,2021,197,,deezer
+ROGRA2101585,Gândurile Mele,,Alina Eremia,,,,Global Records,100,Déjà Vu,2021,182,,deezer
+ROGRA2001261,Noi,,Alina Eremia,,,,Global Records,100,Déjà Vu,2021,183,,deezer
+ROGRA2101569,Dependența Mea,,Alina Eremia,,,,Global Records,100,Déjà Vu,2021,183,,deezer
+ROGRA2101586,Interludiu,,Alina Eremia,,,,Global Records,100,Déjà Vu,2021,87,,deezer
+ROGRA2101588,Déjà Vu,,Alina Eremia;Nane,,,,Global Records,100,Déjà Vu,2021,159,,deezer
+ROGRA2000995,Brb,,Alina Eremia;Nane,,,,Global Records,100,Déjà Vu,2021,161,,deezer
+ROGRA2101590,Bipolară,,Alina Eremia,,,,Global Records,100,Déjà Vu,2021,180,,deezer
+ROGRA2101591,Arde,,Alina Eremia,,,,Global Records,100,Déjà Vu,2021,166,,deezer
+ROGRA2101592,Benzina,,Alina Eremia,,,,Global Records,100,Déjà Vu,2021,171,,deezer
+ROGRA2600444,Nonstop,,Alina Eremia;Alex Velea,,,,Global Records,100,Genul ăla,2026,145,,deezer
+ROGRA2600443,OMG,,Alina Eremia,,,,Global Records,100,Genul ăla,2026,177,,deezer
+ROGRA2600260,Genul ăla,,Alina Eremia;Puya,,,,Global Records,100,Genul ăla,2026,154,,deezer
+ROGRA2600445,Șefa ta (Let's Do It),,Alina Eremia,,,,Global Records,100,Genul ăla,2026,161,,deezer
+ROGRA2600446,Îți pare rău,,Alina Eremia,,,,Global Records,100,Genul ăla,2026,150,,deezer
+ROGRA2400710,Tricoul,,Alina Eremia,,,,Global Records,100,Antifragil,2024,153,,deezer
+ROGRA2400711,Să mai încercăm o dată,,Alina Eremia,,,,Global Records,100,Antifragil,2024,181,,deezer
+ROGRA2400712,În amintirea noastră,,Alina Eremia,,,,Global Records,100,Antifragil,2024,146,,deezer
+ROGRA2400713,Ține-mi secretele,,Alina Eremia,,,,Global Records,100,Antifragil,2024,203,,deezer
+ROGRA2400714,De ce,,Alina Eremia,,,,Global Records,100,Antifragil,2024,176,,deezer
+ROGRA2400715,Dacă vrei să traiești frumos,,Alina Eremia,,,,Global Records,100,Antifragil,2024,166,,deezer
+ROGRA2300200,Ultimul nivel,,Alina Eremia;Aerozen,,,,Global Records,100,"OH, NO!",2023,171,,deezer
+ROGRA2300230,Spune-mi,,Alina Eremia;Stefan Costea,,,,Global Records,100,"OH, NO!",2023,141,,deezer
+ROGRA2300231,"Oh, no!",,Alina Eremia,,,,Global Records,100,"OH, NO!",2023,159,,deezer
+ROGRA2300232,Rendez-vous,,Alina Eremia,,,,Global Records,100,"OH, NO!",2023,166,,deezer
+ROGRA2202679,Sweat,,Alina Eremia;Arem Ozguc;Arman Aydin,,,,Global Records,100,Metamorphosis,2023,162,,deezer
+ROGRA2202737,Party Song,,Alina Eremia;Ilkan Gunuc,,,,Global Records,100,Metamorphosis,2023,166,,deezer
+ROGRA2202836,Maserati,,Alina Eremia,,,,Global Records,100,Metamorphosis,2023,144,,deezer
+ROGRA2202834,Party In My Head,,Alina Eremia;Sak Noel,,,,Global Records,100,Metamorphosis,2023,151,,deezer
+ROGRA2202835,Burning Red,,Alina Eremia,,,,Global Records,100,Metamorphosis,2023,150,,deezer
+ROGRA2101938,Dependența Mea (Live Session),,Alina Eremia,,,,Global Records,100,Deja Vu (Live Session),2021,191,,deezer
+ROGRA2101745,Gândurile Mele (Live Session),,Alina Eremia,,,,Global Records,100,Deja Vu (Live Session),2021,202,,deezer
+ROGRA2101872,Arde (Live Session),,Alina Eremia,,,,Global Records,100,Deja Vu (Live Session),2021,184,,deezer
+ROGRA2101780,Benzina (Live Session),,Alina Eremia,,,,Global Records,100,Deja Vu (Live Session),2021,215,,deezer
+ROGRA2101939,Bipolară (Live Session),,Alina Eremia,,,,Global Records,100,Deja Vu (Live Session),2021,232,,deezer
+ROGRA2001420,Din Trecut,Live,Alina Eremia;The Motans,,,,Global Records,100,Show Must Go On (Live),2021,206,,deezer
+ROGRA2001421,Noi,Live,Alina Eremia,,,,Global Records,100,Show Must Go On (Live),2021,216,,deezer
+ROGRA2001422,BRB,Live,Alina Eremia;Nane,,,,Global Records,100,Show Must Go On (Live),2021,242,,deezer
+ROGRA2001423,Déjà Vu,Live,Alina Eremia;Nane,,,,Global Records,100,Show Must Go On (Live),2021,164,,deezer
+ROGRA2600571,Paradise (Steve N,Remix,"Andrew Dûm;Alina Eremia;Café del Mundo ",Steve N,,,Global Records,100,Paradise (Steve N Remix),2026,333,,deezer
+ROGRA2600434,Nobody,,SICKOTOY;Alina Eremia,,,,Global Records,100,Nobody,2026,162,,deezer
+ROGRA2600327,Closure,,Alina Eremia;Elvana Gjata,,,,Global Records,100,Closure,2026,167,,deezer
+ROGRA2600023,Dacă mai vrei,,Alina Eremia,,,,Global Records,100,Dacă mai vrei,2026,170,,deezer
+ROGRA2500784,Noapte Albă,,Alina Eremia,,,,Global Records,100,Noapte Albă,2025,136,,deezer
+ROGRA2500730,Aud (Remix By Deny),,Alina Eremia,Mihail;Deny,,,Global Records,100,Aud (Remix By Deny),2025,219,,deezer
+ROGRA2500632,Aud,,Alina Eremia;Mihail,,,,Global Records,100,Aud,2025,222,,deezer
+ROGRA2500552,Multe veri,,Alina Eremia,,,,Global Records,100,Multe veri,2025,152,,deezer
+ROGRA2500498,Tengo,,Alina Eremia,,,,Global Records,100,Tengo,2025,177,,deezer
+ROGRA2500484,A fost mai simplu să pleci (Piano,Version,Alina Eremia,,,,Global Records,100,A fost mai simplu să pleci (Piano Version),2025,157,,deezer
+ROGRA2500436,A fost mai simplu să pleci,,Alina Eremia,,,,Global Records,100,A fost mai simplu să pleci,2025,160,,deezer
+ROGRA2500325,De nu-mi dai iubirea ta,,DOMINO;Alina Eremia,,,,Global Records,100,De nu-mi dai iubirea ta,2025,189,,deezer
+ROGRA2500031,Am ales,,Alina Eremia;Killa Fonic,,,,Global Records,100,Am ales,2025,196,,deezer
+ROGRA2400621,Dacă ar fi pentru o zi (Orchestral,Version,Alina Eremia,,,,Global Records,100,Dacă ar fi pentru o zi (Orchestral Version),2024,161,,deezer
+ROGRA2400655,Dacă ar fi pentru o zi,Radio Edit,Alina Eremia,,,,Global Records,100,Dacă ar fi pentru o zi (Radio Edit),2024,173,,deezer
+ROGRA2400709,Daca ar fi pentru o zi,Remix,Alina Eremia;Albwho,,,,Global Records,100,Daca ar fi pentru o zi (Remix),2024,175,,deezer
+ROGRA2400568,CUM MĂ,,Alina Eremia;nouă unșpe,,,,Global Records,100,RADICAL DIN NOI,2024,160,,deezer
+ROGRA2400569,PAPARAZZI,,Alina Eremia;nouă unșpe,,,,Global Records,100,RADICAL DIN NOI,2024,174,,deezer
+ROGRA2400570,CEVA GEN,,Alina Eremia;nouă unșpe,,,,Global Records,100,RADICAL DIN NOI,2024,172,,deezer
+ROGRA2400397,ADN,,Alina Eremia;David Ciente,,,,Global Records,100,ADN,2024,182,,deezer
+ROGRA2400349,Gura ta,,Alina Eremia,,,,Global Records,100,Gura ta,2024,165,,deezer
+ROGRA2400507,Gura Ta (Alex Ercan,Remix,Alina Eremia,Alex Ercan,,,Global Records,100,Gura Ta (Alex Ercan Remix),2024,168,,deezer
+ROGRS2400278,Gura ta (Sped Up),,Fstr;Alina Eremia,,,,Global Records,100,Gura ta (Sped Up),2024,138,,deezer
+ROGRA2400212,Paradise,,"Andrew Dûm;Alina Eremia;Café del Mundo ",,,,Global Records,100,Paradise (Una Mattina),2024,334,,deezer
+ROGRA2400222,Paradise,Radio Edit,"Andrew Dûm;Alina Eremia;Café del Mundo ",,,,Global Records,100,Paradise (Una Mattina),2024,179,,deezer
+ROGRA2300745,Dans,,Alina Eremia,,,,Global Records,100,Dans,2023,158,,deezer
+ROGRA2300640,Nu te mai aștept,,Alina Eremia,,,,Global Records,100,Nu te mai aștept,2023,180,,deezer
+ROGRA2300748,Nu te mai aștept,Radio Edit,Alina Eremia,,,,Global Records,100,Nu te mai aștept (Radio Edit),2023,177,,deezer
+ROGRA2300747,Nu te mai aștept (Chopin,Remix,Alina Eremia,Frédéric Chopin,,,Global Records,100,Nu te mai aștept (Chopin Remix),2023,168,,deezer
+ROGRA2300724,Nu te mai aștept (Split X DJ Yaang,Remix,Alina Eremia,Split;Dj Yaang,,,Global Records,100,Nu te mai aștept (Split X DJ Yaang Remix),2023,198,,deezer
+ROGRA2300518,Cu voce tare,,Alina Eremia,,,,Global Records,100,Cu voce tare,2023,217,,deezer
+ROGRA2300465,Privirea ta,,DJ Project;Alina Eremia,,,,Global Records,100,Privirea ta,2023,218,,deezer
+ROGRA2300178,"Cine-i focul, cine-i apa",,Alina Eremia,,,,Global Records,100,"Cine-i focul, cine-i apa",2023,184,,deezer
+ROGRA2300165,Party In My Head (VIP,Remix,Alina Eremia;Sak Noel,,,,Global Records,100,Party In My Head (VIP Remix),2023,149,,deezer
+ROGRA2300126,"Strânge-mă in brațe, Mama",,Bianca Dragomir;Alina Eremia,,,,Global Records,100,"Strânge-mă in brațe, Mama",2023,206,,deezer
+ROGRA2300098,Ai fost (Victor Biliac,Remix,Alina Eremia;Mario,Victor Biliac,,,Global Records,100,Ai fost (Victor Biliac Remix),2023,170,,deezer
+ROGRA2202832,Ai fost,,Alina Eremia;Mario,,,,Global Records,100,Ai fost,2023,198,,deezer
+ROGRA2300164,Ai fost (Thrace,Remix,Alina Eremia;Mario,,,,Global Records,100,Ai fost (Thrace Remix),2023,176,,deezer
+ROGRA2300187,Ai fost (Aqquanox & Cristi Nitzu,Remix,Alina Eremia;Mario,Cristi Nitzu;AQQUANOX,,,Global Records,100,Ai fost (Aqquanox & Cristi Nitzu Remix),2023,179,,deezer
+ROGRA2300116,Party In My Head (Onur Betin & Mert Hakan,Remix,Alina Eremia;Sak Noel,Onur Betin,,,Global Records,100,Party In My Head (Onur Betin & Mert Hakan Remix),2023,154,,deezer
+ROGRA2202525,Umeri de piatră,,Alina Eremia;Oscar,,,,Global Records,100,Umeri de piatră,2022,203,,deezer
+ROGRA2202349,Supertare,,Alina Eremia;Connect-R,,,,Global Records,100,Supertare,2022,184,,deezer
+ROGRA2202449,Supertare (Qodës & Cristi Nitzu,Remix,Alina Eremia;Connect-R,Qodës;Cristi Niztu,,,Global Records,100,Supertare (Qodës & Cristi Nitzu Remix),2022,200,,deezer
+ROGRA2202467,Supertare (Elemer x Adrian C,Remix,Alina Eremia;Connect-R,Elemer;Adrian C,,,Global Records,100,Supertare (Elemer x Adrian C Remix),2022,214,,deezer
+ROGRA2202473,Supertare (Mihai V,Remix,Alina Eremia;Connect-R,Mihai V,,,Global Records,100,Supertare (Mihai V Remix),2022,271,,deezer
+ROGRA2202469,Supertare (Split X Dj Yaang,Remix,Alina Eremia;Connect-R,Split;Dj Yaang,,,Global Records,100,Supertare (Split X Dj Yaang Remix),2022,317,,deezer
+ROGRA2202497,Supertare (Speed-Up,Version,Connect-R;Alina Eremia,,,,Global Records,100,Supertare (Speed-up Version),2022,153,,deezer
+ROGRA2202291,Ce-ar spune sufletul (Piano Session),,Alina Eremia,,,,Global Records,100,Piano Session,2022,181,,deezer
+ROGRA2202295,Arată-mi (Piano Session),,Alina Eremia,,,,Global Records,100,Piano Session,2022,172,,deezer
+ROGRA2202293,Cum mă țineai (Piano Session),,Alina Eremia,,,,Global Records,100,Piano Session,2022,208,,deezer
+ROGRA2202292,Cum mă țineai,,Alina Eremia,,,,Global Records,100,Cum mă țineai,2022,198,,deezer
+ROGRA2202294,Arată-mi,,Alina Eremia,,,,Global Records,100,Arată-mi,2022,175,,deezer
+ROGRA2202290,Ce-ar spune sufletul,,Alina Eremia,,,,Global Records,100,Ce-ar spune sufletul,2022,200,,deezer
+ROGRA2202249,Just Saying,,Alina Eremia,,,,Global Records,100,Just Saying,2022,172,,deezer
+ROGRA2202203,20:29,,Alina Eremia,,,,Global Records,100,20:29,2022,227,,deezer
+ROGRA2102011,Pune-mă la loc,,Alina Eremia,,,,Global Records,100,Pune-mă la loc,2021,182,,deezer
+ROGRA2101944,Red Lights,,Alina Eremia;C-BooL,,,,Global Records,100,Red Lights,2021,194,,deezer
+ROGRA2101953,Cerul roșu,Remix,Dirty Nano;Alina Eremia,,,,Global Records,100,Cerul roșu (Remix),2021,200,,deezer
+ROGRA2101879,Cerul Roşu,,Alina Eremia,,,,Global Records,100,Cerul Roşu,2021,193,,deezer
+ROGRA2101962,Cerul Roșu (Adrian Funk x OLiX,Remix,Alina Eremia,Adrian Funk;Olix,,,Global Records,100,Cerul Roșu (Adrian Funk x OLiX Remix),2021,196,,deezer
+ROGRA2102100,Cerul roşu,Remix,Alina Eremia;C-BooL,,,,Global Records,100,Cerul roşu (Remix),2021,194,,deezer
+ROGRA2102088,Cerul roșu (Live Session),,Alina Eremia,,,,Global Records,100,Cerul roșu (Live Session),2021,163,,deezer
+ROGRA2101645,Dependența Mea (Dj Dark & Mentol,Remix,Alina Eremia,Dj Dark;Mentol,,,Global Records,100,Dependența Mea (Dj Dark & Mentol Remix),2021,171,,deezer
+ROGRA2101650,Dependența Mea (MoonSound & Cristi Nitzu,Remix,Alina Eremia,Moonsound;Cristi Nitzu,,,Global Records,100,Dependența Mea (MoonSound & Cristi Nitzu Remix),2021,158,,deezer
+ROGRA2101651,Dependența Mea (Alex Mako,Remix,Alina Eremia,Alex Mako,,,Global Records,100,Dependența Mea (Alex Mako Remix),2021,208,,deezer
+ROGRA2101652,Dependența Mea (Asproiu,Remix,Alina Eremia,Asproiu,,,Global Records,100,Dependența Mea (Asproiu Remix),2021,198,,deezer
+ROGRA2001342,Sa Fii Fericit,,Alina Eremia,,,,Global Records,100,Sa Fii Fericit,2020,162,,deezer
+ROGRA2001415,Să Fii Fericit,Remix,Alina Eremia;PASCAL,,,,Global Records,100,Să Fii Fericit (Remix),2020,150,,deezer
+ROGRA2101454,Sa Fii Fericit (Beni Barath,Remix,Alina Eremia,Beni Barath,,,Global Records,100,Sa Fii Fericit (Beni Barath Remix),2020,146,,deezer
+ROGRA2001290,Noi (Domino,Remix,Alina Eremia,DOMINO,,,Global Records,100,Noi (Domino Remix),2020,163,,deezer
+ROGRA2001321,Noi (Adrian Funk x OLiX,Remix,Alina Eremia,Adrian Funk;Olix,,,Global Records,100,Noi (Adrian Funk x OLiX Remix),2020,207,,deezer
+ROGRA2001313,Noi,Acoustic Version,Alina Eremia,,,,Global Records,100,Noi (Acoustic Version),2020,201,,deezer
+ROGRA2001314,Noi,Live Version,Alina Eremia,,,,Global Records,100,Noi (Live Version),2020,221,,deezer
+ROGRA2001341,Noi (Mihai V,Remix,Alina Eremia,Mihai V,,,Global Records,100,Noi (Mihai V Remix),2020,226,,deezer
+ROGRA2001387,Noi (Deejay Killer,Remix,Alina Eremia,Deejay Killer,,,Global Records,100,Noi (Deejay Killer Remix),2020,169,,deezer
+ROGRA2001428,Noi (PAX Paradise Auxiliary,Remix,Alina Eremia,PAX Paradise Auxiliary,,,Global Records,100,Noi (PAX Paradise Auxiliary Remix),2020,177,,deezer
+ROGRA2001034,Aripi De Vis,,Dirty Nano;Alina Eremia,,,,Global Records,100,Aripi De Vis,2020,290,,deezer
+ROGRA2001060,BRB (Elemer,Remix,Alina Eremia;Nane,,,,Global Records,100,BRB (Elemer Remix),2020,148,,deezer
+ROGRA2001087,BRB (Adrian Funk X OLiX,Remix,Alina Eremia,Nane,,,Global Records,100,BRB (Adrian Funk X OLiX Remix),2020,148,,deezer
+ROGRA2000973,Aripi De Vis,Live,Alina Eremia,,,,Global Records,100,Aripi De Vis (Live),2020,245,,deezer
+ROGRA2000955,Foi De Adio (Arty Violin,Remix,Alina Eremia,,,,Global Records,100,Foi De Adio (Arty Violin Remix),2020,203,,deezer
+ROGRA2000953,Aripi De Vis (Asproiu,Remix,Alina Eremia,,,,Global Records,100,Aripi De Vis (Asproiu Remix),2020,210,,deezer
+ROGRA2000939,Aripi De Vis (Deejay Killer & Koss,Remix,Alina Eremia,,,,Global Records,100,Aripi De Vis (Deejay Killer & Koss Remix),2020,217,,deezer
+ROGRA2000937,Aripi De Vis (Manda,Remix,Alina Eremia,,,,Global Records,100,Aripi De Vis (Manda Remix),2020,206,,deezer
+ROGRA2000920,Foi De Adio (Koss,Remix,Alina Eremia,,,,Global Records,100,Foi De Adio (Koss Remix),2020,188,,deezer
+ROGRA1900896,3 Luni,,Alina Eremia,,,,Global Records,100,3 Luni,2019,202,,deezer
+ROGRA1900895,Foi De Adio,,Alina Eremia,,,,Global Records,100,Foi De Adio,2019,154,,deezer
+ROGRA1900861,De Sticla,Live,Alina Eremia,,,,Global Records,100,De Sticla (Live),2019,198,,deezer
+FR96X1991289,Printre Cuvinte (Asproiu,Remix,Alina Eremia,,,,Global Records,100,Printre Cuvinte (Asproiu Remix),2019,197,,deezer
+ROGRA1900823,Printre Cuvinte (Manda,Remix,Alina Eremia,,,,Global Records,100,Printre Cuvinte (Manda Remix),2019,166,,deezer
+FR96X1968371,Printre Cuvinte (Manda Remix,Extended Mix,Alina Eremia,,,,Global Records,100,Printre Cuvinte (Manda Remix),2019,227,,deezer
+ROGRA1900812,Anotimpuri,,Alina Eremia,,,,Global Records,100,Anotimpuri,2019,189,,deezer
+ROGRV1900642,Dragoste Nu-I,,Alina Eremia,,,,Global Records,100,Dragoste Nu-I,2019,190,,deezer
+FR2X41944266,De Sticla (Arty Violin,Remix,Alina Eremia,,,,Global Records,100,De Sticla (Arty Violin Remix),2019,193,,deezer
+FR2X41944268,De Sticla (Felea Emanuel,Remix,Alina Eremia,,,,Global Records,100,De Sticla (Felea Emanuel Remix),2019,317,,deezer
+FR2X41941553,De Sticla (DJ Criswell,Remix,Alina Eremia,,,,Global Records,100,De Sticla (DJ Criswell Remix),2019,213,,deezer
+ROGRA1900588,De Sticla,,Alina Eremia,,,,Global Records,100,De Sticla,2019,196,,deezer
+FR10S1849018,Doar Noi,,Alina Eremia,Mark Stam,,,Global Records,100,Doar Noi,2018,255,,deezer
+ROGRA2500128,Thoughts,,Minelli,,,,Global Records,100,Mixed Feelings (Bonus Track Edition),2026,88,,deezer
+ROGRA2500129,Bus Station,,Minelli,,,,Global Records,100,Mixed Feelings (Bonus Track Edition),2026,145,,deezer
+ROGRA2500130,Over 'n Over,,Minelli,,,,Global Records,100,Mixed Feelings (Bonus Track Edition),2026,177,,deezer
+ROGRA2400133,Bug a Boo,,Minelli,,,,Global Records,100,Mixed Feelings (Bonus Track Edition),2026,204,,deezer
+ROGRA2500131,Alien,,Minelli;Tobi Ibitoye,,,,Global Records,100,Mixed Feelings (Bonus Track Edition),2026,163,,deezer
+ROGRA2500646,Bubblegum,,Minelli,,,,Global Records,100,Mixed Feelings (Bonus Track Edition),2026,152,,deezer
+ROGRA2500018,Disturbia,,Minelli;R. City,,,,Global Records,100,Mixed Feelings (Bonus Track Edition),2026,137,,deezer
+ROGRA2600016,Azucar,,Minelli;Jul;Busta Rhymes,,,,Global Records,100,Mixed Feelings (Bonus Track Edition),2026,206,,deezer
+ROGRA2400520,RiTiTi,,Minelli;Guaynaa,,,,Global Records,100,Mixed Feelings (Bonus Track Edition),2026,139,,deezer
+ROGRA2500649,Jolie,,Minelli,,,,Global Records,100,Mixed Feelings (Bonus Track Edition),2026,188,,deezer
+ROGRA2500647,Papito,,Minelli;Natan & Shander,,,,Global Records,100,Mixed Feelings (Bonus Track Edition),2026,182,,deezer
+ROGRA2500648,2 Criminals,,Minelli,,,,Global Records,100,Mixed Feelings (Bonus Track Edition),2026,152,,deezer
+ROGRA2500132,Mixed Feelings,,Minelli,,,,Global Records,100,Mixed Feelings (Bonus Track Edition),2026,137,,deezer
+ROGRA2600017,Azucar,,Minelli;Summer Cem;Busta Rhymes,,,,Global Records,100,Mixed Feelings (Bonus Track Edition),2026,206,,deezer
+ROGRA2600018,Bubblegum,,Minelli;C-Red,,,,Global Records,100,Mixed Feelings (Bonus Track Edition),2026,172,,deezer
+ROGRA2600019,Bus Station (Reman Afro Flip),,Minelli;ReMan,,,,Global Records,100,Mixed Feelings (Bonus Track Edition),2026,175,,deezer
+ROGRA2500645,Azucar,,Minelli;Busta Rhymes,,,,Global Records,100,Mixed Feelings (Bonus Track Edition),2026,141,,deezer
+ROGRA2600020,Alien (Mentol Flip),,Minelli;Tobi Ibitoye;Mentol,,,,Global Records,100,Mixed Feelings (Bonus Track Edition),2026,163,,deezer
+ROGRA2600021,Bus Station (DJ Remo,Remix,Minelli;DJ Remo,,,,Global Records,100,Mixed Feelings (Bonus Track Edition),2026,160,,deezer
+ROGRA2600022,Bus Station (Sterbinszky X Mynea Flip),,Minelli;Sterbinszky;Mynea,,,,Global Records,100,Mixed Feelings (Bonus Track Edition),2026,140,,deezer
+ROGRA2300021,Silver & Gold,,Minelli,,,,Global Records,100,Silver & Gold - Chapter II,2023,160,,deezer
+ROGRA2300022,Maracatu,,Minelli,,,,Global Records,100,Silver & Gold - Chapter II,2023,144,,deezer
+ROGRA2300020,Think About U,,Minelli;SICKOTOY,,,,Global Records,100,Silver & Gold - Chapter II,2023,170,,deezer
+ROGRA2300023,Crazy,,Minelli,,,,Global Records,100,Silver & Gold - Chapter II,2023,166,,deezer
+ROGRA2300024,Tonight,,Minelli,,,,Global Records,100,Silver & Gold - Chapter II,2023,150,,deezer
+ROGRA2300025,Drinks on MI,,Minelli,,,,Global Records,100,Silver & Gold - Chapter II,2023,161,,deezer
+ROGRA2300026,Stay Awake,,Minelli,,,,Global Records,100,Silver & Gold - Chapter II,2023,145,,deezer
+ROGRA2300027,Vitamin U,,Minelli,,,,Global Records,100,Silver & Gold - Chapter II,2023,129,,deezer
+ROGRA2202676,Could Be Something,,Minelli,,,,Global Records,100,Silver & Gold - Chapter II,2023,153,,deezer
+ROGRA2300028,Routine,,Minelli,,,,Global Records,100,Silver & Gold - Chapter II,2023,148,,deezer
+ROGRA2300029,Memories,,Minelli,,,,Global Records,100,Silver & Gold - Chapter II,2023,149,,deezer
+ROGRA2202311,Deep Sea,,R3HAB;Minelli,,,,Global Records,100,Silver & Gold - Chapter II,2023,155,,deezer
+ROGRA2300030,Don't U Worry,,Minelli;Gran Error,,,,Global Records,100,Silver & Gold - Chapter II,2023,149,,deezer
+ROGRA2300031,Kill the Lights,,Minelli,,,,Global Records,100,Silver & Gold - Chapter II,2023,175,,deezer
+ROGRA2600616,Ceruri Aurii,,Minelli;Florian Rus,,,,Global Records,100,Ceruri Aurii,2026,165,,deezer
+ROGRA2600324,Full Option,,Minelli,,,,Global Records,100,Full Option,2026,166,,deezer
+ROGRA2600230,Sun Goes Down,,Minelli,,,,Global Records,100,Sun Goes Down,2026,172,,deezer
+ROGRA2600133,Yesterday,,SICKOTOY;Minelli,,,,Global Records,100,Yesterday,2026,149,,deezer
+ROGRA2500468,Miss You More,,Minelli,,,,Global Records,100,Miss You More,2025,198,,deezer
+ROGRA2500169,I Did,,SICKOTOY;Minelli,,,,Global Records,100,I Did,2025,140,,deezer
+ROGRA2400633,Fine Wine,,Minelli,,,,Global Records,100,Fine Wine In Italy,2024,176,,deezer
+ROGRA2400634,No Therapy (Italy),,Minelli,,,,Global Records,100,Fine Wine In Italy,2024,157,,deezer
+ROGRA2400383,Bug a Boo (Blackjack,Remix,Minelli,blackjack,,,Global Records,100,Bug a Boo (Blackjack Remix),2024,167,,deezer
+ROGRA2400329,Let's Dance (Volare),,Molella;Gamuel Sori;Minelli,,,,Global Records,100,Let's Dance (Volare),2024,150,,deezer
+ROGRA2400292,Bug a Boo,Remix,Minelli;Almud,,,,Global Records,100,Bug a Boo (Remix),2024,205,,deezer
+ROGRA2400295,Bug a Boo (Extended,Remix,Minelli;Almud,,,,Global Records,100,Bug a Boo (Remix),2024,295,,deezer
+ROGRA2400296,Bug a Boo (Dub Cut),,Minelli;Almud,,,,Global Records,100,Bug a Boo (Remix),2024,295,,deezer
+ROGRS2400411,Bug a Boo (Slowed),,Slow Lee;Minelli,,,,Global Records,100,Bug a Boo (Slowed),2024,227,,deezer
+ROGRA2300647,picpocpac,,Minelli,,,,Global Records,100,picpocpac,2023,198,,deezer
+ROGRA2300511,No Tears,,Minelli,,,,Global Records,100,No Tears,2023,157,,deezer
+ROGRA2300675,No Tears (Fresh Stuff,Remix,Minelli,Fresh Stuff,,,Global Records,100,No Tears (Fresh Stuff Remix),2023,176,,deezer
+ROGRA2300676,No Tears (Dirty Audio,Remix,Minelli,Dirty Audio,,,Global Records,100,No Tears (Dirty Audio Remix),2023,155,,deezer
+ROGRA2300464,All I Need,,Minelli,,,,Global Records,100,All I Need,2023,142,,deezer
+ROGRA2300349,Shurakato,,Minelli,,,,Global Records,100,Shurakato,2023,150,,deezer
+DEVX52300071,Fantasy (VIP,Remix,Ely Oaks;Minelli,,,,Global Records,100,Fantasy (VIP Remix),2023,193,,deezer
+DEVX52300035,Fantasy,,Ely Oaks;Minelli,,,,Global Records,100,Fantasy,2023,138,,deezer
+ROGRA2300188,Peligrosa,,Minelli,,,,Global Records,100,Peligrosa,2023,145,,deezer
+ROGRA2300154,Think About U (Almud,Remix,Minelli;SICKOTOY;Almud,,,,Global Records,100,Think About U (Almud Remix),2023,213,,deezer
+ROGRA2300155,Think About U (Almud Remix,Extended,Minelli;SICKOTOY;Almud,,,,Global Records,100,Think About U (Almud Remix),2023,285,,deezer
+ROGRA2202759,Chop Chop,,Gran Error;Minelli,,,,Global Records,100,Chop Chop,2022,149,,deezer
+DEXO62239580,Enchanté,,YouNotUs;Minelli;Willy William,Malik Harris,,,Global Records,100,Enchanté,2022,146,,deezer
+DEXO72206424,Enchanté,Club Mix,YouNotUs;Willy William;Minelli,Malik Harris,,,Global Records,100,Enchanté (Club Mix),2022,176,,deezer
+DEVX52200145,GET GET DOWN,,CRISPIE;Minelli,,,,Global Records,100,GET GET DOWN,2022,154,,deezer
+ROGRA2202461,Confused,,Minelli,,,,Global Records,100,Confused,2022,156,,deezer
+ROGRA2202727,MMM (Live @ Buzz House),,Minelli,,,,Global Records,100,MMM (Live @ Buzz House),2022,159,,deezer
+ROGRA2202210,MMM,,Minelli,,,,Global Records,100,MMM (Live @ Buzz House),2022,192,,deezer
+ROGRA2202310,MMM (Maesic,Remix,Minelli,Maesic,,,Global Records,100,MMM (Maesic Remix),2022,141,,deezer
+ROGRA2202139,Heart Instructions,,Minelli,,,,Global Records,100,Heart Instructions,2022,198,,deezer
+ROGRA2202671,Nothing Hurts (Live Session),,Minelli,,,,Global Records,100,Nothing Hurts (Live Session),2021,196,,deezer
+ROGRA2101935,Nothing Hurts,,Minelli,,,,Global Records,100,Nothing Hurts (Live Session),2021,154,,deezer
+ROGRA2102060,Nothing Hurts (Kean Dysso,Remix,Minelli,KEAN DYSSO,,,Global Records,100,Nothing Hurts (Kean Dysso Remix),2021,173,,deezer
+ROGRA2102077,Nothing Hurts (Yves V,Remix,Minelli,Yves V Remix,,,Global Records,100,Nothing Hurts (Yves V Remix),2021,129,,deezer
+ROGRA2101471,Rampampam,,Minelli,,,,Global Records,100,Rampampam,2021,200,,deezer
+ROGRA2101577,Rampampam (Robert Cristian,Remix,Minelli,Robert Cristian,,,Global Records,100,Rampampam (Robert Cristian Remix),2021,180,,deezer
+ROGRA2101582,Rampampam (Vadim Adamov & Hardphol,Remix,Minelli,Vadim Adamov;Hardphol,,,Global Records,100,Rampampam (Vadim Adamov & Hardphol Remix),2021,217,,deezer
+ROGRA2101602,Rampampam (Filatov & Karas,Remix,Minelli,Filatov & Karas,,,Global Records,100,Rampampam (Remixes),2021,152,,deezer
+ROGRA2101638,Rampampam (Kean Dysso,Remix,Minelli,KEAN DYSSO,,,Global Records,100,Rampampam (Remixes),2021,198,,deezer
+ROGRA2101710,Rampampam (Bttn,Remix,Minelli,BTTN,,,Global Records,100,Rampampam (Remixes),2021,175,,deezer
+ROGRA2101711,Rampampam (DaWho,Remix,Minelli,DaWho,,,Global Records,100,Rampampam (Remixes),2021,197,,deezer
+ROGRA2101712,Rampampam (DJ Dark & Mentol,Remix,Minelli,DJ Dark;Mentol,,,Global Records,100,Rampampam (Remixes),2021,204,,deezer
+ROGRA2101713,Rampampam (Ferki,Remix,Minelli,Ferki,,,Global Records,100,Rampampam (Remixes),2021,190,,deezer
+ROGRA2101714,Rampampam (Get Better,Remix,Minelli,Get Better,,,Global Records,100,Rampampam (Remixes),2021,269,,deezer
+ROGRA2101715,Rampampam (Haysa G X Kazu,Remix,Minelli,Hayasa G;Kazu,,,Global Records,100,Rampampam (Remixes),2021,187,,deezer
+ROGRA2101716,Rampampam (Nalyro,Remix,Minelli,NALYRO,,,Global Records,100,Rampampam (Remixes),2021,190,,deezer
+ROGRA2101603,Rampampam (French,Version,Minelli,,,,Global Records,100,Rampampam (French Version),2021,198,,deezer
+ROGRA2001426,Have Yourself A Merry Little Christmas (Cover),,Minelli,,,,Global Records,100,Have Yourself A Merry Little Christmas (Cover),2020,173,,deezer
+ROGRA2001329,Illusion,,Minelli,,,,Global Records,100,Nostalgic Illusions,2020,172,,deezer
+ROGRA2001330,Nostalgia,,Minelli,,,,Global Records,100,Nostalgic Illusions,2020,160,,deezer
+ROGRA2101460,Illusion (Live Session),,Minelli,,,,Global Records,100,Illusion (Live Session),2020,154,,deezer
+ROGRA2101469,Nostalgia (Live Session),,Minelli,,,,Global Records,100,Nostalgia (Live Session),2020,145,,deezer
+ROGRA2001336,Discoteka (Piano,Version,Minelli,,,,Global Records,100,Discoteka (Piano Version),2020,168,,deezer
+ROGRA2001319,Discoteka,Acoustic Version,Minelli,,,,Global Records,100,Discoteka (Acoustic Version),2020,150,,deezer
+ROGRA2001025,Separated,,Minelli,,,,Global Records,100,Separated,2020,185,,deezer
+ROGRA2000935,Loca,,Minelli;Erik Frank,,,,Global Records,100,Loca,2020,159,,deezer
+ROGRA1900885,Bo$$,,Minelli,,,,Global Records,100,Bo$$,2019,167,,deezer
+ROGRA1900866,Mariola,Live,Minelli,,,,Global Records,100,Mariola (Live),2019,167,,deezer
+DEA811900457,Mariola (Leon Brooks,Remix,Minelli,Leon Brooks,,,Global Records,100,Mariola (Leon Brooks Remix),2019,160,,deezer
+FR2X41970755,Mariola (Carnival Brain,Remix,Minelli,Carnival Brain,,,Global Records,100,Mariola (Carnival Brain Remix),2019,179,,deezer
+FR2X41968860,Mariola (Alex Stavi,Remix,Minelli,Alex Stavi,,,Global Records,100,Mariola (Alex Stavi Remix),2019,207,,deezer
+FR2X41961663,Mariola (Arias,Remix,Minelli,Arias,,,Global Records,100,Mariola (Arias Remix),2019,202,,deezer
+FR2X41956065,Addicted,,SICKOTOY;Minelli,,,,Global Records,100,Addicted,2019,165,,deezer
+FR2X41950701,Mariola (Szanto Denis,Remix,Minelli,Szanto Denis,,,Global Records,100,Mariola (Szanto Denis Remix),2019,171,,deezer
+ROGRA1900565,Mariola,,Minelli,,,,Global Records,100,Mariola,2019,182,,deezer
+FR96X1898086,Haos (Dario Vega,Remix,Minelli,,,,Global Records,100,Haos (Dario Vega Remix),2018,224,,deezer
+FR96X1802573,Haos,,Minelli,,,,Global Records,100,Haos,2018,204,,deezer
+FRX201750923,My Heart,,Minelli,,,,Global Records,100,My Heart,2017,212,,deezer
+FR59R1735246,Empty Spaces,,Minelli,,,,Global Records,100,Empty Spaces,2017,203,,deezer
+ROGRA2300520,Spune-mi,,Holy Molly,,,,Global Records & Creator Records,100,Liliac,2023,187,,deezer
+ROGRA2300519,Orb pe mare,,Holy Molly,,,,Global Records & Creator Records,100,Liliac,2023,173,,deezer
+ROGRA2300521,Atac de panică,,Holy Molly,,,,Global Records & Creator Records,100,Liliac,2023,206,,deezer
+ROGRA2300522,Jumătate,,Holy Molly,,,,Global Records & Creator Records,100,Liliac,2023,185,,deezer
+ROGRA2300367,Spune-mi,,Holy Molly;Rava,,,,Global Records & Creator Records,100,Liliac,2023,187,,deezer
+RO2DY2500522,Talk To You Later,,Holy Molly,,,,Creator Records / Global Records,100,Talk To You Later,2025,176,,deezer
+ROGRA2400575,Cântă Dorul,,Holy Molly,,,,Global Records & Creator Records,100,Cântă Dorul,2024,135,,deezer
+ROGRA2400510,No Plan (Yo),,Holy Molly,,,,Global Records & Creator Records,100,No Plan (Yo),2024,175,,deezer
+ROGRA2400511,No Plan (Yo Extended,Version,Holy Molly,,,,Global Records & Creator Records,100,No Plan (Yo),2024,243,,deezer
+ROGRA2400474,12345678,,Holy Molly,,,,Global Records & Creator Records,100,12345678,2024,124,,deezer
+ROGRA2400508,12345678 (Extended,Version,Holy Molly,,,,Global Records & Creator Records,100,12345678,2024,166,,deezer
+ROGRA2400422,Lacrimi din stilou,,Holy Molly;Miss Mary,,,,Global Records & Creator Records,100,Lacrimi din stilou,2024,149,,deezer
+ROGRA2400259,Fericit,,Holy Molly;Zodier,,,,Global Records & Creator Records,100,Fericit,2024,164,,deezer
+ROGRA2400053,Favorite Song,,Holy Molly,,,,Global Records & Creator Records,100,Favorite Song,2024,153,,deezer
+ROGRA2400027,Pastila de somn (Live Session),,Holy Molly,,,,Global Records & Creator Records,100,Pastila de somn (Live Session),2024,188,,deezer
+ROGRA2300587,Pastila de somn,,Holy Molly,,,,Global Records & Creator Records,100,Pastila de somn (Live Session),2024,155,,deezer
+ROGRA2300530,Freaks In Town,,Holy Molly,,,,Global Records & Creator Records,100,Freaks In Town,2023,132,,deezer
+ROGRA2300397,Shake It,,Holy Molly;Vamero,,,,Global Records & Creator Records,100,Shake It,2023,145,,deezer
+ROGRA2300413,Totul meu,,Holy Molly;Adi Istrate,,,,Global Records & Creator Records,100,Totul meu,2023,144,,deezer
+ROGRA2300430,Totul meu,Acoustic Version,Holy Molly;Adi Istrate,,,,Global Records & Creator Records,100,Totul meu (Acoustic Version),2023,156,,deezer
+ROGRA2300347,Girls Just Wanna Have Fun,,Carine;Holy Molly,,,,Global Records & Creator Records,100,Girls Just Wanna Have Fun,2023,162,,deezer
+ROGRA2300280,Facem cum vrei tu (Albwho,Remix,Holy Molly,Albwho,,,Global Records & Creator Records,100,Facem cum vrei tu (Albwho Remix),2023,220,,deezer
+ROGRA2300287,Facem cum vrei tu (Albwho Remix,Extended,Holy Molly,Albwho,,,Global Records & Creator Records,100,Facem cum vrei tu (Albwho Remix),2023,278,,deezer
+ROGRA2300275,99 Problems (Sped-Up),,Holy Molly;Swarmz,,,,Global Records & Creator Records,100,99 Problems (Alt Versions),2023,113,,deezer
+ROGRA2300276,99 Problems (Slowed),,Holy Molly;Swarmz,,,,Global Records & Creator Records,100,99 Problems (Alt Versions),2023,151,,deezer
+ROGRA2202328,Boys oh Boys,,Holy Molly;Tribbs,,,,Global Records & Creator Records,100,Boys oh Boys,2022,138,,deezer
+ROGRA2202697,Pump It Up,,Olivia Addams;Holy Molly,,,,Global Records & Creator Records,100,Pump It Up,2022,166,,deezer
+ROGRA2202297,Sunday Night,,Holy Molly;Lizot,,,,Global Records & Creator Records,100,Sunday Night,2022,150,,deezer
+ROGRA2202384,Watch Me (Mert Hakan,Remix,Holy Molly;Mert Hakan,,,,Global Records & Creator Records,100,Watch Me (Mert Hakan Remix),2022,159,,deezer
+ROGRA2202187,Watch Me,,Holy Molly,,,,Global Records & Creator Records,100,Watch Me,2022,157,,deezer
+ROGRA2202260,Douche,,Holy Molly,,,,Global Records & Creator Records,100,Douche,2022,144,,deezer
+ROGRA2101979,Bang Bang,,Holy Molly,,,,Global Records & Creator Records,100,Bang Bang,2021,162,,deezer
+ROGRA2101934,Shot a friend,,Holy Molly,,,,Global Records & Creator Records,100,Shot a friend,2021,129,,deezer
+ROGRA2102078,Shot a Friend (Cosmo & Skoro x Lion,Remix,Holy Molly,Cosmo & Skoro;Lion,,,Global Records & Creator Records,100,Shot a Friend (Cosmo & Skoro x Lion Remix),2021,141,,deezer
+ROGRA2001412,Twinkle Twinkle,,Holy Molly,,,,Global Records & Creator Records,100,Twinkle Twinkle,2021,189,,deezer
+ROGRA2101537,Twinkle Twinkle (Live Session),,Holy Molly,,,,Global Records & Creator Records,100,Twinkle Twinkle (Live Session),2021,225,,deezer
