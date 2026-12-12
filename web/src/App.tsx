@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { NavLink, Route, Routes } from "react-router-dom";
 import { api } from "./api";
+import Background from "./components/Background";
 import Cereri from "./pages/Cereri";
 import Confirmare from "./pages/Confirmare";
 import Panou from "./pages/Panou";
@@ -45,8 +46,9 @@ export default function App() {
 
   return (
     <Ctx.Provider value={{ artist, setArtist, version, bump: () => setVersion((v) => v + 1) }}>
-      <div className="flex min-h-full flex-col">
-        <header className="bg-[radial-gradient(60%_140%_at_0%_0%,rgba(255,20,104,.07),transparent_70%),radial-gradient(60%_140%_at_100%_0%,rgba(18,240,140,.08),transparent_70%),linear-gradient(180deg,light-dark(#eceef1,#1b1f27),var(--bg))]">
+      <Background />
+      <div className="relative z-[1] flex min-h-full flex-col">
+        <header className="bg-[radial-gradient(60%_140%_at_0%_0%,rgba(255,20,104,.07),transparent_70%),radial-gradient(60%_140%_at_100%_0%,rgba(18,240,140,.08),transparent_70%),linear-gradient(180deg,light-dark(rgba(236,238,241,.85),rgba(27,31,39,.85)),transparent)]">
           <div className="mx-auto max-w-[1240px] px-5">
             <div className="flex flex-wrap items-center justify-between gap-3 py-3.5">
               <NavLink to="/" className="flex items-center" aria-label="Saveity, Panou">

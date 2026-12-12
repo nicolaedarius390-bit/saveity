@@ -106,3 +106,48 @@ select,
 textarea {
   font: inherit;
 }
+
+/* Fundalul animat „Aurora” (components/Background.tsx): două pete estompate care plutesc lent. */
+.aurora-blob {
+  position: absolute;
+  width: 55vw;
+  height: 55vw;
+  max-width: 760px;
+  max-height: 760px;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.16;
+  will-change: transform;
+}
+.aurora-pink {
+  background: var(--pink);
+  top: -18vw;
+  left: -12vw;
+  animation: aurora-drift-1 26s ease-in-out infinite alternate;
+}
+.aurora-green {
+  background: var(--neon);
+  top: -10vw;
+  right: -16vw;
+  animation: aurora-drift-2 32s ease-in-out infinite alternate;
+}
+@keyframes aurora-drift-1 {
+  to {
+    transform: translate(18vw, 14vw) scale(1.15);
+  }
+}
+@keyframes aurora-drift-2 {
+  to {
+    transform: translate(-20vw, 22vw) scale(0.9);
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .aurora-blob {
+    opacity: 0.13;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora-blob {
+    animation: none;
+  }
+}
