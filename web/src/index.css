@@ -9,10 +9,10 @@
   color-scheme: light dark;
   --bg: light-dark(#ffffff, #0e1116);
   --fg: light-dark(#111111, #eef0f3);
-  --fg-soft: light-dark(#33373f, #c9ced6);
-  --mut: light-dark(#5b616b, #9aa3ad);
-  --line-c: light-dark(#e4e6ea, #262b33);
-  --card-c: light-dark(#f6f7f9, #161a21);
+  --fg-soft: light-dark(#2a2e35, #d6dbe2);
+  --mut: light-dark(#454b54, #b4bcc6);
+  --line-c: light-dark(#cfd4db, #3a414d);
+  --card-c: light-dark(#f0f2f5, #1b2029);
   --pink: #ff1468;
   --neon: #12f08c;
   --red: light-dark(#e0105a, #ff1468);
