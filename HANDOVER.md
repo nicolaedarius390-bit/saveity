@@ -55,8 +55,9 @@ Dacă porturile 3001/5173 sunt ocupate, oprește serverul vechi: `pkill -f "npm 
 - CREDIDAM, UPFR, GVL și Gramex sunt încă oprite în `sources.json`: lipsește pagina exactă cu listele.
 - Termenul UCMR-ADA de 3 ani din `data/deadline-rules.json` e marcat „de verificat articolul exact”.
 - `package-lock.json` poate apărea modificat local doar din cauza capetelor de rând (CRLF); se poate ignora.
-- Cu 68.000 de rânduri și un catalog real de ~2.000 de piese, potrivirea fuzzy compară fiecare rând cu fiecare piesă (sute de milioane
-  de comparații). Înainte de catalogul mare trebuie prefiltrul din PLAN.md (F6): rândul și piesa au cel puțin un cuvânt comun.
+- Prefiltrul F6 e gata (`CatalogIndex` în `match.ts`): un rând se compară doar cu piesele cu care are un început de cuvânt comun
+  (3 litere) în titlu, artiști sau autori. Pe 69.000 de rânduri: 1,5 s cu catalogul real, ~45 s cu un catalog de test de 2.000 de piese
+  luate chiar din liste (cazul cel mai greu). Pe 5.000 de rânduri, aceleași potriviri ca fără prefiltru, de 30 de ori mai repede.
 - Probleme mici cunoscute: 2 rânduri-limită la ruperea de pagină (muzică de bibliotecă); „Magnat & Feoctist” e despărțit în doi artiști.
 - Sumele estimate sunt mici (~0,18 EUR pe o difuzare TV): argumentul din pitch e volumul și termenul care expiră.
 

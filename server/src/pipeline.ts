@@ -198,7 +198,7 @@ async function runMatching() {
         const row = batch.find((r) => r.id === s.id);
         if (!row) continue;
         const n = { title: s.title, artists: s.artists, featured: s.featured, version: s.version ?? undefined };
-        const [best] = bestCandidates(row, n, state.catalog);
+        const [best] = bestCandidates(row, n, state.catalog, 1, undefined, REVIEW_THRESHOLD);
         if (!best || best.score < REVIEW_THRESHOLD) continue;
         matches.push({
           id: `m_${row.id}_${best.track.id}`,

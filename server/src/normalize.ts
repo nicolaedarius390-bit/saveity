@@ -42,10 +42,14 @@ export function stripLeadingNumber(s: string): string {
 }
 
 /** Scoate eticheta de versiune din titlu: "Te Vas (A Cappella)" → { title: "Te Vas", version: "A Cappella" }. */
+const VERSION_RES = VERSION_TAGS.map((tag) => ({
+  tag,
+  re: new RegExp(`[\\s\\-–(\\[]*\\b${tag.replace(" ", "\\s*")}\\b[)\\]]*\\s*$`, "i"),
+}));
+
 export function extractVersion(title: string): { title: string; version?: string } {
   let t = title;
-  for (const tag of VERSION_TAGS) {
-    const re = new RegExp(`[\\s\\-–(\\[]*\\b${tag.replace(" ", "\\s*")}\\b[)\\]]*\\s*$`, "i");
+  for (const { tag, re } of VERSION_RES) {
     if (re.test(t)) {
       t = t.replace(re, "").trim();
       return { title: t, version: titleCase(tag) };
@@ -74,6 +78,20 @@ export function extractFeatFromTitle(title: string): { title: string; featured: 
  * Încearcă să despartă un câmp care conține și artistul și titlul ("37 Inna Te Vas A Cappella"),
  * folosind numele de artiști cunoscute din catalog. Întoarce null dacă nu găsește niciun artist la început.
  */
+/** Numele de artiști pliate o singură dată pe listă (aceeași listă e folosită pentru zeci de mii de rânduri). */
+const foldedArtists = new WeakMap<string[], { artist: string; words: number; key: string }[]>();
+function foldArtists(knownArtists: string[]) {
+  let v = foldedArtists.get(knownArtists);
+  if (!v) {
+    v = knownArtists.map((artist) => {
+      const aw = fold(artist).split(" ").filter(Boolean);
+      return { artist, words: aw.length, key: aw.join(" ") };
+    });
+    foldedArtists.set(knownArtists, v);
+  }
+  return v;
+}
+
 export function splitWithKnownArtists(
   text: string,
   knownArtists: string[],
@@ -81,12 +99,11 @@ export function splitWithKnownArtists(
   const words = stripLeadingNumber(text).trim().split(/\s+/);
   const foldedWords = words.map(fold);
   let best: { artist: string; len: number } | null = null;
-  for (const artist of knownArtists) {
-    const aw = fold(artist).split(" ").filter(Boolean);
-    if (aw.length === 0 || aw.length >= words.length) continue;
-    const prefix = foldedWords.slice(0, aw.length).join(" ");
-    if (prefix === aw.join(" ") && (!best || aw.length > best.len)) {
-      best = { artist, len: aw.length };
+  for (const { artist, words: n, key } of foldArtists(knownArtists)) {
+    if (n === 0 || n >= words.length) continue;
+    const prefix = foldedWords.slice(0, n).join(" ");
+    if (prefix === key && (!best || n > best.len)) {
+      best = { artist, len: n };
     }
   }
   if (!best) return null;

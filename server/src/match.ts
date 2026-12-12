@@ -48,10 +48,25 @@ export function isrcDistance(a?: string, b?: string): number {
   return d;
 }
 
+/** fold() cu memorie: la mii de rânduri × mii de piese, aceleași titluri și nume se pliază de milioane de ori. */
+const foldCache = new Map<string, string>();
+function f(s: string): string {
+  let v = foldCache.get(s);
+  if (v === undefined) {
+    if (foldCache.size > 500_000) foldCache.clear();
+    v = fold(s);
+    foldCache.set(s, v);
+  }
+  return v;
+}
+
+/** Sub acest titlu, scoreFuzzy plafonează orice scor sub REVIEW_THRESHOLD (vezi regulile de la final). */
+const TITLE_GATE = 0.8;
+
 /** Similaritatea titlurilor: Jaro-Winkler penalizat când lungimile diferă mult („Up” nu seamănă cu „Upm Rcal1062...”). */
 export function titleSimilarity(a: string, b: string): number {
-  const x = fold(a);
-  const y = fold(b);
+  const x = f(a);
+  const y = f(b);
   if (!x || !y) return 0;
   if (x === y) return 1;
   const ratio = Math.min(x.length, y.length) / Math.max(x.length, y.length);
@@ -59,8 +74,15 @@ export function titleSimilarity(a: string, b: string): number {
 }
 
 /** Cheia unui nume, indiferent de ordine: „Rimes Irina” = „Irina Rimes”. */
+const nameKeyCache = new Map<string, string>();
 function nameKey(s: string): string {
-  return fold(s).split(" ").filter(Boolean).sort().join(" ");
+  let v = nameKeyCache.get(s);
+  if (v === undefined) {
+    if (nameKeyCache.size > 500_000) nameKeyCache.clear();
+    v = f(s).split(" ").filter(Boolean).sort().join(" ");
+    nameKeyCache.set(s, v);
+  }
+  return v;
 }
 
 /** Autorii dintr-o listă de opere: „Sacultan Maxim / Rimes Irina | ...” → nume separate. */
@@ -91,6 +113,52 @@ function nameOverlap(rowNames: string[], trackNames: string[]): { score: number;
     }
   }
   return { score: total / names.length, matched, near };
+}
+
+/**
+ * Prefiltru (F6): cu zeci de mii de rânduri și mii de piese, nu comparăm fiecare rând cu fiecare piesă.
+ * Un rând ajunge la scorul fuzzy doar cu piesele cu care are un cuvânt comun în titlu, artiști sau autori.
+ * Cheia e începutul cuvântului (3 litere), ca greșelile de tipar de la coada cuvântului („Hutulca”/„Hutulka”) să treacă.
+ * Fără prefiltru, o potrivire pierdută ar avea nevoie de titlu ≥ 0,8 similar fără niciun cuvânt cu același început.
+ */
+const KEY_LEN = 3;
+const STOP = new Set([
+  "a", "al", "ale", "cu", "de", "din", "si", "in", "la", "pe", "pt", "un", "o",
+  "the", "of", "and", "to", "on", "my", "me", "you", "feat", "ft", "featuring", "x", "vs",
+  "remix", "edit", "mix", "version", "original", "live", "radio", "extended", "acoustic", "instrumental",
+]);
+
+export function tokenKeys(texts: (string | undefined)[]): Set<string> {
+  const keys = new Set<string>();
+  for (const t of texts) {
+    if (!t) continue;
+    for (const w of fold(t).split(" ")) {
+      if (w.length < 2 || STOP.has(w) || /^\d+$/.test(w)) continue;
+      keys.add(w.slice(0, KEY_LEN));
+    }
+  }
+  return keys;
+}
+
+export class CatalogIndex {
+  private byKey = new Map<string, Track[]>();
+  constructor(readonly catalog: Track[]) {
+    for (const t of catalog) {
+      const keys = tokenKeys([t.title, ...t.artists, ...t.featured, ...(t.writers ?? []).map((w) => w.name)]);
+      for (const k of keys) {
+        const list = this.byKey.get(k);
+        if (list) list.push(t);
+        else this.byKey.set(k, [t]);
+      }
+    }
+  }
+  /** Piesele care au cel puțin un cuvânt comun cu rândul (titlul brut îl include și pe artistul lipit). */
+  candidates(row: UnidentifiedRow, n: NormalizedText): Track[] {
+    const keys = tokenKeys([row.rawTitle, row.rawArtist, row.rawAuthor, n.title, ...n.artists, ...n.featured]);
+    const out = new Set<Track>();
+    for (const k of keys) for (const t of this.byKey.get(k) ?? []) out.add(t);
+    return [...out];
+  }
 }
 
 export interface Scored {
@@ -156,7 +224,7 @@ export function scoreFuzzy(n: NormalizedText, row: UnidentifiedRow, track: Track
   const totalW = parts.reduce((s, p) => s + p.w, 0);
   let score = parts.reduce((s, p) => s + p.w * p.v, 0) / totalW;
   // Titlul trebuie să semene oricum: aceiași artiști pe altă piesă nu înseamnă aceeași operă.
-  if (titleSim < 0.8) score = Math.min(score, REVIEW_THRESHOLD - 0.05);
+  if (titleSim < TITLE_GATE) score = Math.min(score, REVIEW_THRESHOLD - 0.05);
   // Rândul are nume, dar niciunul nu e al piesei: trece la confirmare doar cu titlul practic identic.
   if (!anyPerson && titleSim < NOBODY_TITLE_MIN) score = Math.min(score, REVIEW_THRESHOLD - 0.05);
   // O versiune diferită (Radio Edit vs original) e de obicei altă înregistrare, cu alt ISRC: decide un om.
@@ -169,6 +237,9 @@ export function bestCandidates(
   n: NormalizedText,
   catalog: Track[],
   limit = 3,
+  index?: CatalogIndex,
+  /** Scorul minim cerut. De la REVIEW_THRESHOLD în sus, piesele cu titlul sub TITLE_GATE nu mai sunt punctate deloc. */
+  minScore = REVIEW_THRESHOLD - 0.1,
 ): Scored[] {
   // Stratul 1: ISRC. Exact = sigur. Un caracter diferit = acceptat doar dacă și titlul seamănă.
   if (row.isrc) {
@@ -191,10 +262,12 @@ export function bestCandidates(
       }];
     }
   }
-  // Stratul 2: fuzzy
-  return catalog
+  // Stratul 2: fuzzy, doar pe piesele care trec de prefiltru (ISRC-ul de mai sus caută în tot catalogul)
+  const gate = minScore >= REVIEW_THRESHOLD;
+  return (index ? index.candidates(row, n) : catalog)
+    .filter((t) => !gate || titleSimilarity(n.title, t.title) >= TITLE_GATE)
     .map((t) => scoreFuzzy(n, row, t))
-    .filter((s) => s.score >= REVIEW_THRESHOLD - 0.1)
+    .filter((s) => s.score >= minScore)
     .sort((a, b) => b.score - a.score)
     .slice(0, limit);
 }
@@ -206,12 +279,13 @@ export function knownArtists(catalog: Track[]): string[] {
 /** Straturile 1 și 2. Stratul 3 (Claude) rulează după, pe potrivirile „pending” (vezi ai.ts). */
 export function matchRows(rows: UnidentifiedRow[], catalog: Track[]): { matches: Match[]; needsSplit: UnidentifiedRow[] } {
   const known = knownArtists(catalog);
+  const index = new CatalogIndex(catalog);
   const matches: Match[] = [];
   const needsSplit: UnidentifiedRow[] = [];
   for (const row of rows) {
     const n = normalizeRow(row.rawTitle, row.rawArtist, known);
     if (n.needsSplit && !row.isrc) needsSplit.push(row);
-    const [best] = bestCandidates(row, n, catalog);
+    const [best] = bestCandidates(row, n, catalog, 3, index, REVIEW_THRESHOLD);
     if (!best || best.score < REVIEW_THRESHOLD) continue;
     matches.push({
       id: `m_${row.id}_${best.track.id}`,

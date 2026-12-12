@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isrcDistance, matchRows, splitAuthors } from "../src/match.js";
+import { CatalogIndex, isrcDistance, matchRows, splitAuthors, tokenKeys } from "../src/match.js";
 import { extractVersion, fold, normalizeRow, splitArtists } from "../src/normalize.js";
 import type { Track, UnidentifiedRow } from "../src/types.js";
 
@@ -131,4 +131,33 @@ test("matchRows: titlu doar asemănător și autori străini („Dulce Drama” 
 test("splitAuthors desparte autorii pe /, |, X, &", () => {
   assert.deepEqual(splitAuthors("Sorina Ceugea X Daniela Gyorfi"), ["Sorina Ceugea", "Daniela Gyorfi"]);
   assert.deepEqual(splitAuthors("Sacultan Maxim / Rimes Irina | Rimes Irina"), ["Sacultan Maxim", "Rimes Irina"]);
+});
+
+// Prefiltrul F6: rândul se compară doar cu piesele cu care are un început de cuvânt comun.
+
+test("tokenKeys: începutul cuvintelor, fără cuvinte de legătură și numere", () => {
+  assert.deepEqual([...tokenKeys(["Te Vas (Radio Edit)", "INNA feat. Sean Paul"])].sort(), ["inn", "pau", "sea", "te", "vas"]);
+  assert.deepEqual([...tokenKeys(["5 Chiperi"])], ["chi"]);
+});
+
+test("CatalogIndex: greșeala de la coada cuvântului trece, piesele fără nimic comun nu", () => {
+  const idx = new CatalogIndex(works);
+  const ids = (r: UnidentifiedRow) => idx.candidates(r, normalizeRow(r.rawTitle, r.rawArtist, [])).map((t) => t.id).sort();
+  assert.deepEqual(ids(workRow("p1", "Doina Doinna")), ["w2"]);
+  assert.deepEqual(ids(workRow("p2", "Umami Al 5 Lea Gust", undefined, "Artlist Io")), []);
+  // autorul singur aduce piesa, chiar dacă titlul e scris altfel
+  assert.ok(ids(workRow("p3", "Cinci Chiperi", undefined, "Sacultan Maxim")).includes("w1"));
+});
+
+test("matchRows: prefiltrul dă același rezultat ca fără el, pe toate cazurile de mai sus", () => {
+  const rows = [
+    row("q1", "37 Inna Te Vas A Cappella"), row("q2", "Soapta", "Irina Rimes ft The Motans"), row("q3", "Te vas", "Ina"),
+    row("q4", "Up", "INNA feat. Sean Paul", "ROSIM2500008"),
+    workRow("q5", "5 Chiperi", "Magnat & Feoctist X Irina Rimes", "Sacultan Maxim / Rimes Irina"),
+    workRow("q6", "Doina Doina", "Irima Rimes Damian Draghici"),
+  ];
+  const { matches } = matchRows(rows, works);
+  assert.deepEqual(matches.map((m) => `${m.rowId}:${m.trackId}:${m.status}`), [
+    "q1:t2:auto", "q2:t4:auto", "q3:t1:pending", "q4:t3:auto", "q5:w1:auto", "q6:w2:pending",
+  ]);
 });
