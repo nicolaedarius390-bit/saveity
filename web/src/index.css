@@ -165,3 +165,33 @@ textarea {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
 }
+
+/* Bara de încărcare cât rulează scanarea sau citirea unei liste: nu știm cât durează, deci e nedeterminată */
+.scan-track {
+  position: relative;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line-c) 55%, transparent);
+}
+.scan-bar {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, var(--pink), var(--neon), transparent);
+  animation: scan-slide 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes scan-slide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan-bar {
+    width: 100%;
+    animation: none;
+    opacity: 0.7;
+    background: linear-gradient(90deg, var(--pink), var(--neon));
+  }
+}

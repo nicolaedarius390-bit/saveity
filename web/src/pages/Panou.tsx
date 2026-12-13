@@ -116,6 +116,8 @@ export default function Panou() {
         </button>
       </div>
 
+      {scan?.running && <ScanBar scan={scan} />}
+
       {spider && (
         <div ref={spiderBox} className="scroll-mt-20">
           <Crawler key={scan!.startedAt} scan={scan!} />
@@ -242,6 +244,26 @@ const OGC_ROLE: Record<string, string> = {
 };
 
 /** O stație pe linia de metrou din design: punct gol pe o linie verticală groasă. */
+/** Bara de progres a scanării: animată (durata nu se știe dinainte), cu pasul curent și ce s-a citit până acum. */
+function ScanBar({ scan }: { scan: ScanStatus }) {
+  const last = scan.events[scan.events.length - 1]?.message;
+  return (
+    <div role="status" aria-live="polite" className="space-y-1.5">
+      <div className="scan-track">
+        <div className="scan-bar" />
+      </div>
+      <div className="flex items-baseline justify-between gap-3 text-xs text-muted">
+        <span className="truncate">{last ?? "Pornesc scanarea…"}</span>
+        {scan.progress && (
+          <span className="whitespace-nowrap font-mono">
+            {scan.progress.sources} liste · {scan.progress.rows.toLocaleString("ro-RO")} rânduri
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function MetroStop({ first, last, children }: { first: boolean; last: boolean; children: React.ReactNode }) {
   return (
     <div className="relative grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 py-2">
@@ -395,6 +417,11 @@ function ListUpload({ busy, onStarted }: { busy: boolean; onStarted: () => void 
       >
         <span className="text-sm text-slate-200">{busy ? "Citesc lista…" : "Trage aici lista OGC"}</span>
         <span className="mt-1 text-muted">sau apasă ca s-o alegi · PDF, Excel, CSV sau HTML, max. 30 MB</span>
+        {busy && (
+          <div className="scan-track mt-3 w-full max-w-xs">
+            <div className="scan-bar" />
+          </div>
+        )}
       </div>
       <input
         ref={input}

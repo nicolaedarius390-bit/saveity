@@ -1,67 +1,66 @@
-# Royalty Radar: predare (12 dec 2026)
+# Royalty Radar / Saveity: predare (13 dec 2026)
 
-Termen livrabil: **13 dec, ora 10:00**. Planul complet e în `PLAN.md`.
+Termen livrabil: **13 dec, ora 10:00**. După **ora 03:00 nu mai adăugăm funcții**. Planul complet e în `PLAN.md`.
 
 ## Pornire
 
 1. `git pull`, apoi `npm install`.
-2. `copy .env.example .env` (Windows) sau `cp .env.example .env` (Linux/macOS). Nu trebuie cheie API: AI-ul rulează prin Claude Code (`claude -p`) pe contul logat.
-   Pentru demo fără internet: `AI_OFFLINE=1`.
-3. `npm run reset`, apoi `npm run dev`.
-4. Deschide http://localhost:5173 și apasă „Scanează”. Browserul nu se deschide singur; terminalul trebuie să rămână deschis.
+2. `copy .env.example .env` (Windows) sau `cp .env.example .env`. Nu trebuie cheie API: AI-ul rulează prin Claude Code (`claude -p`)
+   pe contul logat. Pentru demo fără internet: `AI_OFFLINE=1` (citește doar din `data/cache/ai/`).
+3. `npm run reset`, apoi `npm run dev`. Terminalul rămâne deschis.
+4. Deschide http://localhost:5173 și apasă „Scanează”.
 
-Teste: `npm test` (25 trec). Tipuri: `npm run typecheck`.
-Dacă porturile 3001/5173 sunt ocupate, oprește serverul vechi: `pkill -f "npm run dev"`.
+Teste: `npm test` (**86 trec**, verificat după pull-ul din 13 dec). Tipuri: `npm run typecheck`. Alte comenzi: `npm run warm` (pregătește starea de demo),
+`npm run lists:demo`, `npm run catalog:import`.
 
 ## Ce merge
 
-- **Lista reală UCMR-ADA 2026-160**: 3.431 de rânduri (toate ID-urile din PDF), citite din coordonatele PDF-ului, fără AI.
-  Rândurile rupte între pagini se lipesc la loc.
-  Link public: https://ucmr-ada.ro/neidentificate/download.php?cod=2026-160 (identic cu fișierul din `data/lists/`).
-- **Crawler pe UCMR-ADA**: pornește de la https://ucmr-ada.ro/membri/opere-muzicale-neidentificate/
-  (pagină publică; robots.txt interzice doar `/wp-admin/`). Găsește ~1.400 de liste, ia luna publicării de pe pagină
-  și descarcă cele mai noi 3 (`maxDocuments` în `data/sources.json`). Jurnalul apare pe Panou, la „Jurnal scanare”.
-- O scanare completă: sub un minut, peste 68.000 de rânduri reale.
-- **AI prin Claude Code**: `server/src/ai.ts` pornește `claude -p --json-schema`; răspunsurile sunt validate cu zod și salvate
-  în `data/cache/ai/`. La Claude ajung doar rândurile care pomenesc catalogul (max. 150 pe scanare, loturi de 30).
-- **Potrivire strictă**: titlul singur nu e niciodată automat; autorii din listă contează ca dovadă, în orice ordine a numelor
-  („Rimes Irina” = „Irina Rimes”); nume care nu se potrivesc cer titlu practic identic. Pe lista reală: 0 potriviri false (înainte: 2.113).
-- **Import catalog CSV**: `data/catalog.csv`, apoi `npm run catalog:import -- data/catalog.csv --replace`
-  sau din UI: Panou → „Importă CSV”. Detaliile coloanelor sunt în `README.md`.
-- Spotify e opțional (doar discografia publică a artiștilor din `SPOTIFY_ARTIST_IDS`) și netestat.
+- **Catalog real**: 1.160 de piese Global Records sincronizate din Deezer (toate cu ISRC; doar una are autori).
+  Din UI: Panou → catalog → sincronizare Deezer (`POST /api/catalog/sync`). Import CSV în continuare posibil.
+- **Crawler pe 3 surse reale**, în ordinea: UPFR (1 listă) → CREDIDAM (2) → UCMR-ADA (3). Citește doar paginile de start ale
+  fiecărei surse, ia data de pe rând sau din `Last-Modified`, descarcă cu reîncercări. Dacă o sursă dă timeout, restul listelor ei
+  se sar și scanarea merge mai departe. Bifa „mini” scanează doar listele cu piese din catalog (demo rapid).
+- **Ultima scanare completă**: 10 liste, 36.973 de rânduri, 15 potriviri reale: 4 automate (Carla's Dreams – Rachete prin ISRC pe UPFR,
+  Holy Molly, INNA – Like That, Antonia – Moonlight), 7 la Confirmare (Irina Rimes, Minelli, Alina Eremia ×2, The Motans/INNA ×2,
+  INNA – Millennium), 4 respinse corect de Claude. Valoare estimată: 93–218 EUR.
+- **Potrivire**: prefiltru F6 (index pe cuvinte), poartă pe titlu 0,8, `fold()` pe artiști și autori, duplicate grupate în Potriviri.
+- **Confirmare**: Y/N, Shift pentru tot grupul, ↑↓, confirmare în bloc.
+- **Cereri**: un pachet per titular + OGC + listă, CSV pentru Excel, termenul din Legea 8/1996 art. 159 alin. (3)–(4).
+  Formularele oficiale vin din template-uri Mustache în `data/templates/` (câmpurile în `campuri.json`): UCMR-ADA cerere de
+  identificare, UPFR cerere de repartiție + declarație pe proprie răspundere, CREDIDAM declarație de verificare
+  (`server/src/requests.ts`). PDF-ul îl tipărește Chromium (`CHROME_PATH` sau cel din `~/.cache/ms-playwright`).
+  Profilul titularului: `data/profile.json` (nu e în git; CNP, IBAN, domiciliu nu se salvează). Câmpurile goale rămân linii de completat de mână.
+- **Păianjenul (F13)**: cu bifa „crawl live”, Panoul arată un păianjen neon care citește pagina reală a listei și duce potrivirile
+  în sertarele Auto / La confirmare (`web/src/components/Crawler.tsx`). E o reluare din date reale
+  (`GET /api/sources/:id/replay`); listele de pe crawl se păstrează în `data/downloads/`.
+- **Listă încărcată din UI**: „Trage aici lista OGC” pe Panou.
+- **UI Saveity** (după `Saveity_demo.html`): logo, temă luminoasă/întunecată, fundal „Aurora” discret, contrast mărit,
+  cardurile din Cereri cu fundal plin. Toate funcțiile vechi au rămas.
 
 ## De făcut, în ordinea priorității
 
-1. **Catalog real** (cel mai important): acum are doar 5 piese SIMULAT, de aici doar 9 potriviri.
-   Completează `data/catalog.csv` cu piesele Global Records, cu ISRC și **autori** (`writers`): lista UCMR-ADA e de drepturi de autor,
-   deci autorii aduc cele mai multe potriviri. Apoi import și „Scanează”.
-   - Pe lista 2026-160 apar piese Irina Rimes: „5 Chiperi” (Magnat & Feoctist X Irina Rimes), „Hutulca” (Ion Paladi X Irina Rimes),
-     „Doina Doina” (scris „Irima Rimes Damian Draghici”). Creditele lor **nu** s-au putut confirma din surse publice, iar MusicBrainz
-     nu le are (are 110 înregistrări Irina Rimes, ~8% cu ISRC, fără autori). Nu inventăm credite: vin din Spotify sau introduse de mână
-     din creditele publice (Spotify, YouTube).
-   - Varianta Spotify: `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_ARTIST_IDS` în `.env`, apoi `POST /api/catalog/sync`.
-   - Gata când: „5 Chiperi” se potrivește automat, iar „Irima Rimes” ajunge la Confirmare.
-2. **Flux cap-coadă pe date reale**: Panou → Potriviri → confirmare → Cereri → PDF cerere → Termene.
-3. ~~**Încărcare listă din UI**~~ ✅ gata: zona „Trage aici lista OGC” pe Panou (`POST /api/lists/upload`).
-4. ~~**Cereri grupate**~~ ✅ gata: o cerere per titular + OGC + listă; cartea din Cereri arată toate piesele.
-5. ~~**Diacritice în PDF-ul cererii**~~ ✅ gata: Noto Sans (OFL) în `server/assets/fonts/`, încărcat cu `@pdf-lib/fontkit`.
-6. ~~**Filtrul pe artist cu `fold()`**~~ ✅ gata („Inna” = „INNA”, artiști unici în comutator). Comutatorul: de verificat în browser.
-7. **Demo**: `npm run warm` (cu Claude logat, fără `AI_OFFLINE`) → commit pe `data/demo-state.json` și `data/cache/ai/`; pe scenă `AI_OFFLINE=1` și „Resetează la demo”. 2–3 rulări de probă.
-8. **După ora 03:00, fără funcții noi**: slide-uri, script, repetiții, video de rezervă.
+1. **Demo pregătit**: `npm run warm` (cu Claude logat, fără `AI_OFFLINE`), apoi commit pe `data/demo-state.json` și pe fișierele noi
+   din `data/cache/ai/`. Pe scenă: `AI_OFFLINE=1` și „Resetează la demo”. 2–3 rulări de probă.
+2. **Test în browser, cap-coadă**: Panou → Scanează → Potriviri → Confirmare → Cereri (PDF + CSV) → Termene, în ambele teme.
+   Verifică și că Chromium există pe laptopul de demo: fără el, PDF-ul formularelor nu iese.
+3. **Decizie deschisă**: când lipsesc autorii, cota de autor e considerată 100%. Ori o lăsăm și o marcăm IPOTEZĂ, ori o scădem.
+4. Criteriul F2.F de reformulat: „5 Chiperi” e Versus Artist, nu Global Records.
+5. Opțional, dacă rămâne timp: autori în catalog (F2.D), tarife TV reale (F7.B; acum sunt egale cu cele radio, marcate IPOTEZĂ).
+6. **După 03:00**: slide-uri, script, repetiții, video de rezervă, tag `v1-demo`.
 
 ## De știut
 
-- Fiecare scanare descarcă următoarele 3 liste UCMR-ADA, deci `data/state.json` crește (zeci de MB). Nu e în git; `npm run reset` îl golește.
-- CREDIDAM, UPFR, GVL și Gramex sunt încă oprite în `sources.json`: lipsește pagina exactă cu listele.
-- Termenul UCMR-ADA de 3 ani din `data/deadline-rules.json` e marcat „de verificat articolul exact”.
-- `package-lock.json` poate apărea modificat local doar din cauza capetelor de rând (CRLF); se poate ignora.
-- Prefiltrul F6 e gata (`CatalogIndex` în `match.ts`): un rând se compară doar cu piesele cu care are un început de cuvânt comun
-  (3 litere) în titlu, artiști sau autori. Pe 69.000 de rânduri: 1,5 s cu catalogul real, ~45 s cu un catalog de test de 2.000 de piese
-  luate chiar din liste (cazul cel mai greu). Pe 5.000 de rânduri, aceleași potriviri ca fără prefiltru, de 30 de ori mai repede.
-- Probleme mici cunoscute: 2 rânduri-limită la ruperea de pagină (muzică de bibliotecă); „Magnat & Feoctist” e despărțit în doi artiști.
-- Sumele estimate sunt mici (~0,18 EUR pe o difuzare TV): argumentul din pitch e volumul și termenul care expiră.
+- Lista UCMR-ADA 2025-420 (PDF) dă 0 rânduri; restul se citesc.
+- Listele `ucmr-ada_2026-024/106/107` sunt în `data/lists/index.json`, dar PDF-urile lipsesc local (nu sunt în git).
+  2026-024 e listă de demo: cine o are, s-o pună în `data/lists/`.
+- UCMR-ADA e lentă și dă des timeout; de aceea e ultima în ordine.
+- `data/catalog.json` apare modificat local doar din cauza capetelor de rând (CRLF); se poate ignora.
+- `data/state.json` crește la fiecare scanare (zeci de MB). Nu e în git; `npm run reset` îl golește.
+- GVL și Gramex sunt oprite în `sources.json`.
+- Sumele pe rând sunt mici; argumentul din pitch e volumul și termenul care expiră.
 
 ## Cum lucrăm
 
 - Commit direct pe `main`, mesaje în română. `PLAN.md`, `README.md`, `CLAUDE.md` și acest fișier se scriu în română.
-- Înainte de push: `git pull --rebase`, ca istoria să rămână liniară (sau o dată: `git config pull.rebase true`).
+- Înainte de push: `git pull --rebase` (cu modificări locale: `git stash`, pull, `git stash pop`).
+- La Claude nu ajung liste întregi și nici date personale; PDF-urile cu text se citesc din coordonate, fără AI.
