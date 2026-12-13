@@ -104,6 +104,16 @@ export default function Crawler({ scan }: { scan: ScanStatus }) {
   const waiter = useRef<{ key: string; resolve: (l: PageLayout) => void } | null>(null);
   const modeRef = useRef(mode);
   modeRef.current = mode;
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
+  const runningRef = useRef(scan.running);
+  runningRef.current = scan.running;
+  /** Animația cu logoul (faza live) s-a terminat: logoul țesut și un leagăn stânga-dreapta. Până atunci redarea așteaptă. */
+  const introDone = useRef(!scan.running);
+  const onIntroDone = () => {
+    introDone.current = true;
+    if (!runningRef.current && phaseRef.current === "live" && ids.length > 0) void play();
+  };
 
   useEffect(() => {
     api.catalog().then(setCatalog).catch(() => setCatalog([]));
@@ -324,15 +334,17 @@ export default function Crawler({ scan }: { scan: ScanStatus }) {
   useEffect(() => {
     if (!scan.running) return;
     run.current++;
+    introDone.current = false;
     setPhase("live");
     setFrames([]);
     layoutRef.current = null;
     setLayout(null);
   }, [scan.running]);
 
-  // Scanarea s-a terminat: redăm citirea cu potrivirile.
+  // Scanarea s-a terminat: redăm citirea cu potrivirile. Dacă listele s-au citit mai repede decât animația cu logoul,
+  // redarea pornește abia când animația se termină (onIntroDone).
   useEffect(() => {
-    if (!scan.running && ids.length > 0) void play();
+    if (!scan.running && ids.length > 0 && (phaseRef.current !== "live" || introDone.current)) void play();
     return () => {
       run.current++;
     };
@@ -423,7 +435,7 @@ export default function Crawler({ scan }: { scan: ScanStatus }) {
           </div>
           {phase === "live" && (
             <>
-              <LogoWeave />
+              <LogoWeave onDone={onIntroDone} />
               <LiveLog scan={scan} />
             </>
           )}
@@ -601,20 +613,24 @@ function traceLogo(img: HTMLImageElement): Pt[][] {
 }
 
 const HANG = 120;
+/** gravitația pendulului, în px/s² (perioada pe un fir de 120 px: ~2,3 s) */
+const GRAV = 900;
 
 /**
- * Animația de așteptare (faza live): 1) păianjenul coboară pe un fir din marginea de sus; 2) merge pe conturul
- * fiecărei litere din logo și lasă firul în urmă; 3) logoul se umple cu culorile lui; 4) se lasă sub mijlocul
- * logoului pe un singur fir; 5) atârnă și se leagănă cât se încarcă fișierele; apoi o ia de la capăt.
+ * Animația de așteptare (faza live), o singură dată pe scanare: 1) păianjenul coboară pe un fir din marginea de sus;
+ * 2) merge pe conturul fiecărei litere din logo și lasă firul în urmă (logoul rămâne doar din fire, fără culori);
+ * 3) se lasă sub mijlocul logoului pe un singur fir; 4) se ține de fir și se leagănă stânga-dreapta din inerție
+ * (pendul cu frecare mică, plus câte un impuls când leagănul scade), până se termină citirea listelor.
  */
-function LogoWeave() {
+function LogoWeave({ onDone }: { onDone: () => void }) {
+  const doneRef = useRef(onDone);
+  doneRef.current = onDone;
   const box = useRef<HTMLDivElement>(null);
   const web = useRef<SVGSVGElement>(null);
   const logo = useRef<HTMLImageElement>(null);
-  const [cycle, setCycle] = useState(0);
   const [ready, setReady] = useState(false);
-  /** ciclul pentru care păianjenul a fost așezat deasupra primei litere */
-  const [spawned, setSpawned] = useState(-1);
+  /** păianjenul apare doar după ce a fost așezat deasupra primei litere */
+  const [spawned, setSpawned] = useState(false);
   // obiecte modificate pe loc la fiecare cadru; păianjenul le citește direct
   const ctl = useRef<SpiderCtl>({ speed: SPEED, heading: null, pos: { x: 0, y: 0 } }).current;
   const target = useRef<Pt>({ x: 0, y: 0 }).current;
@@ -630,7 +646,9 @@ function LogoWeave() {
         contours.current = [];
       }
       if (contours.current.length > 0) setReady(true);
+      else doneRef.current(); // fără contur nu avem ce țese: redarea nu mai așteaptă
     };
+    img.onerror = () => doneRef.current();
     if (img.complete && img.naturalWidth) init();
     else img.onload = init;
   }, []);
@@ -656,7 +674,20 @@ function LogoWeave() {
     Object.assign(ctl, { speed: SPEED, heading: Math.PI / 2, pos: { x: L[0][0].x, y: -60 } });
     Object.assign(target, { x: L[0][0].x, y: 0 });
     footholds.length = 0;
-    setSpawned(cycle);
+    setSpawned(true);
+    // pendulul: unghiul față de verticală și viteza unghiulară
+    let th = 0;
+    let om = 0;
+    /** de câte ori și-a schimbat sensul; după 2 (dreapta, apoi stânga) a făcut un leagăn complet */
+    let turns = 0;
+    let signaled = false;
+    // elasticitatea: fiecare punct al conturului e un arc (deplasare + viteză) legat de vecini;
+    // firul de care atârnă are lungimea lui, tot pe arc (se întinde și sare ca un elastic)
+    const D = L.map((c) => c.map(() => ({ x: 0, y: 0, vx: 0, vy: 0 })));
+    let ak = 0;
+    let ai = 0;
+    let len = 0;
+    let lenV = 0;
 
     let raf = 0;
     let last = performance.now();
@@ -693,7 +724,6 @@ function LogoWeave() {
           } else {
             phase = "fill";
             phaseT = 0;
-            img.style.opacity = "1";
           }
         }
       } else if (phase === "fill") {
@@ -701,33 +731,102 @@ function LogoWeave() {
           // marginea de jos a logoului, cât mai aproape de mijloc
           const cx = lb.x + lb.w / 2;
           const score = (p: Pt) => Math.abs(p.x - cx) - p.y * 0.6;
-          const best = L.flat().reduce((b, p) => (score(p) < score(b) ? p : b));
+          let best = L[0][0];
+          L.forEach((c, k) =>
+            c.forEach((p, i) => {
+              if (score(p) < score(best)) {
+                best = p;
+                ak = k;
+                ai = i;
+              }
+            }),
+          );
           anchor = { x: best.x, y: best.y };
         }
         Object.assign(target, anchor);
-        if (Math.hypot(sp.x - anchor.x, sp.y - anchor.y) < 6 && phaseT > 1) {
+        if (Math.hypot(sp.x - anchor.x, sp.y - anchor.y) < 6 && phaseT > 0.4) {
           phase = "drop";
           phaseT = 0;
-          ctl.speed = 160;
+          ctl.speed = 4000; // urmărește firul îndeaproape
           ctl.heading = -Math.PI / 2;
           footholds.length = 0;
+          len = 0;
+          lenV = 60;
         }
       } else if (phase === "drop" && anchor) {
-        const len = Math.min(HANG, 30 + phaseT * 110);
-        Object.assign(target, { x: anchor.x, y: anchor.y + len });
-        if (len >= HANG) {
+        if (phaseT > 1.4) {
           phase = "hang";
           phaseT = 0;
-          ctl.speed = 600;
+          om = 1.3; // se împinge o dată într-o parte
         }
       } else if (phase === "hang" && anchor) {
-        const len = HANG + Math.sin(phaseT * 0.9) * 10; // urcă și coboară puțin pe fir
-        const th = Math.sin(phaseT * 1.3) * 0.22 * Math.min(1, phaseT); // se leagănă
-        Object.assign(target, { x: anchor.x + Math.sin(th) * len, y: anchor.y + Math.cos(th) * len });
-        ctl.heading = Math.atan2(anchor.y - sp.y, anchor.x - sp.x); // capul spre fir
-        if (phaseT > 9) {
-          setCycle((c) => c + 1);
-          return;
+        // pendul: θ'' = −(g/L)·sin θ − frecare·θ'
+        const k = GRAV / HANG;
+        const before = om;
+        om += (-k * Math.sin(th) - 0.12 * om) * dt;
+        if (Math.sign(before) !== Math.sign(om) && before !== 0) turns++;
+        if (turns >= 2 && !signaled) {
+          signaled = true;
+          doneRef.current();
+        }
+        th += om * dt;
+        // când leagănul scade sub ~17°, păianjenul se mai împinge puțin în sensul mișcării
+        const amp = Math.acos(Math.max(-1, 1 - (0.5 * om * om) / k - (1 - Math.cos(th))));
+        if (amp < 0.3) om += Math.sign(om || 1) * 0.9 * dt;
+      }
+
+      // ——— elasticitate ———
+      const hanging = !!anchor && (phase === "drop" || phase === "hang");
+      // punctul de prindere, cu tot cu cât s-a întins conturul acolo
+      const A = anchor ? { x: anchor.x + D[ak][ai].x, y: anchor.y + D[ak][ai].y } : null;
+      if (hanging && A) {
+        // firul ca un elastic: lungimea de echilibru crește jos, unde leagănul e mai rapid (forța centrifugă)
+        const eq = HANG * (1 + 0.07 * om * om);
+        lenV += (-55 * (len - eq) - 4.5 * lenV) * dt;
+        len += lenV * dt;
+        Object.assign(target, { x: A.x + Math.sin(th) * len, y: A.y + Math.cos(th) * len });
+        ctl.heading = Math.atan2(A.y - sp.y, A.x - sp.x); // capul spre fir, se ține de el
+      }
+      // tensiunea firului trage logoul spre păianjen
+      const pull = hanging && A ? { x: sp.x - A.x, y: sp.y - A.y } : null;
+      const pullN = pull ? Math.hypot(pull.x, pull.y) || 1 : 1;
+      const tension = hanging ? 650 + 300 * om * om + Math.max(0, len - HANG) * 14 : 0;
+      for (let k = 0; k < L.length; k++) {
+        const c = L[k];
+        const d = D[k];
+        const n = c.length;
+        for (let i = 0; i < n; i++) {
+          const p = d[i];
+          const a = d[(i - 1 + n) % n];
+          const b = d[(i + 1) % n];
+          // arc spre locul lui + legătura cu vecinii (unda merge pe fir) + frecare mică: revine tremurând
+          let fx = -120 * p.x + 45 * (a.x + b.x - 2 * p.x) - 5 * p.vx;
+          let fy = -120 * p.y + 45 * (a.y + b.y - 2 * p.y) - 5 * p.vy;
+          const bx = c[i].x;
+          const by = c[i].y;
+          // greutatea păianjenului: firul din jurul lui se lasă spre el
+          if (phase === "trace" || phase === "jump" || phase === "fill") {
+            const dist = Math.hypot(sp.x - bx, sp.y - by);
+            if (dist < 50) {
+              const w = (1 - dist / 50) ** 2;
+              fx += (sp.x - bx) * 9 * w;
+              fy += (sp.y - by) * 9 * w + 600 * w;
+            }
+          }
+          if (pull && anchor) {
+            const dist = Math.hypot(bx - anchor.x, by - anchor.y);
+            if (dist < 70) {
+              const w = (1 - dist / 70) ** 2;
+              fx += (pull.x / pullN) * tension * w;
+              fy += (pull.y / pullN) * tension * w;
+            }
+          }
+          p.vx += fx * dt;
+          p.vy += fy * dt;
+        }
+        for (const p of d) {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
         }
       }
 
@@ -738,25 +837,33 @@ function LogoWeave() {
       L.forEach((c, k) => {
         const live = k === ci && phase === "trace";
         if (doneTrace[k] <= 0 && !live) return;
-        const pts = c.slice(0, Math.max(1, doneTrace[k] + 1)).map(P);
+        const pts = c.slice(0, Math.max(1, doneTrace[k] + 1)).map((p, i) => P({ x: p.x + D[k][i].x, y: p.y + D[k][i].y }));
         if (live) pts.push(P(sp));
         lines += `<polyline points="${pts.join(" ")}" stroke-width="1.3"/>`;
       });
-      if (anchor && (phase === "drop" || phase === "hang")) lines += `<line x1="${anchor.x}" y1="${anchor.y}" x2="${sp.x}" y2="${sp.y}" stroke-width="1.2"/>`;
-      const faded = phase === "fill" || phase === "drop" || phase === "hang";
+      if (hanging && A) {
+        // firul se curbează puțin în sens opus mișcării, ca un elastic tras
+        const mx = (A.x + sp.x) / 2;
+        const my = (A.y + sp.y) / 2;
+        const nx = -(sp.y - A.y) / pullN;
+        const ny = (sp.x - A.x) / pullN;
+        const bend = -om * 9 - lenV * 0.02;
+        lines += `<path d="M${P(A)} Q${P({ x: mx + nx * bend, y: my + ny * bend })} ${P(sp)}" stroke-width="1.2"/>`;
+      }
       if (web.current)
-        web.current.innerHTML = `<g fill="none" stroke="#c8fff4" stroke-linecap="round" stroke-linejoin="round" opacity="${faded ? 0.45 : 0.85}" style="filter:drop-shadow(0 0 3px ${CYAN})">${lines}</g>`;
+        web.current.innerHTML = `<g fill="none" stroke="#c8fff4" stroke-linecap="round" stroke-linejoin="round" opacity="0.85" style="filter:drop-shadow(0 0 3px ${CYAN})">${lines}</g>`;
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [ready, cycle]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div ref={box} className="pointer-events-none absolute inset-0" aria-hidden>
-      <img ref={logo} src="/saveity-logo.png" alt="" className="absolute opacity-0 transition-opacity duration-[1200ms] [filter:drop-shadow(0_0_10px_#12f08c55)]" />
+      {/* imaginea doar dă conturul literelor; nu se afișează */}
+      <img ref={logo} src="/saveity-logo.png" alt="" className="absolute opacity-0" />
       <svg ref={web} className="absolute inset-0 h-full w-full overflow-visible" />
-      {ready && spawned === cycle && <Spider key={cycle} target={target} color={CYAN} words={footholds} onLand={() => {}} ctl={ctl} />}
+      {spawned && <Spider target={target} color={CYAN} words={footholds} onLand={() => {}} ctl={ctl} />}
     </div>
   );
 }
