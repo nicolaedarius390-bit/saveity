@@ -4,6 +4,7 @@ dist/
 data/state.json
 data/profile.json
 data/downloads/
+data/sessions/
 data/cache/ai/*.tmp
 *.log
 .DS_Store

@@ -7,10 +7,31 @@ import { extract, type Extracted } from "./extract/index.js";
 import { AUTO_THRESHOLD, bestCandidates, knownArtists, matchRows, REVIEW_THRESHOLD } from "./match.js";
 import { fold } from "./normalize.js";
 import { warmReplays } from "./replay.js";
-import { DATA_DIR, getState, readJson, resetState, saveState, writeJson } from "./store.js";
+import { currentSession, DATA_DIR, getState, readJson, resetState, saveState, writeJson } from "./store.js";
 import type { Match, ScanStatus, SourceDocument, SourceFormat, SourceSeed, Track, UnidentifiedRow } from "./types.js";
 
-export const scan: ScanStatus = { running: false, events: [] };
+// Starea scanării, separată pe sesiune: scanarea unui membru al juriului nu o blochează pe a altuia.
+// `scan` rămâne un obiect obișnuit pentru restul codului; un Proxy trimite fiecare acces la scanarea sesiunii curente.
+const sharedScan: ScanStatus = { running: false, events: [] };
+const sessionScans = new Map<string, ScanStatus>();
+function currentScan(): ScanStatus {
+  const id = currentSession();
+  if (!id) return sharedScan;
+  let s = sessionScans.get(id);
+  if (!s) sessionScans.set(id, (s = { running: false, events: [] }));
+  return s;
+}
+export const scan: ScanStatus = new Proxy({} as ScanStatus, {
+  get: (_, p) => Reflect.get(currentScan(), p),
+  set: (_, p, v) => Reflect.set(currentScan(), p, v),
+  has: (_, p) => Reflect.has(currentScan(), p),
+  deleteProperty: (_, p) => Reflect.deleteProperty(currentScan(), p),
+  ownKeys: () => Reflect.ownKeys(currentScan()),
+  getOwnPropertyDescriptor: (_, p) => {
+    const d = Reflect.getOwnPropertyDescriptor(currentScan(), p);
+    return d && { ...d, configurable: true };
+  },
+});
 
 function log(kind: ScanStatus["events"][number]["kind"], message: string) {
   scan.events.push({ at: new Date().toISOString(), kind, message });

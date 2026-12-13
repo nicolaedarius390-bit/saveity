@@ -4,5 +4,7 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  server: { port: 5173, proxy: { "/api": "http://localhost:3001" } },
+  // host: true = ascultă și pe rețea, ca alții din același Wi-Fi să deschidă http://<IP-ul laptopului>:5173.
+  // API-ul trece tot prin acest proxy, deci doar portul 5173 trebuie să fie accesibil.
+  server: { port: 5173, host: true, allowedHosts: [".trycloudflare.com"], proxy: { "/api": "http://localhost:3001" } },
 });

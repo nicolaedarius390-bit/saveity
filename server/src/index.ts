@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
+import { getCookie } from "hono/cookie";
 import { exportCatalogCsv, importCatalogCsv, mergeCatalog } from "./catalog.js";
 import { claimCsv, claimPdf, createClaims } from "./claims.js";
 import { runScan, runUpload, scan, type UploadMeta } from "./pipeline.js";
@@ -10,11 +11,17 @@ import { coveringPriorClaim, parsePriorClaim, priorClaimsFor } from "./priorClai
 import { fold } from "./normalize.js";
 import { fetchDeezerCatalog } from "./deezer.js";
 import { fetchCatalog } from "./spotify.js";
-import { getState, readJson, resetState, saveState, writeJson } from "./store.js";
+import { getState, readJson, resetState, saveState, withSession, writeJson } from "./store.js";
 import type { HolderProfile, MatchView, SourceSeed, Summary, Track } from "./types.js";
 import { deadlineFor, estimate, loadAssumptions, loadDeadlineRules, type Assumptions } from "./value.js";
 
 const app = new Hono().basePath("/api");
+
+// Juriul (prin tunel) trimite cookie-ul saveity_session: fiecare are starea lui; fără cookie, starea comună.
+app.use("*", (c, next) => {
+  const id = getCookie(c, "saveity_session");
+  return withSession(id && /^[\w-]{8,64}$/.test(id) ? id : undefined, () => next());
+});
 
 /** Același nume indiferent de majuscule, diacritice și ş/ș: „Inna” = „INNA”, „Irina Rimeș” = „Irina Rimes”. */
 const sameName = (a: string, b: string) => fold(a) === fold(b);
