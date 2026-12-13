@@ -486,6 +486,7 @@ numi scurt: „F2.B” = al doilea pas din F2. Un pas nou se adaugă la final, c
 - [x] **A.** O cerere per titular + OGC + listă, cu toate piesele (`groupClaims`, sumă, termenul cel mai apropiat) (12 dec, Darius)
 - [x] **B.** Diacritice în PDF (`@pdf-lib/fontkit` + Noto Sans, `server/assets/fonts/`) (12 dec, Darius)
 - [~] **C.** Formularul fiecărui OGC: `data/forms/<OGC>.json` pentru UCMR-ADA (anexele cerute pe site), UPFR, CREDIDAM; rămân MODEL până avem formularele oficiale (12 dec, Darius)
+- [x] **D.** UCMR-ADA pe documentele oficiale: fișa de pregătire (1), Declarația operei pe formularul oficial 2025 precompletat la coordonate (2, `server/src/ucmrDeclaratie.ts`, portat din `completeaza_declaratie_opera.py`), verso-ul cu extrasul din partitură intercalat după fiecare declarație (3), fișa suportului audio (4); înlocuiesc `ucmr-ada-cerere-identificare.html` (13 dec)
 - [x] **D.** Ecranul Cereri: o carte per cerere cu lista pieselor (× rânduri), sursa, PDF / CSV / Aprob; totalul pe pagină (12 dec, Darius)
 - [x] **E.** `GET /api/claims/:id/csv`: anexa ca tabel, un rând per rând de pe listă, BOM pentru Excel (12 dec, Darius)
 - [x] **F.** Cereri depuse deja: PDF vechi încărcat, piesele din el sărite la cererile noi (12 dec)

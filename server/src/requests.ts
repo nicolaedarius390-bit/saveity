@@ -7,6 +7,7 @@ import { PDFDocument } from "pdf-lib";
 import { render } from "./mustache.js";
 import { DATA_DIR, getState } from "./store.js";
 import type { Claim, ClaimDocField, ClaimDocs, HolderProfile, SourceDocument, Track, UnidentifiedRow } from "./types.js";
+import { DECLARATIE_FILE, declaratiiPdf, valideaza, type DeclaratieOpera } from "./ucmrDeclaratie.js";
 import { isTv } from "./value.js";
 
 // Cererile din template-urile HTML (data/templates, descrise în campuri.json): codul completează câmpurile din
@@ -16,12 +17,25 @@ import { isTv } from "./value.js";
 const TEMPLATE_DIR = path.join(DATA_DIR, "templates");
 const PROFILE_FILE = path.join(DATA_DIR, "profile.json");
 
-/** Template-urile fiecărui OGC, în ordinea în care intră în PDF. */
+/**
+ * Documentele fiecărui OGC, în ordinea dosarului. UCMR-ADA: fișa de pregătire (1), Declarația operei pe formularul
+ * oficial 2025 (2, PDF precompletat de ucmrDeclaratie.ts), verso-ul cu extrasul din partitură (3), fișa suportului audio (4).
+ */
 export const TEMPLATES_BY_OGC: Record<string, string[]> = {
-  "UCMR-ADA": ["ucmr-ada-cerere-identificare.html"],
+  "UCMR-ADA": [
+    "ucmr-ada-1-pregatire-declaratie-identificare.html",
+    DECLARATIE_FILE,
+    "ucmr-ada-3-verso-extras-partitura.html",
+    "ucmr-ada-4-fisa-continut-suport-audio.html",
+  ],
   UPFR: ["upfr-cerere-repartitie.html", "upfr-declaratie-proprie-raspundere.html"],
   CREDIDAM: ["credidam-cerere-verificare.html"],
 };
+
+/** Documentele HTML (cu previzualizare); restul sunt formulare PDF oficiale completate direct. */
+export const isHtml = (t: string) => t.endsWith(".html");
+/** Verso-ul se tipărește o dată pe operă, nu pe fiecare rând de pe listă (opera poate apărea de mai multe ori). */
+const PER_WORK = new Set(["ucmr-ada-3-verso-extras-partitura.html"]);
 
 interface FieldSpec {
   camp: string;
@@ -148,8 +162,11 @@ export function claimView(claim: Claim, now = new Date()): Record<string, unknow
   setPath(v, "este_mostenitor", false);
 
   if (claim.ogc === "UCMR-ADA") {
+    // Catalogul nu spune rolul autorului: toți intră la „compozitor”; titularul corectează pe formular înainte de semnare.
+    const names = (t: Track) => (t.writers ?? []).map((w) => w.name).join(", ");
     const work = (t: Track, nr: number) => ({
       nr,
+      autori: { compozitori: names(t) },
       catalog: {
         titlu: t.title,
         titluri_alternative: t.version,
@@ -164,11 +181,22 @@ export function claimView(claim: Claim, now = new Date()): Record<string, unknow
     });
     v.opere = uses.map((u, i) => ({
       ...work(u.track, i + 1),
-      lista: { ...listCells(u.row), cod_fisier: /\d{4}-\d{3}/.exec(`${u.source?.title ?? ""} ${u.source?.url ?? ""}`)?.[0] },
+      lista: {
+        ...listCells(u.row),
+        cod_fisier: /\d{4}-\d{3}/.exec(`${u.source?.title ?? ""} ${u.source?.url ?? ""}`)?.[0],
+        distributie: u.row.period ?? u.source?.period,
+      },
     }));
     v.opere_unice = tracks.map((t, i) => work(t, i + 1));
     v.opere_count = tracks.length;
     v.are_contract_editorial = false;
+    // fișa suportului audio: autorii tuturor operelor, o dată fiecare; piesele, câte o pistă
+    const writers = new Map(tracks.flatMap((t) => t.writers ?? []).map((w) => [w.name, w]));
+    v.autori = [...writers.values()].map((w) => ({ nume: w.name, cnp_sau_ipi: w.ipi, rol: "compozitor" }));
+    v.grup_formatie = uniq(tracks.flatMap((t) => t.artists)).join(", ") || undefined;
+    v.piste = tracks.map((t, i) => ({ nr: i + 1, titlu: t.title + (t.version ? ` (${t.version})` : ""), durata: mmss(t.durationSec) }));
+    // listele OGC sunt chiar difuzări: radio și/sau televiziune
+    v.comunicare_publica = uniq(uses.map((u) => (isTv(u.row) ? "televiziune" : "radio"))).join(", ");
     setPath(v, "ucmr.data_notificare", roDate(src?.publishedAt ?? uses[0]?.row.publishedAt));
     setPath(v, "ucmr.url_sursa", src?.url);
   }
@@ -221,6 +249,38 @@ export function fullView(claim: Claim, now = new Date()): Record<string, unknown
   return v;
 }
 
+/**
+ * Datele Declarației operei (formularul oficial UCMR-ADA) pentru fiecare operă din cerere. Cotele vin din catalog și
+ * intră la fel la execuție publică și la mecanice; CNP-ul nu îl știe aplicația (rămâne gol), IPI-ul da, dacă e în catalog.
+ */
+export function declaratieOpere(claim: Claim, now = new Date()): DeclaratieOpera[] {
+  const view = fullView(claim, now);
+  const works = (view.opere_unice ?? []) as unknown[];
+  return works.map((w) => {
+    const c = get(w, "catalog") as Record<string, string | undefined>;
+    const titulari = ((get(w, "titulari") ?? []) as { nume: string; cnp_sau_ipi?: string; procent?: number }[]).map((t) => ({
+      nume: t.nume,
+      cnp_sau_ipi: t.cnp_sau_ipi,
+      procent_executie_publica: t.procent,
+      procent_mecanice: t.procent,
+    }));
+    return {
+      titlu: c.titlu ?? "",
+      titluri_alternative: c.titluri_alternative,
+      interpret: c.interpret,
+      durata: c.durata,
+      gen_muzical: get(view, "declaratie.gen_muzical") as string | undefined,
+      fel_opera: titulari.length === 0 ? undefined : titulari.length > 1 ? "comuna" : "individuala",
+      contact_compozitor: {
+        nume: titulari[0]?.nume,
+        telefon: get(view, "contact_compozitor.telefon") as string | undefined,
+        email: get(view, "contact_compozitor.email") as string | undefined,
+      },
+      compozitori: titulari,
+    };
+  });
+}
+
 function get(obj: unknown, key: string): unknown {
   return key.split(".").reduce<unknown>((o, k) => (o && typeof o === "object" ? (o as Record<string, unknown>)[k] : undefined), obj);
 }
@@ -241,6 +301,14 @@ export function claimDocs(claim: Claim): ClaimDocs {
         fields.set(f.camp, { camp: f.camp, descriere: f.descriere, format: f.format, obligatoriu: !!f.obligatoriu, value: start });
       }
       if (f.obligatoriu && f.format !== "boolean" && (value == null || value === "")) missing.add(f.descriere);
+    }
+  }
+  if (templates.includes(DECLARATIE_FILE)) {
+    for (const op of declaratieOpere(claim)) {
+      const { erori, atentie } = valideaza(op);
+      // fără autori, sumele de 0% sunt același lucru spus de două ori; CNP-ul se scrie oricum de mână
+      const hints = atentie.filter((a) => !/CNP/.test(a) && (op.compozitori.length > 0 || !/^suma/.test(a)));
+      for (const e of [...erori, ...hints]) missing.add(`Declarația operei „${op.titlu}”: ${e}`);
     }
   }
   return { templates, fields: [...fields.values()], missing: [...missing] };
@@ -266,6 +334,7 @@ const EXTRA_CSS = `<style>
 
 export function claimHtml(claim: Claim, template: string, now = new Date()): string {
   const view = fullView(claim, now);
+  if (PER_WORK.has(template)) view.opere = view.opere_unice;
   let html = render(fs.readFileSync(path.join(TEMPLATE_DIR, template), "utf8"), view, () => BLANK);
   html = html.replace("</head>", `${EXTRA_CSS}</head>`);
   if (view.simulat) html = html.replace(/<body[^>]*>/, (b) => `${b}<div class="rr-simulat">SIMULAT – date fictive pentru demonstrație, nu se depune</div>`);
@@ -315,14 +384,40 @@ export async function htmlToPdf(html: string): Promise<Uint8Array> {
   }
 }
 
-/** Toate documentele OGC-ului într-un singur PDF (UPFR: cererea de repartiție, apoi declarația). */
+/**
+ * Toate documentele OGC-ului într-un singur PDF, în ordinea dosarului (UPFR: cererea de repartiție, apoi declarația).
+ * UCMR-ADA: după fiecare Declarație a operei vine verso-ul ei (extrasul din partitură), gata de tipărit față-verso.
+ */
 export async function templatePdf(claim: Claim): Promise<Uint8Array> {
-  const parts = await Promise.all((TEMPLATES_BY_OGC[claim.ogc] ?? []).map((t) => htmlToPdf(claimHtml(claim, t))));
-  if (parts.length === 1) return parts[0];
+  const templates = TEMPLATES_BY_OGC[claim.ogc] ?? [];
+  const docs = new Map<string, PDFDocument>();
+  await Promise.all(
+    templates.map(async (t) => {
+      if (isHtml(t)) docs.set(t, await PDFDocument.load(await htmlToPdf(claimHtml(claim, t))));
+      else if (t === DECLARATIE_FILE) {
+        const simulat = !!claimView(claim).simulat;
+        docs.set(t, (await declaratiiPdf(declaratieOpere(claim), { strict: false, simulat })).pdf);
+      }
+    }),
+  );
   const out = await PDFDocument.create();
-  for (const bytes of parts) {
-    const doc = await PDFDocument.load(bytes);
-    for (const p of await out.copyPages(doc, doc.getPageIndices())) out.addPage(p);
+  const add = async (doc: PDFDocument, idx = doc.getPageIndices()) => {
+    for (const p of await out.copyPages(doc, idx)) out.addPage(p);
+  };
+  const decl = docs.get(DECLARATIE_FILE);
+  const verso = [...PER_WORK].map((t) => docs.get(t)).find(Boolean);
+  for (const t of templates) {
+    const doc = docs.get(t);
+    if (!doc) continue;
+    if (doc === verso && decl && verso.getPageCount() === decl.getPageCount()) continue; // intercalat mai jos
+    if (doc === decl && verso && verso.getPageCount() === decl.getPageCount()) {
+      for (const i of decl.getPageIndices()) {
+        await add(decl, [i]);
+        await add(verso, [i]);
+      }
+      continue;
+    }
+    await add(doc);
   }
   return out.save();
 }

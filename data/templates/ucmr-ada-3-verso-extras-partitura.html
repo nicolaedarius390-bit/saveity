@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><title>UCMR-ADA 3 - verso extras partitura</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm; }
+  body { font-family: "Times New Roman", Georgia, serif; font-size: 11.5pt; color: #111; line-height: 1.45; max-width: 180mm; margin: 0 auto; }
+  h1 { font-size: 14pt; text-align: center; text-transform: uppercase; margin: 18px 0 4px; }
+  h2 { font-size: 12pt; margin: 22px 0 6px; }
+  .sub { text-align: center; font-size: 10.5pt; margin-bottom: 18px; }
+  .dest { margin: 0 0 16px; }
+  .ph { background: #fff6c2; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 8px 0; }
+  th, td { border: 1px solid #444; padding: 3px 5px; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  .sign { margin-top: 28px; display: flex; justify-content: space-between; }
+  .sign div { width: 45%; }
+  .note { font-size: 9pt; color: #444; border-top: 1px solid #999; margin-top: 24px; padding-top: 6px; }
+  .pb { page-break-before: always; }
+  ul.check { list-style: none; padding-left: 0; } ul.check li::before { content: "\2610  "; }
+</style>
+</head><body>
+<!--
+  UCMR-ADA - Documentul 3: verso al Declaratiei operei muzicale - extras din partitura
+  Formularul cere: "Completati pe verso primele 16 masuri ale fiecarei teme principale."
+  UCMR-ADA are un verso oficial (declaratie_verso1.pdf, https://ucmr-ada.ro/membri/declaratii-opere-muzicale/) cu: titlul operei,
+  primele masuri ale fiecarei teme (sau strofa si refren) cu versuri, nume/prenume si semnaturi, rubrici compozitor/textier/aranjor/editor.
+  Acest HTML reproduce structura, nu formularul grafic. Notatia muzicala o adauga titularul (de mana sau imagine din partitura).
+  Se tipareste pe verso-ul declaratiei. Sintaxa: Mustache; o pagina per opera.
+-->
+{{#opere}}
+<div style="page-break-after:always">
+<h1>{{catalog.titlu}}</h1>
+<div class="sub">Extras din partitură – primele 16 măsuri ale fiecărei teme principale (strofă și refren), cu versurile corespunzătoare</div>
+<table>
+  <tr><th style="width:25%">Compozitor</th><td>{{autori.compozitori}}</td></tr>
+  <tr><th>Textier</th><td>{{autori.textieri}}</td></tr>
+  <tr><th>Aranjor</th><td>{{autori.aranjori}}</td></tr>
+  <tr><th>Editor</th><td>{{autori.editori}}</td></tr>
+</table>
+{{#partitura_imagine}}<img src="{{partitura_imagine}}" alt="Extras partitură {{catalog.titlu}}" style="width:100%;margin-top:10px">{{/partitura_imagine}}
+{{^partitura_imagine}}
+<p style="margin-top:14px"><b>Tema 1 (strofă)</b></p>
+<div style="height:150px;background:repeating-linear-gradient(#fff 0 9px,#555 9px 10px);background-size:100% 10px;margin-bottom:24px;opacity:.6"></div>
+<p><b>Tema 2 (refren)</b></p>
+<div style="height:150px;background:repeating-linear-gradient(#fff 0 9px,#555 9px 10px);background-size:100% 10px;opacity:.6"></div>
+{{/partitura_imagine}}
+<div class="sign"><div>Nume și prenume: {{autori.compozitori}}</div><div>Semnături: ____________________</div></div>
+</div>
+{{/opere}}
+</body></html>

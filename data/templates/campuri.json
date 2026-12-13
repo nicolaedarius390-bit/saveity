@@ -12,111 +12,18 @@
     "platf": "din platforma OGC, copiat de titular"
   },
   "template_uri": {
-    "ucmr-ada-cerere-identificare.html": {
+    "ucmr-ada-1-pregatire-declaratie-identificare.html": {
       "ogc": "UCMR-ADA",
       "pentru": "autori, compozitori, editori muzicali",
-      "documente_oficiale_obligatorii_separat": [
-        "Declaratia de identificare generata de platforma-membri.ucmr-ada.ro, semnata olograf",
-        "Declaratia operei muzicale (formular oficial UCMR-ADA), semnata olograf de toti titularii",
-        "Extras partitura (primele 16 masuri)",
-        "CD/MP3 pentru fiecare opera"
-      ],
+      "rol": "Fișă internă (nu se depune): lista operelor de bifat în platforma-membri.ucmr-ada.ro, unde se generează Declarația de identificare, și dosarul de depus.",
       "campuri": [
         {
           "camp": "titular.nume",
           "sursa": "cont",
           "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
-          "descriere": "Denumire label / nume titular",
+          "descriere": "Nume titular / denumire editură",
           "obligatoriu": true,
           "format": "text"
-        },
-        {
-          "camp": "titular.adresa",
-          "sursa": "cont",
-          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
-          "descriere": "Sediu / domiciliu",
-          "obligatoriu": true,
-          "format": "text"
-        },
-        {
-          "camp": "titular.cui",
-          "sursa": "cont",
-          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
-          "descriere": "CUI (doar persoana juridica)",
-          "obligatoriu": false,
-          "format": "RO + cifre"
-        },
-        {
-          "camp": "titular.nr_reg_com",
-          "sursa": "cont",
-          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
-          "descriere": "Nr. Registrul Comertului",
-          "obligatoriu": false,
-          "format": "J##/####/AAAA"
-        },
-        {
-          "camp": "reprezentant.nume",
-          "sursa": "cont",
-          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
-          "descriere": "Reprezentant legal",
-          "obligatoriu": false,
-          "format": "text"
-        },
-        {
-          "camp": "reprezentant.functie",
-          "sursa": "cont",
-          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
-          "descriere": "Functia reprezentantului",
-          "obligatoriu": false,
-          "format": "text"
-        },
-        {
-          "camp": "titular.email",
-          "sursa": "cont",
-          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
-          "descriere": "E-mail contact",
-          "obligatoriu": true,
-          "format": "email"
-        },
-        {
-          "camp": "titular.telefon",
-          "sursa": "cont",
-          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
-          "descriere": "Telefon",
-          "obligatoriu": true,
-          "format": "text"
-        },
-        {
-          "camp": "data_cererii",
-          "sursa": "calc",
-          "sursa_descriere": "calculat de aplicatie",
-          "descriere": "Data generarii cererii",
-          "obligatoriu": true,
-          "format": "ZZ.LL.AAAA"
-        },
-        {
-          "camp": "data_descarcare_lista",
-          "sursa": "calc",
-          "sursa_descriere": "calculat de aplicatie",
-          "descriere": "Data descarcarii listei publice",
-          "obligatoriu": true,
-          "format": "ZZ.LL.AAAA"
-        },
-        {
-          "camp": "termen_revendicare",
-          "sursa": "calc",
-          "sursa_descriere": "calculat de aplicatie",
-          "descriere": "Termen limita: data notificarii + 3 ani (art. 159 L. 8/1996; UPFR pct. 3.6.1)",
-          "obligatoriu": true,
-          "format": "ZZ.LL.AAAA"
-        },
-        {
-          "camp": "titular.este_persoana_juridica",
-          "sursa": "cont",
-          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
-          "descriere": "true = label/editura; false = persoana fizica",
-          "obligatoriu": true,
-          "format": "boolean"
         },
         {
           "camp": "titular.cod_membru_ucmr",
@@ -130,31 +37,31 @@
           "camp": "titular.ipi",
           "sursa": "cont",
           "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
-          "descriere": "Cod IPI (CAE)",
+          "descriere": "Cod IPI (CAE) al titularului",
           "obligatoriu": false,
-          "format": "11 cifre"
+          "format": "9-11 cifre"
         },
         {
-          "camp": "titular.calitate_ucmr",
-          "sursa": "cont",
-          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
-          "descriere": "autor / compozitor / textier / aranjor / editor muzical / mostenitor",
+          "camp": "opere_count",
+          "sursa": "calc",
+          "sursa_descriere": "calculat de aplicatie",
+          "descriere": "Număr de opere distincte",
           "obligatoriu": true,
-          "format": "text"
+          "format": "numar"
         },
         {
-          "camp": "ucmr.declaratie_identificare_ref",
-          "sursa": "platf",
-          "sursa_descriere": "din platforma OGC, copiat de titular",
-          "descriere": "Nr./data Declaratiei de identificare generate in platforma UCMR-ADA",
-          "obligatoriu": false,
-          "format": "text"
+          "camp": "termen_revendicare",
+          "sursa": "calc",
+          "sursa_descriere": "calculat de aplicatie",
+          "descriere": "Termen: data notificării + 3 ani (art. 159 L. 8/1996)",
+          "obligatoriu": true,
+          "format": "ZZ.LL.AAAA"
         },
         {
           "camp": "ucmr.data_notificare",
           "sursa": "lista",
           "sursa_descriere": "randul din lista publica OGC",
-          "descriere": "Data notificarii publice UCMR-ADA aferente listei",
+          "descriere": "Data notificării publice UCMR-ADA aferente listei",
           "obligatoriu": true,
           "format": "ZZ.LL.AAAA"
         },
@@ -162,31 +69,23 @@
           "camp": "ucmr.url_sursa",
           "sursa": "lista",
           "sursa_descriere": "randul din lista publica OGC",
-          "descriere": "URL fisier PDF UCMR-ADA",
+          "descriere": "URL-ul fișierului de repartiție UCMR-ADA",
           "obligatoriu": true,
           "format": "url"
         },
         {
-          "camp": "opere_count",
+          "camp": "data_descarcare_lista",
           "sursa": "calc",
           "sursa_descriere": "calculat de aplicatie",
-          "descriere": "Numar opere in Anexa 1",
+          "descriere": "Data descărcării listei",
           "obligatoriu": true,
-          "format": "numar"
+          "format": "ZZ.LL.AAAA"
         },
         {
           "camp": "are_contract_editorial",
           "sursa": "cat",
           "sursa_descriere": "catalogul titularului (golden record)",
-          "descriere": "Exista contract editorial pentru cel putin o opera",
-          "obligatoriu": true,
-          "format": "boolean"
-        },
-        {
-          "camp": "este_mostenitor",
-          "sursa": "cont",
-          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
-          "descriere": "Titularul revendica in calitate de mostenitor",
+          "descriere": "Există contract editorial pentru cel puțin o operă",
           "obligatoriu": true,
           "format": "boolean"
         }
@@ -288,200 +187,292 @@
             "descriere": "Titlul corect al operei",
             "obligatoriu": true,
             "format": "text"
-          },
+          }
+        ]
+      }
+    },
+    "ucmr-ada-2-declaratia-operei-2025.pdf": {
+      "ogc": "UCMR-ADA",
+      "pentru": "autori, compozitori, editori muzicali",
+      "rol": "Formularul oficial UCMR-ADA „Declarația operei muzicale” (2025), câte o pagină pe operă, precompletat prin text pus la coordonate (server/src/ucmrDeclaratie.ts). Se semnează olograf de toți titularii.",
+      "validari": [
+        "cel puțin un compozitor; max. 4 compozitori, 3 textieri, 1 aranjor, 2 editori, 4 părți (altfel declarație suplimentară)",
+        "fel_opera: individuala / comuna / colectiva",
+        "suma procentelor (execuție publică, mecanice) = 100",
+        "CNP 13 cifre sau IPI 9-11 cifre; CNP-ul nu se precompletează",
+        "declarația „nu e generată de AI” și semnăturile le dă titularul, de mână"
+      ],
+      "campuri": [
+        {
+          "camp": "contact_compozitor.telefon",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Telefonul compozitorului de contact (antetul declarației)",
+          "obligatoriu": false,
+          "format": "text"
+        },
+        {
+          "camp": "contact_compozitor.email",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "E-mailul compozitorului de contact (antetul declarației)",
+          "obligatoriu": false,
+          "format": "email"
+        },
+        {
+          "camp": "declaratie.gen_muzical",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Genul muzical potrivit Statutului UCMR-ADA (ex. muzică ușoară)",
+          "obligatoriu": false,
+          "format": "text"
+        },
+        {
+          "camp": "teritoriu_colectare",
+          "sursa": "man",
+          "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
+          "descriere": "Teritoriul de colectare (România / lume / cu excepția), potrivit mandatului; se bifează de mână",
+          "obligatoriu": false,
+          "format": "text"
+        },
+        {
+          "camp": "data_creatiei",
+          "sursa": "man",
+          "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
+          "descriere": "Data creației (an, lună, zi); se completează de mână",
+          "obligatoriu": false,
+          "format": "text"
+        }
+      ],
+      "liste": {
+        "opere": [
           {
-            "camp": "catalog.titluri_alternative",
+            "camp": "titlu",
             "sursa": "cat",
             "sursa_descriere": "catalogul titularului (golden record)",
-            "descriere": "Subtitlu / titluri alternative",
+            "descriere": "Titlul operei",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "titluri_alternative",
+            "sursa": "cat",
+            "sursa_descriere": "catalogul titularului (golden record)",
+            "descriere": "Subtitlu / versiune",
             "obligatoriu": false,
             "format": "text"
           },
           {
-            "camp": "catalog.durata",
+            "camp": "interpret",
             "sursa": "cat",
             "sursa_descriere": "catalogul titularului (golden record)",
-            "descriere": "Durata",
-            "obligatoriu": true,
+            "descriere": "Interpret / formație",
+            "obligatoriu": false,
+            "format": "text"
+          },
+          {
+            "camp": "durata",
+            "sursa": "cat",
+            "sursa_descriere": "catalogul titularului (golden record)",
+            "descriere": "Durata (mm:ss)",
+            "obligatoriu": false,
             "format": "mm:ss"
           },
           {
-            "camp": "catalog.interpret",
-            "sursa": "cat",
-            "sursa_descriere": "catalogul titularului (golden record)",
-            "descriere": "Interpret / formatie",
+            "camp": "fel_opera",
+            "sursa": "calc",
+            "sursa_descriere": "calculat de aplicatie",
+            "descriere": "individuala (un autor) / comuna (mai mulți)",
             "obligatoriu": true,
             "format": "text"
           },
           {
-            "camp": "catalog.gen_muzical",
+            "camp": "compozitori",
             "sursa": "cat",
             "sursa_descriere": "catalogul titularului (golden record)",
-            "descriere": "Gen conform Statutului UCMR-ADA (ex. muzica usoara)",
+            "descriere": "Autorii din catalog, cu cota (aceeași la execuție publică și mecanice); toți la „compozitor”, rolul nu e în catalog",
             "obligatoriu": true,
             "format": "text"
           },
           {
-            "camp": "catalog.fel_opera",
+            "camp": "compozitori.cnp_sau_ipi",
             "sursa": "cat",
             "sursa_descriere": "catalogul titularului (golden record)",
-            "descriere": "Felul operei, conform formularului UCMR-ADA (individuala / comuna / colectiva)",
+            "descriere": "IPI din catalog; CNP-ul se scrie de mână",
             "obligatoriu": true,
-            "format": "text"
-          },
-          {
-            "camp": "catalog.iswc",
-            "sursa": "cat",
-            "sursa_descriere": "catalogul titularului (golden record)",
-            "descriere": "ISWC",
-            "obligatoriu": false,
-            "format": "T-#########-#"
-          },
-          {
-            "camp": "catalog.isrc",
-            "sursa": "cat",
-            "sursa_descriere": "catalogul titularului (golden record)",
-            "descriere": "ISRC inregistrare principala",
-            "obligatoriu": false,
-            "format": "CC-XXX-AA-NNNNN"
-          },
-          {
-            "camp": "contact_compozitor.nume",
-            "sursa": "cat",
-            "sursa_descriere": "catalogul titularului (golden record)",
-            "descriere": "Compozitor - persoana de contact",
-            "obligatoriu": true,
-            "format": "text"
-          },
-          {
-            "camp": "contact_compozitor.telefon",
-            "sursa": "man",
-            "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
-            "descriere": "Telefon compozitor",
-            "obligatoriu": true,
-            "format": "text",
+            "format": "IPI 9-11 cifre / CNP 13 cifre",
             "date_sensibile": true
-          },
-          {
-            "camp": "contact_compozitor.email",
-            "sursa": "man",
-            "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
-            "descriere": "E-mail compozitor",
-            "obligatoriu": true,
-            "format": "email",
-            "date_sensibile": true
-          },
-          {
-            "camp": "teritoriu_colectare",
-            "sursa": "cat",
-            "sursa_descriere": "catalogul titularului (golden record)",
-            "descriere": "Teritoriu de colectare (Romania si lume, cu exceptiile)",
-            "obligatoriu": true,
-            "format": "text"
-          },
-          {
-            "camp": "titulari",
-            "tip": "lista",
-            "descriere": "Toti contributorii; suma procent = 100",
-            "campuri": [
-              {
-                "camp": "rol",
-                "sursa": "cat",
-                "sursa_descriere": "catalogul titularului (golden record)",
-                "descriere": "compozitor / textier / aranjor",
-                "obligatoriu": true,
-                "format": "text"
-              },
-              {
-                "camp": "nume",
-                "sursa": "cat",
-                "sursa_descriere": "catalogul titularului (golden record)",
-                "descriere": "Nume",
-                "obligatoriu": true,
-                "format": "text"
-              },
-              {
-                "camp": "cnp_sau_ipi",
-                "sursa": "man",
-                "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
-                "descriere": "CNP (romani) sau IPI/CAE (straini)",
-                "obligatoriu": true,
-                "format": "text",
-                "date_sensibile": true
-              },
-              {
-                "camp": "procent",
-                "sursa": "cat",
-                "sursa_descriere": "catalogul titularului (golden record)",
-                "descriere": "Procent %",
-                "obligatoriu": true,
-                "format": "numar 0-100"
-              },
-              {
-                "camp": "data_creatiei",
-                "sursa": "cat",
-                "sursa_descriere": "catalogul titularului (golden record)",
-                "descriere": "Data crearii",
-                "obligatoriu": false,
-                "format": "ZZ.LL.AAAA"
-              }
-            ]
-          },
-          {
-            "camp": "editori",
-            "tip": "lista",
-            "descriere": "Editori (max 2 in formular), daca exista",
-            "campuri": [
-              {
-                "camp": "nume",
-                "sursa": "cat",
-                "sursa_descriere": "catalogul titularului (golden record)",
-                "descriere": "Editor",
-                "obligatoriu": true,
-                "format": "text"
-              },
-              {
-                "camp": "procent",
-                "sursa": "cat",
-                "sursa_descriere": "catalogul titularului (golden record)",
-                "descriere": "Procent %",
-                "obligatoriu": true,
-                "format": "numar"
-              },
-              {
-                "camp": "nr_contract",
-                "sursa": "cat",
-                "sursa_descriere": "catalogul titularului (golden record)",
-                "descriere": "Nr. contract cesiune",
-                "obligatoriu": true,
-                "format": "text"
-              },
-              {
-                "camp": "durata_contract",
-                "sursa": "cat",
-                "sursa_descriere": "catalogul titularului (golden record)",
-                "descriere": "Durata contract",
-                "obligatoriu": true,
-                "format": "text"
-              },
-              {
-                "camp": "teritoriu",
-                "sursa": "cat",
-                "sursa_descriere": "catalogul titularului (golden record)",
-                "descriere": "Teritoriu",
-                "obligatoriu": true,
-                "format": "text"
-              }
-            ]
           }
         ]
-      },
-      "validari": [
-        "suma procentelor titulari+editori pe opera = 100",
-        "cel putin o opera",
-        "CNP valid (cifra de control) sau IPI 11 cifre",
-        "declaratia 'nu e generata AI' NU se precompleteaza: o confirma titularul"
-      ]
+      }
+    },
+    "ucmr-ada-3-verso-extras-partitura.html": {
+      "ogc": "UCMR-ADA",
+      "pentru": "autori, compozitori",
+      "rol": "Verso-ul Declarației operei: primele 16 măsuri ale fiecărei teme principale. O pagină pe operă, intercalată după declarație în PDF.",
+      "campuri": [],
+      "liste": {
+        "opere": [
+          {
+            "camp": "catalog.titlu",
+            "sursa": "cat",
+            "sursa_descriere": "catalogul titularului (golden record)",
+            "descriere": "Titlul operei",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "autori.compozitori",
+            "sursa": "cat",
+            "sursa_descriere": "catalogul titularului (golden record)",
+            "descriere": "Compozitori",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "autori.textieri",
+            "sursa": "man",
+            "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
+            "descriere": "Textieri (nu sunt în catalog separat)",
+            "obligatoriu": false,
+            "format": "text"
+          },
+          {
+            "camp": "autori.aranjori",
+            "sursa": "man",
+            "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
+            "descriere": "Aranjori",
+            "obligatoriu": false,
+            "format": "text"
+          },
+          {
+            "camp": "autori.editori",
+            "sursa": "man",
+            "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
+            "descriere": "Editori",
+            "obligatoriu": false,
+            "format": "text"
+          },
+          {
+            "camp": "partitura_imagine",
+            "sursa": "man",
+            "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
+            "descriere": "Imaginea extrasului din partitură (opțional; altfel portative goale)",
+            "obligatoriu": false,
+            "format": "url/cale imagine"
+          }
+        ]
+      }
+    },
+    "ucmr-ada-4-fisa-continut-suport-audio.html": {
+      "ogc": "UCMR-ADA",
+      "pentru": "autori, compozitori",
+      "rol": "Fișa de conținut a suportului audio (CD/MP3), după modelul oficial din ianuarie 2013.",
+      "campuri": [
+        {
+          "camp": "grup_formatie",
+          "sursa": "cat",
+          "sursa_descriere": "catalogul titularului (golden record)",
+          "descriere": "Grup / formație (artiștii pieselor)",
+          "obligatoriu": false,
+          "format": "text"
+        },
+        {
+          "camp": "tip_suport",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Tipul suportului: CD sau MP3",
+          "obligatoriu": true,
+          "format": "text"
+        },
+        {
+          "camp": "comunicare_publica",
+          "sursa": "lista",
+          "sursa_descriere": "randul din lista publica OGC",
+          "descriere": "Cum au fost aduse operele la cunoștința publicului (din liste: radio / televiziune)",
+          "obligatoriu": true,
+          "format": "text"
+        },
+        {
+          "camp": "comunicare_publica_altele",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Alte moduri de comunicare publică",
+          "obligatoriu": false,
+          "format": "text"
+        },
+        {
+          "camp": "data_predarii",
+          "sursa": "man",
+          "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
+          "descriere": "Data predării suportului",
+          "obligatoriu": true,
+          "format": "ZZ.LL.AAAA"
+        }
+      ],
+      "liste": {
+        "autori": [
+          {
+            "camp": "nume",
+            "sursa": "cat",
+            "sursa_descriere": "catalogul titularului (golden record)",
+            "descriere": "Nume și prenume",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "cnp_sau_ipi",
+            "sursa": "cat",
+            "sursa_descriere": "catalogul titularului (golden record)",
+            "descriere": "CNP / IPI (CNP-ul de mână)",
+            "obligatoriu": true,
+            "format": "",
+            "date_sensibile": true
+          },
+          {
+            "camp": "rol",
+            "sursa": "calc",
+            "sursa_descriere": "calculat de aplicatie",
+            "descriere": "Calitatea",
+            "obligatoriu": true,
+            "format": "text"
+          }
+        ],
+        "piste": [
+          {
+            "camp": "nr",
+            "sursa": "calc",
+            "sursa_descriere": "calculat de aplicatie",
+            "descriere": "Nr.",
+            "obligatoriu": true,
+            "format": "numar"
+          },
+          {
+            "camp": "titlu",
+            "sursa": "cat",
+            "sursa_descriere": "catalogul titularului (golden record)",
+            "descriere": "Titlul operei",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "durata",
+            "sursa": "cat",
+            "sursa_descriere": "catalogul titularului (golden record)",
+            "descriere": "Durata",
+            "obligatoriu": false,
+            "format": "mm:ss"
+          },
+          {
+            "camp": "fisier",
+            "sursa": "man",
+            "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
+            "descriere": "Fișier / pistă",
+            "obligatoriu": false,
+            "format": "text"
+          }
+        ]
+      }
     },
     "upfr-declaratie-proprie-raspundere.html": {
       "ogc": "UPFR",

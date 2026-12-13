@@ -98,5 +98,29 @@
     "rightType": "author",
     "url": "încărcată manual: 2026-107.pdf",
     "simulated": false
+  },
+  {
+    "file": "upfr_2026-012.pdf",
+    "ogc": "UPFR",
+    "country": "RO",
+    "rightType": "producer",
+    "url": "încărcată manual: 2026-012.pdf",
+    "simulated": false
+  },
+  {
+    "file": "upfr_2026-034.pdf",
+    "ogc": "UPFR",
+    "country": "RO",
+    "rightType": "producer",
+    "url": "încărcată manual: 2026-034.pdf",
+    "simulated": false
+  },
+  {
+    "file": "upfr_2026-036.pdf",
+    "ogc": "UPFR",
+    "country": "RO",
+    "rightType": "producer",
+    "url": "încărcată manual: 2026-036.pdf",
+    "simulated": false
   }
 ]

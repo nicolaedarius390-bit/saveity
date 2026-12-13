@@ -1,0 +1,29 @@
+[
+  {
+    "id": "m_doc_94d79c4b4ee998a6_1322_21061_t_ROGRA2001376",
+    "same": false,
+    "confidence": 0.75,
+    "reasons": [
+      "Titlurile diferă: „Hearts Break” față de „Heartbreaker”",
+      "Rândul nu are artist care să confirme"
+    ]
+  },
+  {
+    "id": "m_doc_94d79c4b4ee998a6_1334_21237_t_ROGRA2400139",
+    "same": true,
+    "confidence": 0.6,
+    "reasons": [
+      "Titlul este identic",
+      "Rândul nu are artist, iar „Love Me” este un titlu foarte des folosit"
+    ]
+  },
+  {
+    "id": "m_doc_94d79c4b4ee998a6_1334_21238_t_ROGRA2400139",
+    "same": true,
+    "confidence": 0.6,
+    "reasons": [
+      "Titlul este identic",
+      "Rândul nu are artist, iar „Love Me” este un titlu foarte des folosit"
+    ]
+  }
+]

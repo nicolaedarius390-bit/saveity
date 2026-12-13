@@ -171,7 +171,10 @@ function ClaimCard({ c, onChange }: { c: Claim; onChange: () => void }) {
 
 /** Numele documentului din numele template-ului: „upfr-declaratie-proprie-raspundere.html” → „declarație pe proprie răspundere”. */
 const DOC_NAME: Record<string, string> = {
-  "ucmr-ada-cerere-identificare.html": "cerere de identificare",
+  "ucmr-ada-1-pregatire-declaratie-identificare.html": "fișă de pregătire (identificare)",
+  "ucmr-ada-2-declaratia-operei-2025.pdf": "Declarația operei (formular oficial)",
+  "ucmr-ada-3-verso-extras-partitura.html": "verso: extras din partitură",
+  "ucmr-ada-4-fisa-continut-suport-audio.html": "fișa suportului audio",
   "upfr-cerere-repartitie.html": "cerere de repartiție",
   "upfr-declaratie-proprie-raspundere.html": "declarație pe proprie răspundere",
   "credidam-cerere-verificare.html": "declarație de verificare",
@@ -208,7 +211,7 @@ function DocFields({ c }: { c: Claim }) {
       <div className="mt-2 flex flex-wrap gap-2 text-muted">
         Previzualizare:
         {docs.templates.map((t) => (
-          <a key={t} className="underline decoration-dotted hover:text-fg" href={api.htmlUrl(c.id, t)} target="_blank" rel="noreferrer">{DOC_NAME[t] ?? t}</a>
+          <a key={t} className="underline decoration-dotted hover:text-fg" href={t.endsWith(".html") ? api.htmlUrl(c.id, t) : api.pdfUrl(c.id)} target="_blank" rel="noreferrer">{DOC_NAME[t] ?? t}</a>
         ))}
       </div>
       <p className="mt-2 text-muted">Se salvează în profilul „{c.holder}” și se folosesc la toate cererile lui. CNP-ul, IBAN-ul și domiciliul nu se păstrează: rămân de completat de mână pe PDF.</p>

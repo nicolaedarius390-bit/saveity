@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><title>UCMR-ADA 4 - fisa continut suport audio</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm; }
+  body { font-family: "Times New Roman", Georgia, serif; font-size: 11.5pt; color: #111; line-height: 1.45; max-width: 180mm; margin: 0 auto; }
+  h1 { font-size: 14pt; text-align: center; text-transform: uppercase; margin: 18px 0 4px; }
+  h2 { font-size: 12pt; margin: 22px 0 6px; }
+  .sub { text-align: center; font-size: 10.5pt; margin-bottom: 18px; }
+  .dest { margin: 0 0 16px; }
+  .ph { background: #fff6c2; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 8px 0; }
+  th, td { border: 1px solid #444; padding: 3px 5px; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  .sign { margin-top: 28px; display: flex; justify-content: space-between; }
+  .sign div { width: 45%; }
+  .note { font-size: 9pt; color: #444; border-top: 1px solid #999; margin-top: 24px; padding-top: 6px; }
+  .pb { page-break-before: always; }
+  ul.check { list-style: none; padding-left: 0; } ul.check li::before { content: "\2610  "; }
+</style>
+</head><body>
+<!--
+  UCMR-ADA - Documentul 4: Fisa de continut a suportului audio (insoteste CD-ul/MP3-urile)
+  Model oficial: fisa_continut_suport_audio_ianuarie_2013.pdf (https://ucmr-ada.ro/membri/declaratii-opere-muzicale/).
+  Structura de mai jos urmeaza modelul oficial (autori cu CNP si rol, grup/formatie, tip suport, 17 randuri de opere, data predarii,
+  semnaturi, declaratie privind aducerea la cunostinta publicului, rubrica salariat UCMR-ADA). Textul exact al modelului nu a putut fi
+  descarcat din mediul nostru: comparati cu PDF-ul oficial inainte de productie. Sintaxa: Mustache.
+-->
+<p class="dest"><b>UCMR-ADA</b> – Str. Ostașilor nr. 12, Sector 1, București</p>
+<h1>Fișa de conținut a suportului audio</h1>
+
+<table>
+  <tr><th>Nume și prenume</th><th>CNP / IPI</th><th>Calitatea (compozitor / textier / aranjor / editor)</th></tr>
+  {{#autori}}<tr><td>{{nume}}</td><td>{{cnp_sau_ipi}}</td><td>{{rol}}</td></tr>{{/autori}}
+</table>
+<p>Grup / formație: <span class="ph">{{grup_formatie}}</span> &nbsp;&nbsp; Tip suport: <span class="ph">{{tip_suport}}</span> (CD / MP3)</p>
+
+<table>
+  <tr><th style="width:6%">Nr.</th><th>Titlul operei muzicale</th><th style="width:14%">Durată</th><th style="width:30%">Fișier / pistă</th></tr>
+  {{#piste}}<tr><td>{{nr}}</td><td>{{titlu}}</td><td>{{durata}}</td><td>{{fisier}}</td></tr>{{/piste}}
+</table>
+<p style="font-size:9pt">Modelul oficial are 17 rânduri; peste 17 opere se folosesc mai multe fișe.</p>
+
+<p>Declarăm pe propria răspundere că, înainte de înregistrarea la UCMR-ADA, operele de mai sus au fost aduse la cunoștința publicului prin: <span class="ph">{{comunicare_publica}}</span> (radio / televiziune / concert-spectacol / internet / vânzare album / altele: <span class="ph">{{comunicare_publica_altele}}</span>).</p>
+
+<div class="sign"><div>Data predării: <span class="ph">{{data_predarii}}</span></div><div>Semnăturile autorilor: ____________________</div></div>
+
+<div style="border:1px solid #444;padding:8px;margin-top:22px;font-size:10pt">Rubrică UCMR-ADA – salariat care primește suportul: nume și prenume ____________________ data ________ semnătura ________</div>
+</body></html>
