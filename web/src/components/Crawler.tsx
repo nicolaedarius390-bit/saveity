@@ -360,7 +360,7 @@ export default function Crawler({ scan }: { scan: ScanStatus }) {
   const focusRows = replay ? new Map(replay.rows.map((r) => [r.id, r])) : new Map<string, ReplayRow>();
 
   return (
-    <section className="crawler relative overflow-hidden rounded-2xl border border-[#2a3340] bg-[#07090d] text-[#e7ecf2]">
+    <section className="crawler relative overflow-hidden rounded-2xl border border-[#2a3340] bg-(--crawler-bg) text-[#e7ecf2]">
       {/* filele: o listă per filă */}
       <div className="flex items-center gap-2 overflow-x-auto border-b border-[#1d2530] px-4 py-2.5">
         <span className="mr-2 flex items-center gap-2 whitespace-nowrap font-mono text-xs uppercase tracking-widest text-[#7c8794]">
@@ -445,7 +445,7 @@ export default function Crawler({ scan }: { scan: ScanStatus }) {
             </div>
           )}
           {flip && (
-            <div className="absolute inset-0 grid place-items-center bg-[#07090d]/80 backdrop-blur-[2px]">
+            <div className="absolute inset-0 grid place-items-center bg-(--crawler-bg)/80 backdrop-blur-[2px]">
               <div className="text-center font-mono">
                 <div className="text-[11px] uppercase tracking-widest text-[#7c8794]">pagini fără potriviri</div>
                 <div className="mt-1 text-3xl font-bold text-[#5eead4]">
@@ -456,7 +456,7 @@ export default function Crawler({ scan }: { scan: ScanStatus }) {
           )}
           {phase === "final" && (
             <div className="absolute inset-0 grid place-items-center">
-              <div className="rounded-xl border border-[#2a3340] bg-[#07090d]/90 px-6 py-5 text-center">
+              <div className="rounded-xl border border-[#2a3340] bg-(--crawler-bg)/90 px-6 py-5 text-center">
                 <div className="text-3xl font-extrabold">{total} {total === 1 ? "potrivire" : "potriviri"}</div>
                 <div className="mt-1 text-sm text-[#8b96a3]">
                   din {ids.length} {ids.length === 1 ? "listă" : "liste"} · {drawers.pending.length} de confirmat
@@ -519,7 +519,7 @@ function LiveLog({ scan }: { scan: ScanStatus }) {
   const color = (k: string) => (k === "error" ? PINK : k === "found" || k === "extract" ? GREEN : k === "match" ? YELLOW : "#8b96a3");
   return (
     // jos, peste animația cu logoul: doar ultimele mesaje reale
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col justify-end gap-1 bg-gradient-to-t from-[#07090d] via-[#07090d]/90 to-transparent px-6 pb-5 pt-14 font-mono text-xs">
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col justify-end gap-1 bg-gradient-to-t from-(--crawler-bg) via-(--crawler-bg)/90 to-transparent px-6 pb-5 pt-14 font-mono text-xs">
       <div className="mb-3 flex items-center gap-3 text-[#7c8794]">
         <span className="animate-pulse"><SpiderIcon /></span>
         <span>

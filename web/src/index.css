@@ -229,3 +229,11 @@ textarea {
     background: linear-gradient(90deg, var(--pink), var(--neon));
   }
 }
+
+/* fundalul panoului crawlerului: aproape negru în tema luminoasă, ca înainte în cea întunecată */
+.crawler {
+  --crawler-bg: #080808;
+}
+[data-theme="dark"] .crawler {
+  --crawler-bg: #07090d;
+}
