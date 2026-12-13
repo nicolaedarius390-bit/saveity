@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, fmtMoney, type Claim, type MatchView, type PriorClaim } from "../api";
+import { api, fmtMoney, type Claim, type ClaimDocs, type HolderProfile, type MatchView, type PriorClaim } from "../api";
 import { useView } from "../App";
 import { AiTag, DaysLeft, Empty, TrackCell } from "../components/ui";
 
@@ -92,20 +92,24 @@ function ClaimsTotal({ claims }: { claims: Claim[] }) {
 }
 
 /** Piesele unei cereri, fiecare o dată, cu numărul de rânduri (difuzări) de pe listă. */
-function tracksOf(c: Claim, all: MatchView[]): { m: MatchView; uses: number }[] {
+function tracksOf(c: Claim, all: MatchView[]): { m: MatchView; uses: number; rows: string[] }[] {
   const ids = new Set(c.matchIds);
-  const byTrack = new Map<string, { m: MatchView; uses: number }>();
+  const byTrack = new Map<string, { m: MatchView; uses: number; rows: string[] }>();
   for (const m of all) {
     if (!ids.has(m.id)) continue;
+    // ID-ul rândului din lista OGC; fără coloană ID, numărul rândului din fișier
+    const row = m.row.ref ? `ID ${m.row.ref}` : m.row.location.row != null ? `rândul ${m.row.location.row}` : undefined;
     const cur = byTrack.get(m.trackId);
-    if (cur) cur.uses++;
-    else byTrack.set(m.trackId, { m, uses: 1 });
+    if (cur) {
+      cur.uses++;
+      if (row) cur.rows.push(row);
+    } else byTrack.set(m.trackId, { m, uses: 1, rows: row ? [row] : [] });
   }
   return [...byTrack.values()];
 }
 
 function ClaimCard({ c, onChange }: { c: Claim; onChange: () => void }) {
-  const [tracks, setTracks] = useState<{ m: MatchView; uses: number }[]>([]);
+  const [tracks, setTracks] = useState<{ m: MatchView; uses: number; rows: string[] }[]>([]);
   useEffect(() => {
     api.matches().then((all) => setTracks(tracksOf(c, all)));
   }, [c]);
@@ -129,9 +133,16 @@ function ClaimCard({ c, onChange }: { c: Claim; onChange: () => void }) {
             </>
           )}
         </div>
-        {tracks.map(({ m, uses }) => (
+        {tracks.map(({ m, uses, rows }) => (
           <div key={m.trackId} className="flex items-center justify-between gap-3">
-            <TrackCell m={m} />
+            <div>
+              <TrackCell m={m} />
+              {rows.length > 0 && (
+                <div className="font-mono text-xs text-muted" title="Rândurile din lista OGC (coloana ID)">
+                  {rows.slice(0, 4).join(", ")}{rows.length > 4 && ` +${rows.length - 4}`}
+                </div>
+              )}
+            </div>
             {uses > 1 && <span className="shrink-0 font-mono text-xs text-muted">× {uses}</span>}
           </div>
         ))}
@@ -146,6 +157,7 @@ function ClaimCard({ c, onChange }: { c: Claim; onChange: () => void }) {
           <p className="mt-2 whitespace-pre-wrap text-slate-300">{c.coverLetter}</p>
         </details>
       )}
+      <DocFields c={c} />
       <div className="flex gap-2">
         <a className="btn-ghost" href={api.pdfUrl(c.id)} target="_blank" rel="noreferrer">PDF</a>
         <a className="btn-ghost" href={api.csvUrl(c.id)} download title="Anexa ca tabel (Excel): un rând pentru fiecare rând de pe listă">CSV</a>
@@ -154,6 +166,82 @@ function ClaimCard({ c, onChange }: { c: Claim; onChange: () => void }) {
         )}
       </div>
     </div>
+  );
+}
+
+/** Numele documentului din numele template-ului: „upfr-declaratie-proprie-raspundere.html” → „declarație pe proprie răspundere”. */
+const DOC_NAME: Record<string, string> = {
+  "ucmr-ada-cerere-identificare.html": "cerere de identificare",
+  "upfr-cerere-repartitie.html": "cerere de repartiție",
+  "upfr-declaratie-proprie-raspundere.html": "declarație pe proprie răspundere",
+  "credidam-cerere-verificare.html": "declarație de verificare",
+};
+
+/**
+ * Datele titularului pentru documentele OGC-ului (sursa „cont” din campuri.json): se salvează în profil și intră în PDF.
+ * CNP, IBAN, domiciliul nu se cer aici: rămân linii goale în PDF, de completat de mână.
+ */
+function DocFields({ c }: { c: Claim }) {
+  const [docs, setDocs] = useState<ClaimDocs>();
+  const [values, setValues] = useState<HolderProfile>({});
+  const [saved, setSaved] = useState(false);
+  useEffect(() => {
+    api.claimDocs(c.id).then((d) => {
+      setDocs(d);
+      setValues(Object.fromEntries(d.fields.filter((f) => f.value != null).map((f) => [f.camp, f.value!])));
+    }).catch(() => setDocs(undefined));
+  }, [c.id]);
+  if (!docs || docs.templates.length === 0) return null;
+
+  async function save() {
+    await api.saveProfile(c.holder, values);
+    setDocs(await api.claimDocs(c.id));
+    setSaved(true);
+    setTimeout(() => setSaved(false), 1500);
+  }
+
+  return (
+    <details className="rounded-lg border border-line bg-ink p-3 text-xs">
+      <summary className="cursor-pointer">
+        Datele pentru cerere {docs.missing.length > 0 && <span className="text-muted">· {docs.missing.length} câmpuri obligatorii goale</span>}
+      </summary>
+      <div className="mt-2 flex flex-wrap gap-2 text-muted">
+        Previzualizare:
+        {docs.templates.map((t) => (
+          <a key={t} className="underline decoration-dotted hover:text-fg" href={api.htmlUrl(c.id, t)} target="_blank" rel="noreferrer">{DOC_NAME[t] ?? t}</a>
+        ))}
+      </div>
+      <p className="mt-2 text-muted">Se salvează în profilul „{c.holder}” și se folosesc la toate cererile lui. CNP-ul, IBAN-ul și domiciliul nu se păstrează: rămân de completat de mână pe PDF.</p>
+      <div className="mt-2 grid gap-2 sm:grid-cols-2">
+        {docs.fields.map((f) =>
+          f.format === "boolean" ? (
+            <label key={f.camp} className="flex items-center gap-2">
+              <input type="checkbox" checked={values[f.camp] === true} onChange={(e) => setValues({ ...values, [f.camp]: e.target.checked })} />
+              {f.descriere}
+            </label>
+          ) : (
+            <label key={f.camp} className="flex flex-col gap-1">
+              <span className="text-muted">{f.descriere}{f.obligatoriu && " *"}</span>
+              <input
+                className="rounded-md border border-line bg-panel px-2 py-1 text-fg"
+                value={typeof values[f.camp] === "string" ? (values[f.camp] as string) : ""}
+                placeholder={f.format && f.format !== "text" ? f.format : ""}
+                onChange={(e) => setValues({ ...values, [f.camp]: e.target.value })}
+              />
+            </label>
+          ),
+        )}
+      </div>
+      <div className="mt-3 flex items-center gap-3">
+        <button className="btn-primary !min-h-8 !py-1 text-xs" onClick={() => void save()}>Salvează</button>
+        {saved && <span className="text-accent">salvat</span>}
+      </div>
+      {docs.missing.length > 0 && (
+        <div className="mt-3 text-muted">
+          Goale încă (pe PDF rămân linii de completat): {docs.missing.join(" · ")}
+        </div>
+      )}
+    </details>
   );
 }
 

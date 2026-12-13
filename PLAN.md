@@ -194,6 +194,27 @@ ar trebui verificată înainte de a despărți la „&”.
 
 `server/src/match.ts` + `pipeline.ts` + `ai.ts`.
 
+Drumul unei liste PDF, de la fișier la sertar (citirea e în F1, potrivirea mai jos):
+
+```mermaid
+flowchart TD
+  A[PDF listă OGC] --> B{Are text?}
+  B -- da --> C[Citire pe coordonate: pdfTable]
+  B -- nu, scanat, max 20 pagini --> D[Claude citește PDF-ul]
+  C --> E[Rânduri: titlu, artist, autori, ISRC, post, sumă]
+  D --> E
+  E --> F[Normalizare titlu și artiști]
+  F --> G{ISRC pe rând?}
+  G -- identic --> H[Potrivire 100%: Auto]
+  G -- nu / diferit --> I[Prefiltru: piese cu un cuvânt comun]
+  I --> J[Scor fuzzy: titlu, artiști, autori, versiune]
+  J -- sub 0,6 --> K[Ignorat]
+  J -- 0,6 până la 0,9 --> L[Claude decide]
+  J -- peste 0,9 --> H
+  L -- aceeași piesă --> M[La confirmare sau Auto]
+  L -- alta --> N[Respins]
+```
+
 1. **ISRC**: identic → scor 1. Diferă un singur caracter și titlul seamănă ≥ 0,9 → 0,95 („probabil greșeală de tipar”).
 2. **Fuzzy**: scor ponderat din
    - titlu (0,5): Jaro-Winkler pe textul pliat, penalizat cu √(lungime mică / lungime mare);
@@ -303,6 +324,33 @@ Toate textele în română; datele fictive au eticheta SIMULAT, textul AI etiche
 De adăugat odată cu funcțiile: import CSV catalog (F2), grupare cereri (F8), termen și valoare (`value.ts`: sumă din listă,
 estimare, regulă lipsă, `years: null`).
 
+### F13. Crawler live: păianjenul ✅ (12 dec)
+
+Referința: un video în care un păianjen din linii neon citește un PDF și încadrează ce alege. La noi arată cum
+aplicația citește listele OGC și unde ajung piesele găsite.
+
+- **Când:** doar dacă bifa „crawl live pe site-urile OGC” e pusă când pornește scanarea (sau încărcarea unei liste).
+  Fără bifă, Panoul arată jurnalul text, ca înainte.
+- **Unde:** pe Panou, cât rulează scanarea: panoul păianjenului apare lat, sub butonul Scanează,
+  iar jurnalul text de jos se pliază (▸ îl deschide). O scanare pe liste deja citite le redă și pe ele.
+- **Așezare:** catalogul în stânga, pagina listei în centru, sertarele **Auto** și **La confirmare** în dreapta.
+- **Fundal:** pagina PDF reală, randată cu pdf.js și inversată pe întunecat, mărită de 1,75 ori ca textul să se citească;
+  o „cameră” urmărește păianjenul. XLSX/CSV/HTML: tabel desenat pe întunecat (24 de rânduri pe pagină), același păianjen.
+- **Ritm:** trece repede peste pagini și încetinește doar pe rândurile potrivite (2–3 s pe potrivire).
+  Paginile fără potriviri apar doar ca număr care crește.
+- **Marcaje, ca în video:** picioarele încadrează multe cuvinte în mers (roz/cyan); potrivirile verde/galben, suma iese mărită.
+  Păianjenul e cyan cât citește și galben-neon pe o potrivire.
+- **Unde salvează:** două fire din rândul ales, unul spre piesa din catalog (cu ce s-a potrivit: ISRC, titlu, artist),
+  altul spre sertarul Auto sau La confirmare, unde cade o etichetă cu titlul, artistul și suma.
+- **Mai multe liste:** una după alta, cu tranziție; sus o filă per listă (citită / în curs / urmează).
+- **Bara de jos:** contor („UCMR-ADA 2026-160 · 3.431 rânduri · 5 potriviri”), punctul LIVE, „Sari la rezultate”.
+- **La final:** pagina se estompează, rămân sertarele pline (click → Potriviri / Confirmare) și „Reia animația”.
+
+Cum merge: serverul citește lista în câteva secunde, așa că animația e o reluare din date reale, nu e sincronă cu extragerea.
+`ScanStatus.sourceIds` spune ce liste a citit scanarea; `GET /api/sources/:id/replay` dă paginile, rândurile cu poziția lor pe
+pagină (`pdfTable` păstrează chenarul fiecărui rând) și potrivirile; `GET /api/sources/:id/file` dă fișierul. Listele de pe crawl
+se păstrează în `data/downloads/` ca să poată fi redate. Nimic nou nu pleacă la Claude.
+
 ---
 
 ## 4. Program până la predare
@@ -380,7 +428,7 @@ Plan B: `AI_OFFLINE=1` + `demo-state.json`; plan C: video.
 - AI: Claude Code (asistență la scrierea codului și, prin `claude -p` pe abonament, toate apelurile AI din aplicație), model `claude-opus-5-5`
   (extragere PDF scanat, separare artist/titlu, decizie pe potriviri, clasificarea documentelor găsite, scrisoarea de însoțire).
 - Server: Node, TypeScript, Hono, cheerio, exceljs, papaparse, pdf-lib, @pdf-lib/fontkit, pdfjs-dist, zod.
-- Web: React, Vite, Tailwind CSS, react-router.
+- Web: React, Vite, Tailwind CSS, react-router, pdfjs-dist (pagina listei de sub păianjen, F13).
 - Font: Noto Sans Regular și Bold (The Noto Project Authors, SIL Open Font License 1.1), în `server/assets/fonts/`
   cu licența alături (`OFL.txt`); folosit pentru diacriticele din PDF-ul cererii.
 - Teste și unelte: tsx, node:test, concurrently.
@@ -441,6 +489,7 @@ numi scurt: „F2.B” = al doilea pas din F2. Un pas nou se adaugă la final, c
 - [x] **D.** Ecranul Cereri: o carte per cerere cu lista pieselor (× rânduri), sursa, PDF / CSV / Aprob; totalul pe pagină (12 dec, Darius)
 - [x] **E.** `GET /api/claims/:id/csv`: anexa ca tabel, un rând per rând de pe listă, BOM pentru Excel (12 dec, Darius)
 - [x] **F.** Cereri depuse deja: PDF vechi încărcat, piesele din el sărite la cererile noi (12 dec)
+- [x] **G.** Cererile din template-uri HTML (`data/templates/`, câmpurile în `campuri.json`): UCMR-ADA cerere de identificare, UPFR cerere de repartiție + declarație pe proprie răspundere, CREDIDAM declarație de verificare. `server/src/requests.ts` completează din cerere, listă, catalog și profilul titularului (`data/profile.json`, fără CNP/IBAN); Chromium tipărește PDF-ul. Câmpurile goale rămân linii de completat de mână (13 dec)
 
 ### F9. Vederile Label și Artist
 - [x] **A.** Comutatorul și `?artist=` pe toate rutele
@@ -464,6 +513,12 @@ numi scurt: „F2.B” = al doilea pas din F2. Un pas nou se adaugă la final, c
 - [x] **A.** Normalizare, potrivire, extragere, import catalog, cereri depuse deja
 - [x] **B.** Gruparea cererilor (F8) (12 dec, Darius)
 - [x] **C.** `value.ts`: sumă din listă, estimare, cote, regulă lipsă, `years: null`, termen trecut; anexa CSV (12 dec, Darius)
+
+### F13. Crawler live: păianjenul
+- [x] **A.** Server: chenarul rândurilor în `pdfTable`, fișierul listei păstrat (`data/downloads/` pentru crawl), `ScanStatus.sourceIds`, `GET /api/sources/:id/replay` și `/file` (12 dec)
+- [x] **B.** Web: componenta păianjenului (pagina PDF cu pdf.js, tabel desenat pentru XLSX/CSV/HTML, marcaje, cele două fire, catalog, sertare) (12 dec)
+- [x] **C.** Panou: înlocuiește jurnalul cât rulează scanarea / încărcarea; file per listă, contor + LIVE, „Sari la rezultate”, „Reia animația” (12 dec)
+- [x] **D.** Teste: chenarul rândurilor din PDF-ul UCMR-ADA, replay-ul unei liste (12 dec)
 
 ### Predare
 - [x] **A.** Declarația de librării actualizată (`@pdf-lib/fontkit`, fontul) (12 dec, Darius)

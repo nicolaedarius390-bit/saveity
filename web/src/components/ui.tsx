@@ -65,10 +65,18 @@ export function RowCell({ m }: { m: MatchView }) {
         {r.rawArtist && ` / ${r.rawArtist}`}
       </span>
       <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[13px] text-muted">
-        {r.ogc} {r.country} · {r.broadcaster ?? "—"} {r.period && `· ${r.period}`} <Simulat show={r.simulated} />
+        {r.ogc} {r.country} · {r.broadcaster ?? "—"} {r.period && `· ${r.period}`} <RowId m={m} /> <Simulat show={r.simulated} />
       </div>
     </div>
   );
+}
+
+/** ID-ul rândului din lista OGC (coloana „ID” la UCMR-ADA); fără coloană ID, numărul rândului din fișier. */
+export function RowId({ m }: { m: MatchView }) {
+  const r = m.row;
+  if (r.ref) return <span className="font-mono" title="ID-ul rândului în lista OGC">· ID {r.ref}</span>;
+  if (r.location.row) return <span className="font-mono" title="Lista nu are coloană ID: rândul din fișier">· rândul {r.location.row}</span>;
+  return null;
 }
 
 export function Empty({ children }: { children: React.ReactNode }) {

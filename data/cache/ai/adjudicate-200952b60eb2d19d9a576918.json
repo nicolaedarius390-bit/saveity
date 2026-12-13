@@ -1,0 +1,84 @@
+[
+  {
+    "id": "m_doc_53e9aef2f35a69e5_0_10174_t_DEUM72312579",
+    "same": false,
+    "confidence": 0.97,
+    "reasons": [
+      "Titluri diferite: The Drop vs The Love",
+      "Artiști complet diferiți"
+    ]
+  },
+  {
+    "id": "m_doc_53e9aef2f35a69e5_0_10268_t_ROGRA2202325",
+    "same": false,
+    "confidence": 0.6,
+    "reasons": [
+      "În catalog piesa e versiunea Remix",
+      "Pe rând nu apare nimic despre remix, deci e probabil originalul"
+    ]
+  },
+  {
+    "id": "m_doc_30f7fe4849a78334_0_27_t_ROGRA2300029",
+    "same": false,
+    "confidence": 0.55,
+    "reasons": [
+      "Titlul e identic, dar nu există artist pe rând",
+      "„Memories” e un titlu foarte comun, deci potrivirea e incertă"
+    ]
+  },
+  {
+    "id": "m_doc_30f7fe4849a78334_0_281_t_ROGRA2202146",
+    "same": true,
+    "confidence": 0.55,
+    "reasons": [
+      "Millenium/Millennium diferă probabil doar printr-o greșeală de tipar",
+      "Nu există artist pe rând, deci nu se poate confirma"
+    ]
+  },
+  {
+    "id": "m_doc_30f7fe4849a78334_0_568_t_ROGRA2101591",
+    "same": true,
+    "confidence": 0.6,
+    "reasons": [
+      "Titlu identic",
+      "Titlu relativ distinctiv în repertoriul românesc",
+      "Nu există artist pe rând"
+    ]
+  },
+  {
+    "id": "m_doc_30f7fe4849a78334_0_569_t_ROGRA2101591",
+    "same": true,
+    "confidence": 0.6,
+    "reasons": [
+      "Titlu identic",
+      "Nu există artist pe rând"
+    ]
+  },
+  {
+    "id": "m_doc_30f7fe4849a78334_0_592_t_ROGRA2202232",
+    "same": true,
+    "confidence": 0.55,
+    "reasons": [
+      "Titlu identic",
+      "„Tare” e un cuvânt comun, iar artistul lipsește"
+    ]
+  },
+  {
+    "id": "m_doc_30f7fe4849a78334_0_595_t_ROGRA2202232",
+    "same": true,
+    "confidence": 0.55,
+    "reasons": [
+      "Titlu identic",
+      "„Tare” e un cuvânt comun, iar artistul lipsește"
+    ]
+  },
+  {
+    "id": "m_doc_30f7fe4849a78334_0_1489_t_ROGRA2001374",
+    "same": false,
+    "confidence": 0.55,
+    "reasons": [
+      "Flashback vs Flashbacks: diferența de plural poate indica o altă piesă",
+      "Nu există artist pe rând"
+    ]
+  }
+]

@@ -167,6 +167,12 @@ export default function Potriviri() {
   );
 }
 
+/** ID-urile rândurilor (sau numerele rândurilor, dacă lista n-are ID), primele 4 și restul ca număr. */
+function rowIds(items: MatchView[]): string {
+  const ids = items.map((m) => m.row.ref ?? (m.row.location.row != null ? `rândul ${m.row.location.row}` : "")).filter(Boolean);
+  return (items.some((m) => m.row.ref) ? "ID " : "") + ids.slice(0, 4).join(", ") + (ids.length > 4 ? ` +${ids.length - 4}` : "");
+}
+
 function GroupRow({ items, expanded, onToggle }: { items: MatchView[]; expanded: boolean; onToggle: () => void }) {
   const first = items[0];
   const best = items.reduce((a, b) => (b.score > a.score ? b : a));
@@ -183,6 +189,7 @@ function GroupRow({ items, expanded, onToggle }: { items: MatchView[]; expanded:
           <span className="tag bg-white/5 font-mono text-slate-200">× {items.length} rânduri</span>
         </div>
         <div className="mt-1 text-xs text-muted">aceeași piesă de {items.length} ori pe {first.row.ogc}{first.row.period ? `, ${first.row.period}` : ""}</div>
+        <div className="mt-0.5 font-mono text-xs text-muted">{rowIds(items)}</div>
       </td>
       <td><Score m={best} /></td>
       <td className="font-mono text-sm">

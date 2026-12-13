@@ -1,6 +1,6 @@
-import type { Claim, Deadline, MatchView, PriorClaim, ScanStatus, SourceSeed, Summary } from "../../server/src/types";
+import type { Claim, ClaimDocs, Deadline, HolderProfile, MatchView, PriorClaim, Replay, ReplayMatch, ReplayRow, ScanStatus, SourceSeed, Summary, Track } from "../../server/src/types";
 
-export type { Claim, Deadline, MatchView, PriorClaim, ScanStatus, SourceSeed, Summary };
+export type { Claim, ClaimDocs, Deadline, HolderProfile, MatchView, PriorClaim, Replay, ReplayMatch, ReplayRow, ScanStatus, SourceSeed, Summary, Track };
 
 /** Datele unei liste OGC încărcate din UI (F3). */
 export interface ListUploadMeta {
@@ -58,8 +58,16 @@ export const api = {
   approveClaim: (id: string) => req(`/claims/${id}/approve`, { method: "POST" }),
   pdfUrl: (id: string) => `/api/claims/${id}/pdf`,
   csvUrl: (id: string) => `/api/claims/${id}/csv`,
-  scan: (crawl: boolean, mini = false) => req("/scan", { method: "POST", body: JSON.stringify({ crawl, mini }) }),
+  /** previzualizarea HTML a unui document din template */
+  htmlUrl: (id: string, template: string) => `/api/claims/${id}/html?t=${encodeURIComponent(template)}`,
+  claimDocs: (id: string) => req<ClaimDocs>(`/claims/${id}/docs`),
+  saveProfile: (holder: string, values: HolderProfile) => req<HolderProfile>("/profile", { method: "PUT", body: JSON.stringify({ holder, values }) }),
+  scan: (crawl: boolean, mini = false, demo = false) => req("/scan", { method: "POST", body: JSON.stringify({ crawl, mini, demo }) }),
   scanStatus: () => req<ScanStatus>("/scan"),
+  /** F13: datele păianjenului pentru o listă și fișierul PDF de sub el */
+  replay: (sourceId: string) => req<Replay>(`/sources/${encodeURIComponent(sourceId)}/replay`),
+  sourceFileUrl: (sourceId: string) => `/api/sources/${encodeURIComponent(sourceId)}/file`,
+  catalog: () => req<Track[]>("/catalog"),
   artists: () => req<string[]>("/artists"),
   assumptions: () => req<Assumptions>("/assumptions"),
   saveAssumptions: (a: Assumptions) => req<Assumptions>("/assumptions", { method: "PUT", body: JSON.stringify(a) }),

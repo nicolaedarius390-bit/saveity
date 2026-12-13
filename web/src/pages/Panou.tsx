@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, fmtMoney, type Assumptions, type CatalogImport, type ListUploadMeta, type MatchView, type ScanStatus, type SourceSeed, type Summary } from "../api";
 import { useView } from "../App";
+import Crawler from "../components/Crawler";
 import { DeadlineAlert, Empty } from "../components/ui";
 
 export default function Panou() {
@@ -9,8 +10,14 @@ export default function Panou() {
   const [s, setS] = useState<Summary>();
   const [scan, setScan] = useState<ScanStatus>();
   const [crawl, setCrawl] = useState(false);
+  /** Păianjenul (F13) apare doar dacă „crawl live” era bifat când a pornit scanarea / încărcarea; altfel doar jurnalul text. */
+  const [visual, setVisual] = useState(false);
   const [mini, setMini] = useState(true);
+  /** „demo principal”: încarcă scanarea pregătită (npm run warm) și o redă rapid, cu păianjenul */
+  const [mainDemo, setMainDemo] = useState(false);
   const [showAssumptions, setShowAssumptions] = useState(false);
+  /** jurnalul text, pliat cât îl înlocuiește păianjenul */
+  const [showJournal, setShowJournal] = useState(false);
   const timer = useRef<number>(undefined);
 
   useEffect(() => {
@@ -42,7 +49,8 @@ export default function Panou() {
   }, [scan?.events.length]);
 
   async function startScan() {
-    await api.scan(crawl, mini);
+    setVisual(crawl || mainDemo);
+    await api.scan(crawl && !mainDemo, mini && !mainDemo, mainDemo);
     poll();
   }
 
@@ -75,6 +83,13 @@ export default function Panou() {
     bump();
   }
 
+  // F13: păianjenul ia locul jurnalului text cât are ce reda (scanarea rulează sau a citit liste)
+  const spider = visual && !!scan && (scan.running || (scan.sourceIds?.length ?? 0) > 0);
+  const spiderBox = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (spider) spiderBox.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [spider, scan?.startedAt]);
+
   const byOgc = s?.byCountry ?? [];
   const max = Math.max(...byOgc.map((x) => x.high), 1);
 
@@ -87,8 +102,12 @@ export default function Panou() {
           crawl live pe site-urile OGC
         </label>
         <label className="flex items-center gap-2 whitespace-nowrap text-sm text-muted" title="Scanează doar listele în care catalogul are potriviri (marcate cu npm run lists:demo)">
-          <input type="checkbox" checked={mini} onChange={(e) => setMini(e.target.checked)} />
+          <input type="checkbox" checked={mini && !mainDemo} disabled={mainDemo} onChange={(e) => setMini(e.target.checked)} />
           mini demo
+        </label>
+        <label className="flex items-center gap-2 whitespace-nowrap text-sm text-muted" title="Încarcă scanarea completă pregătită cu npm run warm și o redă rapid cu păianjenul (câteva secunde, fără internet)">
+          <input type="checkbox" checked={mainDemo} onChange={(e) => setMainDemo(e.target.checked)} />
+          demo principal
         </label>
         <button className="btn-ghost" onClick={reset}>Resetează</button>
         <button className="btn-ghost" onClick={resetDemo} title="Încarcă starea pregătită cu npm run warm (potriviri și cereri gata)">Resetează la demo</button>
@@ -96,6 +115,12 @@ export default function Panou() {
           {scan?.running ? "Scanez…" : "Scanează"}
         </button>
       </div>
+
+      {spider && (
+        <div ref={spiderBox} className="scroll-mt-20">
+          <Crawler key={scan!.startedAt} scan={scan!} />
+        </div>
+      )}
 
       <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div>
@@ -169,12 +194,23 @@ export default function Panou() {
         <section>
           <h2 className="mb-1 mt-0 text-2xl font-extrabold">Liste și catalog</h2>
           <CatalogPanel onImported={bump} />
-          <ListUpload busy={!!scan?.running} onStarted={poll} />
+          <ListUpload
+            busy={!!scan?.running}
+            onStarted={() => {
+              setVisual(crawl);
+              poll();
+            }}
+          />
         </section>
 
-        <section className="flex max-h-[460px] flex-col rounded-2xl bg-panel p-5">
+        <section className={`flex flex-col rounded-2xl bg-panel p-5 ${spider && !showJournal ? "" : "max-h-[460px]"}`}>
           <div className="mb-3 flex items-baseline justify-between gap-3">
             <h2 className="m-0 text-lg font-extrabold">
+              {spider && (
+                <button className="mr-2 text-sm text-muted" onClick={() => setShowJournal((x) => !x)} aria-expanded={showJournal}>
+                  {showJournal ? "▾" : "▸"}
+                </button>
+              )}
               {scan?.running && <span className="mr-2 inline-block h-2.5 w-2.5 animate-pulse rounded-full bg-neon" />}
               Jurnal scanare
             </h2>
@@ -185,7 +221,7 @@ export default function Panou() {
               </span>
             )}
           </div>
-          <div ref={journal} className="flex-1 space-y-1.5 overflow-y-auto font-mono text-xs leading-relaxed">
+          <div ref={journal} className={`flex-1 space-y-1.5 overflow-y-auto font-mono text-xs leading-relaxed ${spider && !showJournal ? "hidden" : ""}`}>
             {(scan?.events ?? []).map((e, i) => (
               <div key={i} className={e.kind === "error" ? "text-danger" : e.kind === "found" || e.kind === "done" ? "text-accent" : e.kind === "match" ? "text-ai" : "text-muted"}>
                 {e.message}
@@ -209,7 +245,7 @@ const OGC_ROLE: Record<string, string> = {
 function MetroStop({ first, last, children }: { first: boolean; last: boolean; children: React.ReactNode }) {
   return (
     <div className="relative grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 py-2">
-      <span className={`absolute left-[19px] w-1.5 bg-fg ${first ? "top-1/2" : "top-0"} ${last ? "bottom-1/2" : "bottom-0"}`} />
+      <span className={`absolute left-[19px] w-1.5 -translate-x-1/2 bg-fg ${first ? "top-1/2" : "top-0"} ${last ? "bottom-1/2" : "bottom-0"}`} />
       <span className="relative z-[1] ml-[3px] h-8 w-8 rounded-full border-[6px] border-fg bg-ink" />
       {children}
     </div>

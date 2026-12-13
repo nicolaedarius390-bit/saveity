@@ -1,0 +1,137 @@
+[
+  {
+    "id": "m_doc_53e9aef2f35a69e5_0_10174_t_DEUM72312579",
+    "same": false,
+    "confidence": 0.97,
+    "reasons": [
+      "Titlu diferit (The Drop vs The Love)",
+      "Artiști complet diferiți"
+    ]
+  },
+  {
+    "id": "m_doc_30f7fe4849a78334_0_27_t_ROGRA2300029",
+    "same": true,
+    "confidence": 0.45,
+    "reasons": [
+      "Titlu identic",
+      "Lipsește artistul; «Memories» este un titlu foarte comun"
+    ]
+  },
+  {
+    "id": "m_doc_30f7fe4849a78334_0_281_t_ROGRA2202146",
+    "same": true,
+    "confidence": 0.55,
+    "reasons": [
+      "Titlul diferă doar printr-o greșeală de tipar (Millenium/Millennium)",
+      "Lipsește artistul pentru confirmare"
+    ]
+  },
+  {
+    "id": "m_doc_30f7fe4849a78334_0_568_t_ROGRA2101591",
+    "same": true,
+    "confidence": 0.6,
+    "reasons": [
+      "Titlu identic",
+      "Lipsește artistul pentru confirmare"
+    ]
+  },
+  {
+    "id": "m_doc_30f7fe4849a78334_0_569_t_ROGRA2101591",
+    "same": true,
+    "confidence": 0.6,
+    "reasons": [
+      "Titlu identic",
+      "Lipsește artistul pentru confirmare"
+    ]
+  },
+  {
+    "id": "m_doc_30f7fe4849a78334_0_592_t_ROGRA2202232",
+    "same": true,
+    "confidence": 0.55,
+    "reasons": [
+      "Titlu identic",
+      "Lipsește artistul; titlul e un cuvânt comun"
+    ]
+  },
+  {
+    "id": "m_doc_30f7fe4849a78334_0_595_t_ROGRA2202232",
+    "same": true,
+    "confidence": 0.55,
+    "reasons": [
+      "Titlu identic",
+      "Lipsește artistul; titlul e un cuvânt comun"
+    ]
+  },
+  {
+    "id": "m_doc_30f7fe4849a78334_0_1489_t_ROGRA2001374",
+    "same": true,
+    "confidence": 0.45,
+    "reasons": [
+      "Titlu aproape identic (singular/plural)",
+      "Lipsește artistul; «Flashback» este un titlu comun"
+    ]
+  },
+  {
+    "id": "m_doc_e6ca393635207f75_14_368_t_ROGRA2300342",
+    "same": false,
+    "confidence": 0.75,
+    "reasons": [
+      "«Generic» la un post TV înseamnă probabil muzică de generic, nu piesa The Motans",
+      "Lipsește artistul"
+    ]
+  },
+  {
+    "id": "m_doc_e6ca393635207f75_14_369_t_ROGRA2300342",
+    "same": false,
+    "confidence": 0.75,
+    "reasons": [
+      "«Generic» la un post TV înseamnă probabil muzică de generic, nu piesa The Motans",
+      "Lipsește artistul"
+    ]
+  },
+  {
+    "id": "m_doc_e6ca393635207f75_14_370_t_ROGRA2300342",
+    "same": false,
+    "confidence": 0.75,
+    "reasons": [
+      "«Generic» la un post TV înseamnă probabil muzică de generic, nu piesa The Motans",
+      "Lipsește artistul"
+    ]
+  },
+  {
+    "id": "m_doc_e6ca393635207f75_14_371_t_ROGRA2300342",
+    "same": false,
+    "confidence": 0.75,
+    "reasons": [
+      "«Generic» la un post TV înseamnă probabil muzică de generic, nu piesa The Motans",
+      "Lipsește artistul"
+    ]
+  },
+  {
+    "id": "m_doc_e6ca393635207f75_15_374_t_ROGRA2300342",
+    "same": false,
+    "confidence": 0.75,
+    "reasons": [
+      "«Generic» la un post TV înseamnă probabil muzică de generic, nu piesa The Motans",
+      "Lipsește artistul"
+    ]
+  },
+  {
+    "id": "m_doc_e6ca393635207f75_15_375_t_ROGRA2300342",
+    "same": false,
+    "confidence": 0.75,
+    "reasons": [
+      "«Generic» la un post TV înseamnă probabil muzică de generic, nu piesa The Motans",
+      "Lipsește artistul"
+    ]
+  },
+  {
+    "id": "m_doc_53e9aef2f35a69e5_0_10268_t_ROGRA2202325",
+    "same": false,
+    "confidence": 0.55,
+    "reasons": [
+      "Piesa din catalog este versiunea Remix, rândul nu indică remix",
+      "Titlul și artistul Dirty Nano coincid"
+    ]
+  }
+]

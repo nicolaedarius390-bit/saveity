@@ -6,7 +6,8 @@ import { crawl, download, sniffFormat } from "./crawler.js";
 import { extract, type Extracted } from "./extract/index.js";
 import { AUTO_THRESHOLD, bestCandidates, knownArtists, matchRows, REVIEW_THRESHOLD } from "./match.js";
 import { fold } from "./normalize.js";
-import { DATA_DIR, getState, readJson, saveState, writeJson } from "./store.js";
+import { warmReplays } from "./replay.js";
+import { DATA_DIR, getState, readJson, resetState, saveState, writeJson } from "./store.js";
 import type { Match, ScanStatus, SourceDocument, SourceFormat, SourceSeed, Track, UnidentifiedRow } from "./types.js";
 
 export const scan: ScanStatus = { running: false, events: [] };
@@ -62,14 +63,18 @@ function addDocument(doc: SourceDocument, ex: Extracted): number {
   }));
   state.rows.push(...rows);
   scan.progress = { sources: state.sources.length, rows: state.rows.length };
+  scan.sourceIds = [...(scan.sourceIds ?? []), doc.id];
   return rows.length;
 }
 
 /** O listă dintr-un fișier (din data/lists sau încărcată din UI): extrage rândurile și o adaugă. Întoarce rândurile noi. */
 async function ingestBuffer(buf: Buffer, l: LocalList, format: SourceFormat, reason: string): Promise<number> {
   const hash = hashOf(buf);
-  if (getState().sources.some((s) => s.hash === hash)) {
+  const known = getState().sources.find((s) => s.hash === hash);
+  if (known) {
     log("info", `${l.file}: lista e deja în aplicație`);
+    // păianjenul de pe Panou o redă oricum, cu potrivirile găsite la citirea de dinainte
+    if (!scan.sourceIds?.includes(known.id)) scan.sourceIds = [...(scan.sourceIds ?? []), known.id];
     return 0;
   }
   const ex = await extract(format, buf, `${l.ogc} ${l.country}`);
@@ -88,6 +93,7 @@ async function ingestBuffer(buf: Buffer, l: LocalList, format: SourceFormat, rea
     fetchedAt: new Date().toISOString(),
     isUnidentifiedList: true,
     aiReason: reason,
+    file: `lists/${l.file}`,
     simulated: l.simulated,
   };
   const n = addDocument(doc, ex);
@@ -155,6 +161,7 @@ export async function runUpload(buf: Buffer, originalName: string, meta: UploadM
   scan.startedAt = new Date().toISOString();
   scan.finishedAt = undefined;
   scan.events = [];
+  scan.sourceIds = [];
   scan.progress = { sources: getState().sources.length, rows: getState().rows.length };
   try {
     const format = sniffFormat(buf);
@@ -162,6 +169,8 @@ export async function runUpload(buf: Buffer, originalName: string, meta: UploadM
     const existing = getState().sources.find((s) => s.hash === hash);
     if (existing) {
       log("info", `„${originalName}” e deja în aplicație (${existing.ogc}, ${existing.title ?? existing.url})`);
+      // Păianjenul o redă oricum: așa se vede ce a ales din ea.
+      scan.sourceIds = [existing.id];
     } else if (sameFileInIndex(hash)) {
       // Fișierul e deja în data/lists (de la o încărcare de dinainte de Resetează): nu-l mai copiem încă o dată.
       const entry = sameFileInIndex(hash)!;
@@ -193,7 +202,16 @@ export async function runUpload(buf: Buffer, originalName: string, meta: UploadM
   } finally {
     scan.running = false;
     scan.finishedAt = new Date().toISOString();
+    warmReplays(scan.sourceIds ?? []);
   }
+}
+
+/** Un PDF de pe crawl păstrat în data/downloads (ignorat de git), ca păianjenul de pe Panou să-i poată reda paginile. */
+function keepDownload(buf: Buffer, hash: string): string {
+  const rel = `downloads/${hash}.pdf`;
+  fs.mkdirSync(path.join(DATA_DIR, "downloads"), { recursive: true });
+  fs.writeFileSync(path.join(DATA_DIR, rel), buf);
+  return rel;
 }
 
 /** Eroarea vine din limita de timp a descărcării (AbortSignal.timeout), nu din conținut. */
@@ -267,6 +285,7 @@ async function crawlSeeds() {
           fetchedAt: new Date().toISOString(),
           isUnidentifiedList: true,
           aiReason: verdict.reason,
+          file: format === "pdf" ? keepDownload(buf, hash) : undefined,
         };
         log("extract", `${seed.ogc}: ${addDocument(doc, ex)} rânduri extrase`);
       } catch (e) {
@@ -373,19 +392,62 @@ async function runMatching() {
   log("match", `${ok.length} potriviri noi (${ok.filter((m) => m.status === "pending").length} de confirmat)`);
 }
 
-/** `mini`: doar listele locale marcate `demo` (cu piese din catalog), ca scanarea din demo să fie scurtă. */
-export async function runScan(opts: { crawl: boolean; mini?: boolean }) {
+/**
+ * `mini`: doar listele locale marcate `demo` (cu piese din catalog), ca scanarea din demo să fie scurtă.
+ * `demo`: „demo principal”, vezi runDemoScan.
+ */
+export async function runScan(opts: { crawl: boolean; mini?: boolean; demo?: boolean }) {
   if (scan.running) return;
   scan.running = true;
   scan.startedAt = new Date().toISOString();
   scan.finishedAt = undefined;
   scan.events = [];
+  scan.sourceIds = [];
+  scan.demo = opts.demo ?? false;
   scan.progress = { sources: getState().sources.length, rows: getState().rows.length };
+  if (opts.demo) return runDemoScan();
   try {
     await ingestLocalLists(opts.mini ?? false);
     if (opts.crawl) await crawlSeeds();
     await runMatching();
     saveState();
+    log("done", "scanare terminată");
+  } catch (e) {
+    log("error", (e as Error).message);
+  } finally {
+    scan.running = false;
+    scan.finishedAt = new Date().toISOString();
+    warmReplays(scan.sourceIds ?? []);
+  }
+}
+
+/**
+ * „Demo principal”: pe scenă nu așteptăm extragerea listelor de zeci de MB și apelurile la Claude.
+ * Încarcă scanarea completă făcută dinainte cu `npm run warm` (data/demo-state.json) și o anunță listă cu listă,
+ * în câteva secunde. Păianjenul redă apoi doar listele în care catalogul are potriviri.
+ */
+async function runDemoScan() {
+  const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  try {
+    const state = resetState({ demo: true });
+    const withMatches = new Set(state.rows.filter((r) => state.matches.some((m) => m.rowId === r.id)).map((r) => r.sourceId));
+    const ordered = [...state.sources].sort((a, b) => Number(withMatches.has(b.id)) - Number(withMatches.has(a.id)));
+    // paginile listelor cu potriviri se pregătesc cât rulează anunțurile (un PDF de 1.000 de pagini: ~10 s)
+    const warming = warmReplays(ordered.filter((d) => withMatches.has(d.id)).map((d) => d.id));
+    log("info", `demo principal: rezultatele scanării complete pregătite cu npm run warm (${state.sources.length} liste)`);
+    scan.progress = { sources: 0, rows: 0 };
+    for (const doc of ordered) {
+      const n = state.rows.filter((r) => r.sourceId === doc.id).length;
+      const hits = state.matches.filter((m) => state.rows.some((r) => r.id === m.rowId && r.sourceId === doc.id)).length;
+      log("found", `${doc.ogc}: ${doc.title ?? doc.url}`);
+      log("extract", `${doc.ogc}: ${n.toLocaleString("ro-RO")} rânduri${hits ? ` · ${hits} ${hits === 1 ? "potrivire" : "potriviri"}` : ""}`);
+      scan.progress = { sources: scan.progress.sources + 1, rows: scan.progress.rows + n };
+      if (hits) scan.sourceIds = [...(scan.sourceIds ?? []), doc.id];
+      await pause(hits ? 350 : 200);
+    }
+    await warming;
+    const pending = state.matches.filter((m) => m.status === "pending").length;
+    log("match", `${state.matches.length} potriviri cu catalogul, ${pending} de confirmat`);
     log("done", "scanare terminată");
   } catch (e) {
     log("error", (e as Error).message);

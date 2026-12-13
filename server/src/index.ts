@@ -1,14 +1,17 @@
+import fs from "node:fs";
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import { exportCatalogCsv, importCatalogCsv, mergeCatalog } from "./catalog.js";
 import { claimCsv, claimPdf, createClaims } from "./claims.js";
 import { runScan, runUpload, scan, type UploadMeta } from "./pipeline.js";
+import { claimDocs, claimHtml, loadProfiles, NoChrome, saveProfile, templatePdf, TEMPLATES_BY_OGC } from "./requests.js";
+import { buildReplay, docFile } from "./replay.js";
 import { coveringPriorClaim, parsePriorClaim, priorClaimsFor } from "./priorClaims.js";
 import { fold } from "./normalize.js";
 import { fetchDeezerCatalog } from "./deezer.js";
 import { fetchCatalog } from "./spotify.js";
 import { getState, readJson, resetState, saveState, writeJson } from "./store.js";
-import type { MatchView, SourceSeed, Summary, Track } from "./types.js";
+import type { HolderProfile, MatchView, SourceSeed, Summary, Track } from "./types.js";
 import { deadlineFor, estimate, loadAssumptions, loadDeadlineRules, type Assumptions } from "./value.js";
 
 const app = new Hono().basePath("/api");
@@ -129,12 +132,46 @@ app.post("/claims/:id/approve", (c) => {
 app.get("/claims/:id/pdf", async (c) => {
   const cl = getState().claims.find((x) => x.id === c.req.param("id"));
   if (!cl) return c.json({ error: "cerere inexistentă" }, 404);
-  const bytes = await claimPdf(cl);
+  let bytes: Uint8Array;
+  if (TEMPLATES_BY_OGC[cl.ogc]) {
+    // Cererea din template-urile HTML (data/templates). Fără Chromium: HTML-ul, de tipărit din browser.
+    try {
+      bytes = await templatePdf(cl);
+    } catch (e) {
+      if (!(e instanceof NoChrome)) throw e;
+      const html = TEMPLATES_BY_OGC[cl.ogc].map((t) => claimHtml(cl, t)).join('<div style="page-break-before:always"></div>');
+      return c.html(html.replace("</body>", "<script>print()</script></body>"));
+    }
+  } else bytes = await claimPdf(cl);
   cl.status = cl.status === "draft" ? "draft" : "exported";
   saveState();
   return new Response(Buffer.from(bytes), {
     headers: { "content-type": "application/pdf", "content-disposition": `inline; filename="cerere-${cl.ogc}-${cl.id}.pdf"` },
   });
+});
+
+/** Previzualizarea HTML a unui document din template (?t=numele fișierului; implicit primul). */
+app.get("/claims/:id/html", (c) => {
+  const cl = getState().claims.find((x) => x.id === c.req.param("id"));
+  const list = cl && TEMPLATES_BY_OGC[cl.ogc];
+  if (!cl || !list) return c.json({ error: "cerere fără template" }, 404);
+  const t = list.find((x) => x === c.req.query("t")) ?? list[0];
+  return c.html(claimHtml(cl, t));
+});
+
+/** Câmpurile de profil ale titularului pentru documentele cererii și ce lipsește încă. */
+app.get("/claims/:id/docs", (c) => {
+  const cl = getState().claims.find((x) => x.id === c.req.param("id"));
+  if (!cl) return c.json({ error: "cerere inexistentă" }, 404);
+  return c.json(claimDocs(cl));
+});
+
+app.get("/profile", (c) => c.json(loadProfiles()));
+/** Profilul unui titular (doar câmpurile „cont”, fără date sensibile). */
+app.put("/profile", async (c) => {
+  const body = await c.req.json<{ holder?: string; values?: HolderProfile }>().catch(() => ({}) as { holder?: string; values?: HolderProfile });
+  if (!body.holder || !body.values) return c.json({ error: "lipsește titularul sau valorile" }, 400);
+  return c.json(saveProfile(body.holder, body.values));
 });
 
 /** F8.E: anexa cererii ca tabel CSV (un rând per rând de pe listă), pentru OGC-urile care cer Excel. */
@@ -188,8 +225,8 @@ app.get("/ogcs", (c) => {
 });
 
 app.post("/scan", async (c) => {
-  const body = await c.req.json<{ crawl?: boolean; mini?: boolean }>().catch(() => ({ crawl: true, mini: false }));
-  void runScan({ crawl: body.crawl ?? true, mini: body.mini ?? false });
+  const body = await c.req.json<{ crawl?: boolean; mini?: boolean; demo?: boolean }>().catch(() => ({ crawl: true, mini: false, demo: false }));
+  void runScan({ crawl: body.crawl ?? true, mini: body.mini ?? false, demo: body.demo ?? false });
   return c.json({ started: true });
 });
 app.get("/scan", (c) => c.json(scan));
@@ -291,6 +328,20 @@ app.post("/catalog/sync", async (c) => {
   writeJson("catalog.json", s.catalog);
   saveState();
   return c.json({ imported: tracks.length, total: s.catalog.length });
+});
+
+/** F13: datele pentru păianjenul de pe Panou (paginile, rândurile potrivite cu poziția lor, potrivirile). */
+app.get("/sources/:id/replay", async (c) => {
+  const replay = await buildReplay(c.req.param("id"));
+  return replay ? c.json(replay) : c.json({ error: "lista nu există" }, 404);
+});
+
+/** Fișierul PDF al listei, pentru pagina reală de sub păianjen. */
+app.get("/sources/:id/file", (c) => {
+  const doc = getState().sources.find((d) => d.id === c.req.param("id"));
+  const file = doc && doc.format === "pdf" ? docFile(doc) : undefined;
+  if (!file) return c.json({ error: "fișierul listei nu e pe disc" }, 404);
+  return new Response(fs.readFileSync(file), { headers: { "content-type": "application/pdf", "cache-control": "private, max-age=3600" } });
 });
 
 app.get("/sources", (c) => c.json({ seeds: readJson<SourceSeed[]>("sources.json"), documents: getState().sources }));

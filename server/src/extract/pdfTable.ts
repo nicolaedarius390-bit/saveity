@@ -9,13 +9,30 @@ import { mapHeaders } from "./columns.js";
 interface Item {
   x: number;
   y: number;
+  /** lățimea și înălțimea textului, în unitățile paginii (pentru chenarul rândului) */
+  w: number;
+  h: number;
   str: string;
+}
+
+/** Chenarul unui rând pe pagină, în coordonatele PDF (originea jos-stânga): [x0, y0, x1, y1]. */
+export type Box = [number, number, number, number];
+
+function boxOf(items: Item[]): Box | undefined {
+  if (items.length === 0) return undefined;
+  const r = (n: number) => Math.round(n * 10) / 10;
+  return [
+    r(Math.min(...items.map((i) => i.x))),
+    r(Math.min(...items.map((i) => i.y))),
+    r(Math.max(...items.map((i) => i.x + i.w))),
+    r(Math.max(...items.map((i) => i.y + i.h))),
+  ];
 }
 
 export interface PdfTable {
   header: string[];
-  /** fiecare rând: celulele, plus pagina (de la 1) */
-  rows: { cells: string[]; page: number }[];
+  /** fiecare rând: celulele, pagina (de la 1) și chenarul lui pe pagină (pentru păianjenul din Panou) */
+  rows: { cells: string[]; page: number; box?: Box }[];
   pages: number;
 }
 
@@ -60,7 +77,7 @@ export async function pdfTable(buf: Buffer): Promise<{ table: PdfTable | null; p
     const items: Item[] = [];
     for (const it of content.items) {
       if (!("str" in it) || !it.str.trim()) continue;
-      items.push({ x: it.transform[4], y: it.transform[5], str: it.str.trim() });
+      items.push({ x: it.transform[4], y: it.transform[5], w: it.width, h: it.height || Math.abs(it.transform[3]), str: it.str.trim() });
     }
     page.cleanup();
 
@@ -114,7 +131,7 @@ export async function pdfTable(buf: Buffer): Promise<{ table: PdfTable | null; p
         const c = columnOf(it.x, cols);
         if (c >= 0) cells[c].push(it.str);
       }
-      rows.push({ cells: cells.map((parts) => parts.join(" ").replace(/\s+/g, " ").trim()), page: p });
+      rows.push({ cells: cells.map((parts) => parts.join(" ").replace(/\s+/g, " ").trim()), page: p, box: boxOf(mine) });
       if (r === anchors.length - 1) {
         carry = next.length > 0 ? cols.map(() => [] as string[]) : null;
         for (const it of next) {

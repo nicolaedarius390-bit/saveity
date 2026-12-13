@@ -1,0 +1,112 @@
+<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><title>UCMR-ADA - cerere identificare opere neidentificate</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm; }
+  body { font-family: "Times New Roman", Georgia, serif; font-size: 11.5pt; color: #111; line-height: 1.45; max-width: 180mm; margin: 0 auto; }
+  h1 { font-size: 14pt; text-align: center; text-transform: uppercase; margin: 18px 0 4px; }
+  h2 { font-size: 12pt; margin: 22px 0 6px; }
+  .sub { text-align: center; font-size: 10.5pt; margin-bottom: 18px; }
+  .dest { margin: 0 0 16px; }
+  .ph { background: #fff6c2; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 8px 0; }
+  th, td { border: 1px solid #444; padding: 3px 5px; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  .sign { margin-top: 28px; display: flex; justify-content: space-between; }
+  .sign div { width: 45%; }
+  .note { font-size: 9pt; color: #444; border-top: 1px solid #999; margin-top: 24px; padding-top: 6px; }
+  .pb { page-break-before: always; }
+  ul.check { list-style: none; padding-left: 0; } ul.check li::before { content: "\2610  "; }
+</style>
+</head><body>
+<!--
+  TEMPLATE: UCMR-ADA - cerere de depunere a documentelor pentru identificarea operelor muzicale neidentificate/nerevendicate
+  Sintaxa: Mustache (acolade duble = camp; diez = sectiune repetata sau conditionala; caret = afisat daca lipseste). Vezi campuri.json.
+  Procedura oficiala (verificat 13.12.2026): https://ucmr-ada.ro/membri/opere-muzicale-neidentificate/
+  ATENTIE: acesta NU este un formular oficial UCMR-ADA. Este scrisoarea de insotire + anexele pregatite de aplicatie.
+  Documentele oficiale obligatorii raman: (1) Declaratia de identificare generata de platforma-membri.ucmr-ada.ro, semnata olograf;
+  (2) Declaratia operei muzicale (formular oficial UCMR-ADA), semnata olograf de toti titularii; (3) extras din partitura; (4) CD/MP3.
+  Royalty Radar: Anexa 1 are un rand pe fiecare rand din lista (opere); Anexa 2 are un bloc pe fiecare opera (opere_unice),
+  ca o opera difuzata de mai multe ori sa nu primeasca doua declaratii.
+-->
+<p class="dest">Către: <b>UCMR-ADA</b> – Uniunea Compozitorilor și Muzicologilor din România – Asociația pentru Drepturi de Autor<br>
+Str. Ostașilor nr. 12, Sector 1, București</p>
+
+<h1>Cerere</h1>
+<div class="sub">privind identificarea operelor muzicale din repartițiile UCMR-ADA încadrate la categoria neidentificate / nerevendicate</div>
+
+<p>Subsemnatul/Subsemnata <span class="ph">{{titular.nume}}</span>,
+{{#titular.este_persoana_juridica}}cu sediul în <span class="ph">{{titular.adresa}}</span>, CUI <span class="ph">{{titular.cui}}</span>, nr. Registrul Comerțului <span class="ph">{{titular.nr_reg_com}}</span>, reprezentată prin <span class="ph">{{reprezentant.nume}}</span>, în calitate de <span class="ph">{{reprezentant.functie}}</span>,{{/titular.este_persoana_juridica}}
+{{^titular.este_persoana_juridica}}domiciliat/ă în <span class="ph">{{titular.adresa}}</span>,{{/titular.este_persoana_juridica}}
+cod membru UCMR-ADA <span class="ph">{{titular.cod_membru_ucmr}}</span>, cod IPI <span class="ph">{{titular.ipi}}</span>,
+telefon <span class="ph">{{titular.telefon}}</span>, e-mail <span class="ph">{{titular.email}}</span>,
+în calitate de <span class="ph">{{titular.calitate_ucmr}}</span> (autor / compozitor / textier / aranjor / editor muzical / moștenitor),</p>
+
+<p>în urma consultării listelor publicate de UCMR-ADA privind operele muzicale neidentificate și nerevendicate și a identificării operelor în contul meu de pe platforma <b>platforma-membri.ucmr-ada.ro</b>, vă rog să înregistrați revendicarea pentru operele muzicale enumerate în <b>Anexa 1</b>, pentru care declar că sunt titular de drepturi patrimoniale de autor, în proporțiile indicate în <b>Anexa 2</b>.</p>
+
+<p>Revendicarea se face în termenul prevăzut de art. 159 din Legea nr. 8/1996 privind dreptul de autor și drepturile conexe, republicată, cu modificările și completările ulterioare.</p>
+
+<p>Anexez prezentei cereri:</p>
+<ul class="check">
+  <li>Declarația de identificare generată de platforma UCMR-ADA, semnată olograf (nr./data generării: <span class="ph">{{ucmr.declaratie_identificare_ref}}</span>);</li>
+  <li>Declarația operei muzicale (formular UCMR-ADA), câte una pentru fiecare operă din Anexa 1, semnată olograf de toți titularii – <span class="ph">{{opere_count}}</span> declarații;</li>
+  <li>Extras din partitura fiecărei opere (primele 16 măsuri ale temei);</li>
+  <li>Suport audio (CD/MP3) pentru fiecare operă;</li>
+  {{#are_contract_editorial}}<li>Copie după contractul/contractele editoriale de cesiune;</li>{{/are_contract_editorial}}
+  {{#este_mostenitor}}<li>Declarația pentru moștenitori (model UCMR-ADA) și actele succesorale;</li>{{/este_mostenitor}}
+</ul>
+
+<p>Declar pe propria răspundere că datele de mai sus și din anexe sunt reale.</p>
+
+<div class="sign">
+  <div>Data: <span class="ph">{{data_cererii}}</span></div>
+  <div>Semnătura: ____________________<br><span class="ph">{{titular.nume}}</span>{{#titular.este_persoana_juridica}}<br>prin <span class="ph">{{reprezentant.nume}}</span>{{/titular.este_persoana_juridica}}</div>
+</div>
+
+<h2 class="pb">Anexa 1 – Operele identificate în listele UCMR-ADA de opere neidentificate / nerevendicate</h2>
+<p>Coloanele „ID” … „Post” reproduc rândul din fișierul de repartiție UCMR-ADA; ultimele coloane arată potrivirea cu catalogul titularului.</p>
+<table>
+  <tr><th>Nr.</th><th>Fișier repartiție</th><th>ID rând</th><th>Distribuție</th><th>Titlu (cum apare în listă)</th><th>Autor (listă)</th><th>Interpret (listă)</th><th>Min:Sec</th><th>Execuții</th><th>Post</th><th>Titlu în catalog</th><th>ISWC</th><th>ISRC</th></tr>
+  {{#opere}}
+  <tr><td>{{nr}}</td><td>{{lista.cod_fisier}}</td><td>{{lista.id_rand}}</td><td>{{lista.distributie}}</td><td>{{lista.titlu}}</td><td>{{lista.autor}}</td><td>{{lista.interpret}}</td><td>{{lista.minute}}:{{lista.secunde}}</td><td>{{lista.executii}}</td><td>{{lista.post}}</td><td>{{catalog.titlu}}</td><td>{{catalog.iswc}}</td><td>{{catalog.isrc}}</td></tr>
+  {{/opere}}
+</table>
+
+<h2 class="pb">Anexa 2 – Date pentru Declarația operei muzicale (câte un bloc pentru fiecare operă)</h2>
+<p>Datele de mai jos urmează câmpurile formularului oficial UCMR-ADA „Declarația operei muzicale” (formular_declaratie_pt_mai_multi_comp_2025.pdf) și sunt folosite pentru precompletarea lui. Formularul oficial se semnează olograf de toți titularii.</p>
+{{#opere_unice}}
+<h2>{{nr}}. {{catalog.titlu}}</h2>
+<table>
+  <tr><th style="width:35%">Titlu</th><td>{{catalog.titlu}}</td></tr>
+  <tr><th>Subtitlu / titluri alternative</th><td>{{catalog.titluri_alternative}}</td></tr>
+  <tr><th>Durată</th><td>{{catalog.durata}}</td></tr>
+  <tr><th>Interpret / formație</th><td>{{catalog.interpret}}</td></tr>
+  <tr><th>Gen muzical (conform Statutului UCMR-ADA)</th><td>{{catalog.gen_muzical}}</td></tr>
+  <tr><th>Felul operei</th><td>{{catalog.fel_opera}}</td></tr>
+  <tr><th>Compozitor – persoană de contact (nume, telefon, e-mail)</th><td>{{contact_compozitor.nume}}, {{contact_compozitor.telefon}}, {{contact_compozitor.email}}</td></tr>
+  <tr><th>Teritoriu de colectare</th><td>{{teritoriu_colectare}}</td></tr>
+</table>
+<table>
+  <tr><th>Rol</th><th>Nume</th><th>CNP / IPI (CAE) pentru străini</th><th>Procent %</th><th>Data creației</th><th>Semnătură</th></tr>
+  {{#titulari}}
+  <tr><td>{{rol}}</td><td>{{nume}}</td><td>{{cnp_sau_ipi}}</td><td>{{procent}}</td><td>{{data_creatiei}}</td><td>&nbsp;</td></tr>
+  {{/titulari}}
+</table>
+{{#editori}}
+<table>
+  <tr><th>Editor</th><th>Procent %</th><th>Nr. contract cesiune</th><th>Durată contract</th><th>Teritoriu</th></tr>
+  <tr><td>{{nume}}</td><td>{{procent}}</td><td>{{nr_contract}}</td><td>{{durata_contract}}</td><td>{{teritoriu}}</td></tr>
+</table>
+{{/editori}}
+{{/opere_unice}}
+
+<h2 class="pb">Anexa 3 – Checklist înainte de depunere (uz intern, nu se depune)</h2>
+<ul class="check">
+  <li>Operele din Anexa 1 au fost bifate în platforma-membri.ucmr-ada.ro și s-a generat Declarația de identificare.</li>
+  <li>Suma procentelor pe fiecare operă = 100%.</li>
+  <li>Toți titularii au semnat olograf Declarația operei muzicale.</li>
+  <li>Declarația „opera este originală și nu este generată de inteligență artificială” a fost confirmată de titular (nu de aplicație).</li>
+  <li>Extras partitură + CD/MP3 pentru fiecare operă.</li>
+  <li>Termen de revendicare: <span class="ph">{{termen_revendicare}}</span> (calculat de aplicație din data notificării publice UCMR-ADA: <span class="ph">{{ucmr.data_notificare}}</span>).</li>
+</ul>
+
+<div class="note">Document pregătit de aplicația Saveity pe baza listelor publice UCMR-ADA (sursa: {{ucmr.url_sursa}}, descărcat la {{data_descarcare_lista}}). Nu înlocuiește formularele oficiale UCMR-ADA. Canalul de depunere nu este precizat explicit pe site; sediul UCMR-ADA este Str. Ostașilor nr. 12, Sector 1, București.</div>
+</body></html>

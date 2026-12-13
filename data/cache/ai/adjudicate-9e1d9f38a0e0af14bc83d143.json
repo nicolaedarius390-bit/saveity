@@ -1,0 +1,204 @@
+[
+  {
+    "id": "m_doc_c9acad49940764ef_0_123_t_DEUM72400490",
+    "same": false,
+    "confidence": 0.97,
+    "reasons": [
+      "Titlu și artist complet diferite"
+    ]
+  },
+  {
+    "id": "m_doc_c9acad49940764ef_0_1080_t_ROGRA2202325",
+    "same": false,
+    "confidence": 0.7,
+    "reasons": [
+      "Catalogul are versiunea Remix, rândul nu indică remix"
+    ]
+  },
+  {
+    "id": "m_doc_c9acad49940764ef_0_3287_t_DEUM72312579",
+    "same": false,
+    "confidence": 0.98,
+    "reasons": [
+      "Titlu și artiști diferiți"
+    ]
+  },
+  {
+    "id": "m_doc_c9acad49940764ef_0_3528_t_ROGRA2400222",
+    "same": false,
+    "confidence": 0.85,
+    "reasons": [
+      "ISRC diferit",
+      "Artist diferit (Andreead vs Andrew Dûm)"
+    ]
+  },
+  {
+    "id": "m_doc_c9acad49940764ef_0_6970_t_ROGRA1800438",
+    "same": false,
+    "confidence": 0.6,
+    "reasons": [
+      "Titlul e identic fără diacritice",
+      "Rândul o atribuie lui Dirty Nano & The Motans, poate fi altă versiune"
+    ]
+  },
+  {
+    "id": "m_doc_c9acad49940764ef_0_14820_t_FR59R1903814",
+    "same": false,
+    "confidence": 0.9,
+    "reasons": [
+      "Versiuni de remix diferite (Kamil S. x Stan Adrian vs DJ Andi)"
+    ]
+  },
+  {
+    "id": "m_doc_c9acad49940764ef_0_27055_t_DEUM72400490",
+    "same": false,
+    "confidence": 0.97,
+    "reasons": [
+      "Titlu și artist complet diferite"
+    ]
+  },
+  {
+    "id": "m_doc_ce4ed479c6f2e094_0_344_t_ROGRA2500507",
+    "same": true,
+    "confidence": 0.55,
+    "reasons": [
+      "Titlu identic",
+      "Lipsește artistul, titlul e comun"
+    ]
+  },
+  {
+    "id": "m_doc_ce4ed479c6f2e094_0_394_t_ROGRA2400510",
+    "same": true,
+    "confidence": 0.8,
+    "reasons": [
+      "Titlu identic, diferă doar parantezele",
+      "Titlu distinctiv"
+    ]
+  },
+  {
+    "id": "m_doc_ce4ed479c6f2e094_0_398_t_ROGRA2600443",
+    "same": true,
+    "confidence": 0.5,
+    "reasons": [
+      "Titlu identic",
+      "Lipsește artistul, titlul e foarte comun"
+    ]
+  },
+  {
+    "id": "m_doc_ce4ed479c6f2e094_0_565_t_ROGRA2202349",
+    "same": false,
+    "confidence": 0.85,
+    "reasons": [
+      "Titluri diferite: Superstar vs Supertare"
+    ]
+  },
+  {
+    "id": "m_doc_cad282e4f953b8e1_0_714_t_ROGRA1900885",
+    "same": false,
+    "confidence": 0.6,
+    "reasons": [
+      "„Bo” poate fi „Bo$$” cu simbolurile eliminate, dar e incert"
+    ]
+  },
+  {
+    "id": "m_doc_cad282e4f953b8e1_0_2248_t_ROGRA2001374",
+    "same": false,
+    "confidence": 0.6,
+    "reasons": [
+      "Flashback vs Flashbacks; fără artist, poate fi altă piesă"
+    ]
+  },
+  {
+    "id": "m_doc_cad282e4f953b8e1_0_2249_t_ROGRA2001374",
+    "same": false,
+    "confidence": 0.6,
+    "reasons": [
+      "Flashback vs Flashbacks; fără artist, poate fi altă piesă"
+    ]
+  },
+  {
+    "id": "m_doc_cad282e4f953b8e1_0_2250_t_ROGRA2001374",
+    "same": false,
+    "confidence": 0.6,
+    "reasons": [
+      "Flashback vs Flashbacks; fără artist, poate fi altă piesă"
+    ]
+  },
+  {
+    "id": "m_doc_cad282e4f953b8e1_0_2251_t_ROGRA2001374",
+    "same": false,
+    "confidence": 0.6,
+    "reasons": [
+      "Flashback vs Flashbacks; fără artist, poate fi altă piesă"
+    ]
+  },
+  {
+    "id": "m_doc_cad282e4f953b8e1_0_2252_t_ROGRA2001374",
+    "same": false,
+    "confidence": 0.6,
+    "reasons": [
+      "Flashback vs Flashbacks; fără artist, poate fi altă piesă"
+    ]
+  },
+  {
+    "id": "m_doc_cad282e4f953b8e1_0_2326_t_BEIW12300399",
+    "same": true,
+    "confidence": 0.5,
+    "reasons": [
+      "Titlu identic",
+      "Lipsește artistul, titlul e comun"
+    ]
+  },
+  {
+    "id": "m_doc_cad282e4f953b8e1_0_2432_t_ROGRA2300347",
+    "same": false,
+    "confidence": 0.55,
+    "reasons": [
+      "Titlul e un cover celebru (Cyndi Lauper), lipsește artistul"
+    ]
+  },
+  {
+    "id": "m_doc_cad282e4f953b8e1_0_2914_t_ROGRA2500507",
+    "same": true,
+    "confidence": 0.55,
+    "reasons": [
+      "Titlu identic",
+      "Lipsește artistul"
+    ]
+  },
+  {
+    "id": "m_doc_cad282e4f953b8e1_0_2987_t_ROGRA2001252",
+    "same": true,
+    "confidence": 0.65,
+    "reasons": [
+      "Titlu identic, relativ distinctiv în română"
+    ]
+  },
+  {
+    "id": "m_doc_cad282e4f953b8e1_0_3932_t_ROGRA2400139",
+    "same": true,
+    "confidence": 0.45,
+    "reasons": [
+      "Titlu identic dar foarte comun",
+      "Lipsește artistul"
+    ]
+  },
+  {
+    "id": "m_doc_cad282e4f953b8e1_0_3961_t_FRX201828101",
+    "same": true,
+    "confidence": 0.5,
+    "reasons": [
+      "Titlu identic",
+      "Lipsește artistul, titlul e comun"
+    ]
+  },
+  {
+    "id": "m_doc_cad282e4f953b8e1_0_4110_t_ROGRA2300029",
+    "same": true,
+    "confidence": 0.45,
+    "reasons": [
+      "Titlu identic dar foarte comun",
+      "Lipsește artistul"
+    ]
+  }
+]

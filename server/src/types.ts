@@ -59,6 +59,8 @@ export interface SourceDocument {
   fetchedAt: string;
   isUnidentifiedList: boolean;
   aiReason?: string;
+  /** Fișierul listei, relativ la data/ (ex. „lists/ucmr-ada_2026-160.pdf”); din el păianjenul redă pagina. */
+  file?: string;
   simulated?: boolean;
 }
 
@@ -152,6 +154,26 @@ export interface Claim {
   createdAt: string;
 }
 
+/** Profilul unui titular (sursa „cont” din data/templates/campuri.json): câmp → valoare, ex. „titular.adresa”. Fără date sensibile. */
+export type HolderProfile = Record<string, string | boolean>;
+
+export interface ClaimDocField {
+  camp: string;
+  descriere: string;
+  format?: string;
+  obligatoriu: boolean;
+  value?: string | boolean;
+}
+
+/** Documentele unei cereri făcute din template-uri: câmpurile de profil și ce lipsește încă. */
+export interface ClaimDocs {
+  /** gol = OGC fără template (PDF-ul generic) */
+  templates: string[];
+  fields: ClaimDocField[];
+  /** descrierile câmpurilor obligatorii încă goale (inclusiv cele de completat de mână) */
+  missing: string[];
+}
+
 /** O piesă găsită într-o cerere depusă deja. */
 export interface PriorClaimHit {
   trackId: string;
@@ -186,6 +208,56 @@ export interface ScanStatus {
   events: ScanEvent[];
   /** Câte liste și rânduri are aplicația acum; crește în timpul scanării (Panou îl arată live). */
   progress?: { sources: number; rows: number };
+  /** Listele citite de această scanare, în ordine; păianjenul de pe Panou le redă una după alta (F13). */
+  sourceIds?: string[];
+  /** Scanarea „demo principal”: rezultatele vin din data/demo-state.json, iar păianjenul le redă în ritm rapid. */
+  demo?: boolean;
+}
+
+// Păianjenul de pe Panou (F13): reluarea citirii unei liste, din datele reale ale scanării
+
+/** Chenarul unui rând pe pagina PDF, în coordonatele PDF (originea jos-stânga): [x0, y0, x1, y1]. */
+export type RowBox = [number, number, number, number];
+
+export interface ReplayRow {
+  id: string;
+  /** pagina PDF (de la 1) sau, la XLSX/CSV/HTML, pagina de tabel desenat (câte `Replay.rowsPerPage` rânduri) */
+  page: number;
+  box?: RowBox;
+  ref?: string;
+  title: string;
+  artist?: string;
+  author?: string;
+  isrc?: string;
+  broadcaster?: string;
+  amount?: number;
+}
+
+export interface ReplayMatch {
+  id: string;
+  rowId: string;
+  status: MatchStatus;
+  score: number;
+  layer: MatchLayer;
+  /** primele motive ale potrivirii („ISRC identic”, „titlu identic”...) */
+  reasons: string[];
+  track: { id: string; title: string; artists: string[]; isrc: string };
+  estimate: { low: number; high: number; currency: string };
+}
+
+export interface Replay {
+  source: { id: string; ogc: string; country: string; title?: string; format: SourceFormat; url: string; simulated?: boolean };
+  /** true = pagina PDF reală se poate randa din `GET /api/sources/:id/file`; altfel tabel desenat */
+  pdf: boolean;
+  rowCount: number;
+  pageCount: number;
+  /** la tabelul desenat: câte rânduri are o pagină */
+  rowsPerPage: number;
+  /** paginile pe care se oprește păianjenul: prima și cele cu potriviri */
+  pages: number[];
+  /** rândurile potrivite (PDF) sau toate rândurile paginilor din `pages` (tabel desenat) */
+  rows: ReplayRow[];
+  matches: ReplayMatch[];
 }
 
 // Rânduri îmbogățite pe care le trimite API-ul către web

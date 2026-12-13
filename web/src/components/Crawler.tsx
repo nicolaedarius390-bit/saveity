@@ -1,0 +1,866 @@
+import * as pdfjs from "pdfjs-dist";
+import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
+import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { Link } from "react-router-dom";
+import { api, fmtMoney, type Replay, type ReplayMatch, type ReplayRow, type ScanStatus, type Track } from "../api";
+
+// F13: păianjenul de pe Panou. Serverul citește o listă în câteva secunde; aici redăm citirea din datele reale:
+// pagina listei (PDF randat cu pdf.js, sau tabel desenat la XLSX/CSV/HTML), rândurile potrivite cu poziția lor,
+// un fir spre piesa din catalog și unul spre sertarul Auto / La confirmare.
+
+pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+
+const CYAN = "#5eead4";
+const YELLOW = "#e8ff3a";
+const PINK = "#ff1468";
+const GREEN = "#12f08c";
+/** înălțimea zonei în care stă pagina */
+const STAGE_H = 540;
+/** PDF-ul se randează mai lat decât zona, ca textul să se citească; „camera” urmărește păianjenul (ca în video). */
+const PDF_ZOOM = 1.75;
+
+interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+interface Pt {
+  x: number;
+  y: number;
+}
+/** Ce știe pagina afișată: cuvintele (pentru picioare) și rândurile potrivite, în pixeli față de colțul paginii. */
+interface PageLayout {
+  key: string;
+  width: number;
+  height: number;
+  words: Rect[];
+  rows: Map<string, Rect>;
+}
+interface Frame extends Rect {
+  id: number;
+  color: string;
+  /** pagina pe care a fost lăsat; chenarele altei pagini nu se mai desenează */
+  key: string;
+}
+type Phase = "live" | "play" | "final";
+
+/** Sumele mici (sub 10) cu zecimale: o difuzare pe o listă de autori poate valora câțiva cenți. */
+function money(e: ReplayMatch["estimate"]): string {
+  if (e.high >= 10) return fmtMoney(e.low, e.high, e.currency);
+  const f = (x: number) => x.toLocaleString("ro-RO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return f(e.low) === f(e.high) ? `${f(e.low)} ${e.currency}` : `${f(e.low)}–${f(e.high)} ${e.currency}`;
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const center = (r: Rect): Pt => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
+const drawerOf = (m: ReplayMatch) => (m.status === "pending" ? "pending" : m.status === "rejected" ? null : "auto");
+
+/** Documentele PDF deschise o singură dată (o listă poate avea 30 MB). */
+const pdfDocs = new Map<string, Promise<PDFDocumentProxy>>();
+function openPdf(sourceId: string) {
+  let p = pdfDocs.get(sourceId);
+  if (!p) {
+    p = pdfjs.getDocument({ url: api.sourceFileUrl(sourceId), verbosity: 0 }).promise;
+    p.catch(() => pdfDocs.delete(sourceId));
+    pdfDocs.set(sourceId, p);
+  }
+  return p;
+}
+
+export default function Crawler({ scan }: { scan: ScanStatus }) {
+  const ids = scan.sourceIds ?? [];
+  const [phase, setPhase] = useState<Phase>(scan.running ? "live" : "play");
+  const [replays, setReplays] = useState<Record<string, Replay>>({});
+  const [active, setActive] = useState(0);
+  const [done, setDone] = useState<Set<string>>(new Set());
+  const [page, setPage] = useState(1);
+  const [flip, setFlip] = useState<{ from: number; to: number } | null>(null);
+  const [layout, setLayout] = useState<PageLayout | null>(null);
+  const [cam, setCam] = useState<Pt>({ x: 0, y: 0 });
+  const [stageW, setStageW] = useState(0);
+  const [target, setTarget] = useState<Pt>({ x: 300, y: 80 });
+  const [mode, setMode] = useState<"read" | "match">("read");
+  const [frames, setFrames] = useState<Frame[]>([]);
+  const [focus, setFocus] = useState<{ row: Rect; match: ReplayMatch } | null>(null);
+  const [threads, setThreads] = useState<{ catalog?: [Pt, Pt]; drawer?: [Pt, Pt] }>({});
+  const [flying, setFlying] = useState<{ m: ReplayMatch; from: Pt; to: Pt; go: boolean } | null>(null);
+  const [drawers, setDrawers] = useState<{ auto: ReplayMatch[]; pending: ReplayMatch[]; rejected: number }>({ auto: [], pending: [], rejected: 0 });
+  const [rowsRead, setRowsRead] = useState(0);
+  const [catalog, setCatalog] = useState<Track[]>([]);
+  const [hot, setHot] = useState<string>();
+
+  const root = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const pageBox = useRef<HTMLDivElement>(null);
+  const catBox = useRef<HTMLDivElement>(null);
+  const drawerBox = { auto: useRef<HTMLDivElement>(null), pending: useRef<HTMLDivElement>(null) };
+  const run = useRef(0);
+  /** „demo principal”: aceeași redare, în ritm dublu */
+  const pace = scan.demo ? 0.5 : 1;
+  const wait = (ms: number) => sleep(ms * pace);
+  const layoutRef = useRef<PageLayout | null>(null);
+  const waiter = useRef<{ key: string; resolve: (l: PageLayout) => void } | null>(null);
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
+
+  useEffect(() => {
+    api.catalog().then(setCatalog).catch(() => setCatalog([]));
+  }, []);
+
+  const docId = phase === "live" ? undefined : ids[active];
+  const replay = docId ? replays[docId] : undefined;
+
+  const replaysRef = useRef<Record<string, Replay>>({});
+  const loadReplay = useCallback(async (id: string, fresh = false) => {
+    if (!fresh && replaysRef.current[id]) return replaysRef.current[id];
+    const r = await api.replay(id);
+    replaysRef.current = { ...replaysRef.current, [id]: r };
+    setReplays(replaysRef.current);
+    return r;
+  }, []);
+
+  const onLayout = useCallback((l: PageLayout) => {
+    layoutRef.current = l;
+    setLayout(l);
+    if (waiter.current && waiter.current.key === l.key) {
+      waiter.current.resolve(l);
+      waiter.current = null;
+    }
+  }, []);
+
+  /** Așteaptă să se deseneze pagina `key` (PDF-ul mare se încarcă în câteva secunde). */
+  const waitLayout = (key: string) =>
+    new Promise<PageLayout>((resolve) => {
+      if (layoutRef.current?.key === key) return resolve(layoutRef.current);
+      waiter.current = { key, resolve };
+    });
+
+  const addFrame = useCallback((r: Rect, color: string) => {
+    const key = layoutRef.current?.key;
+    if (!key) return;
+    setFrames((fs) => [...fs.slice(-140), { ...r, id: Math.random(), color, key }]);
+  }, []);
+
+  /** Un punct din pagină în coordonatele panoului (pentru fire); getBoundingClientRect ține cont și de derulare. */
+  const toRoot = (p: Pt): Pt => {
+    const a = pageBox.current!.getBoundingClientRect();
+    const b = root.current!.getBoundingClientRect();
+    return { x: a.left - b.left + p.x, y: a.top - b.top + p.y };
+  };
+  const elemPt = (el: Element | null | undefined, side: "left" | "right" | "top"): Pt | undefined => {
+    if (!el || !root.current) return undefined;
+    const a = el.getBoundingClientRect();
+    const b = root.current.getBoundingClientRect();
+    if (side === "top") return { x: a.left - b.left + a.width / 2, y: a.top - b.top };
+    return { x: (side === "left" ? a.left : a.right) - b.left, y: a.top - b.top + a.height / 2 };
+  };
+
+  /** Camera: ține punctul `r` în mijlocul zonei vizibile (pagina e mai mare decât zona). */
+  const reveal = (r: Rect, l: PageLayout) => {
+    const w = stage.current?.clientWidth ?? l.width;
+    const clamp = (v: number, max: number) => Math.min(Math.max(0, max), Math.max(0, v));
+    setCam({ x: clamp(r.x + r.w / 2 - w / 2, l.width - w), y: clamp(r.y + r.h / 2 - STAGE_H / 2, l.height - STAGE_H) });
+  };
+
+  /** Citirea: păianjenul coboară rând cu rând, de sus în jos, până la `toY` (picioarele încadrează cuvintele). */
+  async function walk(l: PageLayout, fromY: number, toY: number, x: number, alive: () => boolean) {
+    const steps = Math.max(1, Math.min(8, Math.round((toY - fromY) / 110)));
+    for (let i = 1; i <= steps && alive(); i++) {
+      const y = fromY + ((toY - fromY) * i) / steps;
+      reveal({ x, y, w: 0, h: 0 }, l);
+      setTarget({ x, y });
+      await wait(150);
+    }
+  }
+
+  useLayoutEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setStageW(el.clientWidth));
+    ro.observe(el);
+    setStageW(el.clientWidth);
+    return () => ro.disconnect();
+  }, []);
+
+  /** O potrivire: păianjenul citește rândul, firul spre catalog, apoi spre sertar, unde cade eticheta. */
+  async function onMatch(m: ReplayMatch, l: PageLayout, alive: () => boolean) {
+    const row = l.rows.get(m.rowId) ?? { x: l.width * 0.1, y: l.height / 2 - 10, w: l.width * 0.8, h: 20 };
+    reveal(row, l);
+    setMode("match");
+    for (const f of [0.08, 0.4, 0.75, 0.55]) {
+      if (!alive()) return;
+      setTarget({ x: row.x + row.w * f, y: row.y + row.h / 2 });
+      await wait(260);
+    }
+    if (!alive()) return;
+    setFocus({ row, match: m });
+    await wait(250);
+    // firul 1: spre piesa din catalog
+    setHot(m.track.id);
+    const item = catBox.current?.querySelector(`[data-track="${CSS.escape(m.track.id)}"]`) as HTMLElement | null;
+    if (item && catBox.current) catBox.current.scrollTop = item.offsetTop - catBox.current.clientHeight / 2;
+    await wait(120);
+    if (!alive()) return;
+    const from = toRoot({ x: row.x, y: row.y + row.h / 2 });
+    const to = elemPt(item, "right");
+    if (to) setThreads({ catalog: [from, to] });
+    await wait(650);
+    if (!alive()) return;
+    // firul 2: spre sertar
+    const d = drawerOf(m);
+    if (d) {
+      const from2 = toRoot({ x: row.x + row.w, y: row.y + row.h / 2 });
+      const to2 = elemPt(drawerBox[d].current, "top") ?? from2;
+      setThreads((t) => ({ ...t, drawer: [from2, to2] }));
+      setFlying({ m, from: from2, to: to2, go: false });
+      await wait(30);
+      setFlying((f) => (f ? { ...f, go: true } : f));
+      await wait(700);
+      if (!alive()) return;
+      setFlying(null);
+      setDrawers((x) => ({ ...x, [d]: [...x[d], m] }));
+    } else {
+      await wait(500);
+      setDrawers((x) => ({ ...x, rejected: x.rejected + 1 }));
+    }
+    await wait(350);
+    setThreads({});
+    setFocus(null);
+    setHot(undefined);
+    setMode("read");
+  }
+
+  /** Redarea completă: listă după listă, pagină după pagină, potrivire după potrivire. */
+  async function play() {
+    const me = ++run.current;
+    const alive = () => run.current === me;
+    setPhase("play");
+    setDone(new Set());
+    setDrawers({ auto: [], pending: [], rejected: 0 });
+    setThreads({});
+    setFocus(null);
+    for (let i = 0; i < ids.length && alive(); i++) {
+      setActive(i);
+      setFrames([]);
+      setRowsRead(0);
+      const r = await loadReplay(ids[i], true).catch(() => null);
+      if (!alive()) return;
+      if (!r) {
+        setDone((s) => new Set(s).add(ids[i]));
+        continue;
+      }
+      let prev = 0;
+      for (const p of r.pages) {
+        if (!alive()) return;
+        if (p - prev > 1) {
+          // paginile fără potriviri trec doar ca număr
+          setFlip({ from: prev + 1, to: p });
+          await wait(900);
+        }
+        setFlip(null);
+        setFrames([]);
+        setCam({ x: 0, y: 0 });
+        if (layoutRef.current?.key !== `${r.source.id}:${p}`) {
+          layoutRef.current = null;
+          setLayout(null);
+        }
+        setPage(p);
+        const l = await waitLayout(`${r.source.id}:${p}`);
+        if (!alive()) return;
+        setRowsRead(Math.round((r.rowCount * (p - 0.5)) / r.pageCount));
+        // potrivirile paginii, în ordinea în care apar de sus în jos
+        const rowY = (m: ReplayMatch) => l.rows.get(m.rowId)?.y ?? l.height / 2;
+        const here = r.matches.filter((m) => r.rows.find((x) => x.id === m.rowId)?.page === p).sort((a, b) => rowY(a) - rowY(b));
+        const x = l.width * 0.3;
+        let y = 20;
+        setTarget({ x, y });
+        for (const m of here) {
+          if (!alive()) return;
+          await walk(l, y, rowY(m), x, alive);
+          await onMatch(m, l, alive);
+          y = rowY(m);
+        }
+        await walk(l, y, l.height - 20, x, alive);
+        prev = p;
+      }
+      if (!alive()) return;
+      if (prev < r.pageCount) {
+        setFlip({ from: prev + 1, to: r.pageCount });
+        await wait(700);
+        setFlip(null);
+      }
+      setRowsRead(r.rowCount);
+      setDone((s) => new Set(s).add(ids[i]));
+      await wait(400);
+    }
+    if (alive()) setPhase("final");
+  }
+
+  /** Sari la rezultate: toate listele citite, toate potrivirile în sertare. */
+  async function skip() {
+    const me = ++run.current;
+    const all = await Promise.all(ids.map((id) => loadReplay(id).catch(() => null)));
+    if (run.current !== me) return;
+    const ms = all.flatMap((r) => r?.matches ?? []);
+    setDrawers({
+      auto: ms.filter((m) => drawerOf(m) === "auto"),
+      pending: ms.filter((m) => drawerOf(m) === "pending"),
+      rejected: ms.filter((m) => m.status === "rejected").length,
+    });
+    setDone(new Set(ids));
+    setThreads({});
+    setFocus(null);
+    setFlying(null);
+    setFlip(null);
+    setHot(undefined);
+    setMode("read");
+    setPhase("final");
+  }
+
+  // Cât rulează scanarea nu desenăm nimic inventat: arătăm doar ce raportează serverul (jurnalul și contorul).
+  // Redarea cu pagini și potriviri pornește când scanarea s-a terminat și rezultatele există.
+  useEffect(() => {
+    if (!scan.running) return;
+    run.current++;
+    setPhase("live");
+    setFrames([]);
+    layoutRef.current = null;
+    setLayout(null);
+  }, [scan.running]);
+
+  // Scanarea s-a terminat: redăm citirea cu potrivirile.
+  useEffect(() => {
+    if (!scan.running && ids.length > 0) void play();
+    return () => {
+      run.current++;
+    };
+  }, [scan.running, ids.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const counts = useMemo(() => {
+    const r = replay;
+    const shown = drawers.auto.filter((m) => r?.matches.some((x) => x.id === m.id)).length + drawers.pending.filter((m) => r?.matches.some((x) => x.id === m.id)).length;
+    return { rows: phase === "live" ? scan.progress?.rows ?? 0 : rowsRead, matches: shown };
+  }, [replay, drawers, rowsRead, phase, scan.progress?.rows]);
+
+  const total = drawers.auto.length + drawers.pending.length;
+  const focusRows = replay ? new Map(replay.rows.map((r) => [r.id, r])) : new Map<string, ReplayRow>();
+
+  return (
+    <section className="crawler relative overflow-hidden rounded-2xl border border-[#2a3340] bg-[#07090d] text-[#e7ecf2]">
+      {/* filele: o listă per filă */}
+      <div className="flex items-center gap-2 overflow-x-auto border-b border-[#1d2530] px-4 py-2.5">
+        <span className="mr-2 flex items-center gap-2 whitespace-nowrap font-mono text-xs uppercase tracking-widest text-[#7c8794]">
+          <SpiderIcon /> crawler
+        </span>
+        {ids.length === 0 && <span className="font-mono text-xs text-[#7c8794]">caut liste…</span>}
+        {ids.map((id, i) => {
+          const r = replays[id];
+          const isActive = id === docId && phase !== "final";
+          // în faza live, listele din sourceIds sunt deja citite de server
+          const read = done.has(id) || phase === "live";
+          const st = read ? "citită" : isActive ? "în curs" : "urmează";
+          return (
+            <span
+              key={id}
+              className={`whitespace-nowrap rounded-md border px-2.5 py-1 font-mono text-[11px] transition ${
+                isActive ? "border-[#5eead4] text-[#5eead4]" : read ? "border-[#12f08c]/50 text-[#12f08c]" : "border-[#2a3340] text-[#7c8794]"
+              }`}
+              title={r?.source.url}
+            >
+              {read ? "✓ " : isActive ? "● " : ""}
+              {r ? shortName(r) : `lista ${i + 1}`} · {st}
+            </span>
+          );
+        })}
+      </div>
+
+      <div ref={root} className="relative grid grid-cols-[200px_minmax(0,1fr)_240px] gap-0">
+        {/* stânga: catalogul */}
+        <div className="border-r border-[#1d2530]">
+          <div className="px-3 pb-1 pt-3 font-mono text-[11px] uppercase tracking-widest text-[#7c8794]">Catalog · {catalog.length}</div>
+          <div ref={catBox} className="relative overflow-y-auto px-2 pb-3" style={{ height: STAGE_H - 28 }}>
+            {catalog.map((t) => (
+              <div
+                key={t.id}
+                data-track={t.id}
+                className={`truncate rounded px-2 py-[3px] text-[11px] leading-tight transition ${
+                  hot === t.id ? "bg-[#e8ff3a] font-bold text-[#111]" : "text-[#8b96a3]"
+                }`}
+              >
+                {t.title} <span className={hot === t.id ? "" : "text-[#55606c]"}>· {t.artists.join(", ")}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* centru: pagina + păianjenul */}
+        <div ref={stage} className="relative overflow-hidden" style={{ height: STAGE_H }}>
+          <div
+            className="absolute left-0 top-0 transition-[transform,opacity] duration-[600ms] ease-out"
+            style={{ transform: `translate(${-cam.x}px, ${-cam.y}px)`, opacity: phase === "final" ? 0.22 : 1, width: replay?.pdf ? undefined : "100%" }}
+          >
+            <div ref={pageBox} className="relative">
+              {replay && stageW > 0 && (replay.pdf ? (
+                <PdfPage key={`${replay.source.id}:${page}`} sourceId={replay.source.id} page={page} rows={replay.rows} width={stageW * PDF_ZOOM} onLayout={onLayout} />
+              ) : (
+                <TablePage key={`${replay.source.id}:${page}`} replay={replay} page={page} onLayout={onLayout} />
+              ))}
+              {/* chenarele lăsate de picioare */}
+              {frames.filter((f) => f.key === layout?.key).map((f) => (
+                <div
+                  key={f.id}
+                  className="pointer-events-none absolute rounded-[2px] border animate-[frameIn_.25s_ease-out]"
+                  style={{ left: f.x - 1, top: f.y - 1, width: f.w + 2, height: f.h + 2, borderColor: f.color, boxShadow: `0 0 6px ${f.color}55` }}
+                />
+              ))}
+              {focus && <FocusBox row={focus.row} m={focus.match} cells={focusRows.get(focus.match.rowId)} />}
+              {layout && phase !== "final" && (
+                <Spider target={target} color={mode === "match" ? YELLOW : CYAN} words={layout.words} onLand={(r) => addFrame(r, modeRef.current === "match" ? (Math.random() < 0.5 ? YELLOW : GREEN) : Math.random() < 0.6 ? PINK : CYAN)} />
+              )}
+            </div>
+          </div>
+          {phase === "live" && <LiveLog scan={scan} />}
+          {!layout && phase === "play" && (
+            <div className="absolute inset-0 grid place-items-center font-mono text-xs text-[#7c8794]">
+              {replay ? "deschid pagina…" : "încarc lista…"}
+            </div>
+          )}
+          {flip && (
+            <div className="absolute inset-0 grid place-items-center bg-[#07090d]/80 backdrop-blur-[2px]">
+              <div className="text-center font-mono">
+                <div className="text-[11px] uppercase tracking-widest text-[#7c8794]">pagini fără potriviri</div>
+                <div className="mt-1 text-3xl font-bold text-[#5eead4]">
+                  <FlipCounter from={flip.from} to={flip.to} />
+                </div>
+              </div>
+            </div>
+          )}
+          {phase === "final" && (
+            <div className="absolute inset-0 grid place-items-center">
+              <div className="rounded-xl border border-[#2a3340] bg-[#07090d]/90 px-6 py-5 text-center">
+                <div className="text-3xl font-extrabold">{total} {total === 1 ? "potrivire" : "potriviri"}</div>
+                <div className="mt-1 text-sm text-[#8b96a3]">
+                  din {ids.length} {ids.length === 1 ? "listă" : "liste"} · {drawers.pending.length} de confirmat
+                  {drawers.rejected > 0 && ` · ${drawers.rejected} respinse`}
+                </div>
+                <button className="btn-ghost mt-4 !border-[#2a3340] !text-[#e7ecf2]" onClick={() => void play()}>↻ Reia animația</button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* dreapta: sertarele */}
+        <div className="flex flex-col gap-3 border-l border-[#1d2530] p-3" style={{ height: STAGE_H }}>
+          <Drawer refEl={drawerBox.auto} title="Auto" hint="ISRC sau scor mare" color={GREEN} items={drawers.auto} to="/potriviri" />
+          <Drawer refEl={drawerBox.pending} title="La confirmare" hint="le decizi tu" color={YELLOW} items={drawers.pending} to="/confirmare" />
+        </div>
+
+        {/* firele și eticheta care zboară spre sertar */}
+        <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
+          {threads.catalog && <Thread a={threads.catalog[0]} b={threads.catalog[1]} color={YELLOW} />}
+          {threads.drawer && <Thread a={threads.drawer[0]} b={threads.drawer[1]} color={PINK} />}
+        </svg>
+        {flying && (
+          <div
+            className="pointer-events-none absolute z-10 max-w-[200px] -translate-x-1/2 -translate-y-1/2 truncate rounded-md bg-[#e8ff3a] px-2 py-1 text-[11px] font-bold text-[#111] shadow-[0_0_18px_#e8ff3a88] transition-all duration-700 ease-in-out"
+            style={{ left: flying.go ? flying.to.x : flying.from.x, top: flying.go ? flying.to.y + 24 : flying.from.y, opacity: flying.go ? 0.6 : 1, transitionDuration: `${700 * pace}ms` }}
+          >
+            {flying.m.track.title} · {money(flying.m.estimate)}
+          </div>
+        )}
+      </div>
+
+      {/* bara de jos: contor, LIVE, sari la rezultate */}
+      <div className="flex flex-wrap items-center gap-3 border-t border-[#1d2530] px-4 py-2.5">
+        <span className="rounded-full border border-[#5eead4]/50 px-3 py-1 font-mono text-xs text-[#5eead4]">
+          {replay ? `${replay.source.ogc} ${shortName(replay)}` : "—"} · {counts.rows.toLocaleString("ro-RO")}
+          {replay ? ` / ${replay.rowCount.toLocaleString("ro-RO")}` : ""} rânduri · {counts.matches} {counts.matches === 1 ? "potrivire" : "potriviri"}
+          {replay?.source.simulated && <span className="ml-2 rounded bg-[#ff1468] px-1 text-[10px] font-bold text-white">SIMULAT</span>}
+        </span>
+        <span className={`flex items-center gap-1.5 font-mono text-xs ${phase === "final" ? "text-[#7c8794]" : "text-[#ff1468]"}`}>
+          <i className={`inline-block h-2 w-2 rounded-full ${phase === "final" ? "bg-[#55606c]" : "animate-pulse bg-[#ff1468]"}`} /> LIVE
+        </span>
+        <span className="font-mono text-xs text-[#7c8794]">
+          {phase === "live" ? "citesc listele…" : phase === "play" ? `pagina ${page}${replay ? ` din ${replay.pageCount}` : ""}` : "gata"}
+        </span>
+        <span className="flex-1" />
+        {phase !== "final" && (
+          <button className="btn-primary !min-h-8 !py-1 text-xs" onClick={() => void skip()} disabled={scan.running}>
+            Sari la rezultate
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** Faza live: ultimele mesaje reale ale scanării, cu contorul de rânduri. */
+function LiveLog({ scan }: { scan: ScanStatus }) {
+  const events = scan.events.slice(-12);
+  const color = (k: string) => (k === "error" ? PINK : k === "found" || k === "extract" ? GREEN : k === "match" ? YELLOW : "#8b96a3");
+  return (
+    <div className="absolute inset-0 flex flex-col justify-end gap-1 p-6 font-mono text-xs">
+      <div className="mb-3 flex items-center gap-3 text-[#7c8794]">
+        <span className="animate-pulse"><SpiderIcon /></span>
+        <span>
+          {(scan.sourceIds?.length ?? 0)} {scan.sourceIds?.length === 1 ? "listă citită" : "liste citite"} ·{" "}
+          {(scan.progress?.rows ?? 0).toLocaleString("ro-RO")} rânduri în aplicație
+        </span>
+      </div>
+      {events.map((e, i) => (
+        <div key={`${e.at}-${i}`} className="truncate animate-[popIn_.3s_ease-out]" style={{ opacity: 0.35 + (0.65 * (i + 1)) / events.length }}>
+          <span style={{ color: color(e.kind) }}>{e.kind.padEnd(7)}</span> <span className="text-[#c4ccd5]">{e.message}</span>
+        </div>
+      ))}
+      {events.length === 0 && <div className="text-[#7c8794]">pornesc scanarea…</div>}
+      <div className="mt-2 text-[11px] text-[#55606c]">potrivirile se calculează la final; apoi păianjenul arată unde le-a găsit în fiecare listă</div>
+    </div>
+  );
+}
+
+function shortName(r: Replay): string {
+  const t = r.source.title ?? r.source.url;
+  return t.replace(/\.(pdf|xlsx|xls|csv|html)$/i, "").replace(/^ucmr-ada_(neidentificate_)?/i, "").slice(0, 28);
+}
+
+/** Cum arată textul unui item pdf.js împărțit în cuvinte (lățime proporțională cu numărul de litere). */
+function splitWords(str: string, x: number, y: number, w: number, h: number): Rect[] {
+  const out: Rect[] = [];
+  const total = str.length || 1;
+  let i = 0;
+  for (const part of str.split(/(\s+)/)) {
+    const pw = (part.length / total) * w;
+    if (part.trim()) out.push({ x: x + (i / total) * w, y, w: pw, h });
+    i += part.length;
+  }
+  return out;
+}
+
+/** Pagina PDF reală, randată cu pdf.js, inversată pe întunecat. */
+function PdfPage({ sourceId, page, rows, width, onLayout }: { sourceId: string; page: number; rows: ReplayRow[]; width: number; onLayout: (l: PageLayout) => void }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [h, setH] = useState(0);
+  const [err, setErr] = useState<string>();
+
+  useEffect(() => {
+    let task: RenderTask | undefined;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const doc = await openPdf(sourceId);
+        const p = await doc.getPage(page);
+        if (cancelled || !canvas.current) return;
+        const vp = p.getViewport({ scale: width / p.getViewport({ scale: 1 }).width });
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const c = canvas.current;
+        c.width = Math.floor(vp.width * dpr);
+        c.height = Math.floor(vp.height * dpr);
+        c.style.width = `${vp.width}px`;
+        c.style.height = `${vp.height}px`;
+        setH(vp.height);
+        task = p.render({ canvas: c, viewport: vp, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : undefined });
+        await task.promise;
+        if (cancelled) return;
+        const text = await p.getTextContent();
+        const words: Rect[] = [];
+        for (const it of text.items) {
+          if (!("str" in it) || !it.str.trim()) continue;
+          const tx = pdfjs.Util.transform(vp.transform, it.transform);
+          const fh = Math.hypot(tx[2], tx[3]);
+          words.push(...splitWords(it.str, tx[4], tx[5] - fh, it.width * vp.scale, fh));
+        }
+        const rowRects = new Map<string, Rect>();
+        for (const r of rows) {
+          if (r.page !== page || !r.box) continue;
+          const [a, b] = vp.convertToViewportPoint(r.box[0], r.box[1]) as number[];
+          const [cc, d] = vp.convertToViewportPoint(r.box[2], r.box[3]) as number[];
+          rowRects.set(r.id, { x: Math.min(a, cc) - 3, y: Math.min(b, d) - 2, w: Math.abs(cc - a) + 6, h: Math.abs(d - b) + 4 });
+        }
+        onLayout({ key: `${sourceId}:${page}`, width: vp.width, height: vp.height, words, rows: rowRects });
+      } catch (e) {
+        if (!cancelled && (e as Error).name !== "RenderingCancelledException") setErr((e as Error).message);
+      }
+    })();
+    return () => {
+      cancelled = true;
+      task?.cancel();
+    };
+  }, [sourceId, page]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <div className="relative" style={{ width, height: h || STAGE_H }}>
+      <canvas ref={canvas} className="block [filter:invert(0.93)_hue-rotate(180deg)_contrast(1.1)]" />
+      {err && <div className="absolute inset-0 grid place-items-center font-mono text-xs text-[#ff1468]">nu pot deschide PDF-ul: {err}</div>}
+    </div>
+  );
+}
+
+/** XLSX/CSV/HTML: rândurile paginii desenate ca tabel întunecat. */
+function TablePage({ replay, page, onLayout }: { replay: Replay; page: number; onLayout: (l: PageLayout) => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  const rows = replay.rows.filter((r) => r.page === page);
+  const hasAmount = rows.some((r) => r.amount != null);
+
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const base = el.getBoundingClientRect();
+    const rel = (e: Element): Rect => {
+      const r = e.getBoundingClientRect();
+      return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height };
+    };
+    const words = [...el.querySelectorAll("[data-w]")].map(rel);
+    const rowRects = new Map<string, Rect>();
+    el.querySelectorAll("[data-row]").forEach((e) => rowRects.set(e.getAttribute("data-row")!, rel(e)));
+    onLayout({ key: `${replay.source.id}:${page}`, width: base.width, height: base.height, words, rows: rowRects });
+  }, [replay.source.id, page]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const first = (page - 1) * replay.rowsPerPage + 1;
+  const cell = (s: string | number | undefined) => (s == null || s === "" ? <span className="text-[#3b4450]">—</span> : <span data-w>{s}</span>);
+  return (
+    <div ref={box} className="px-5 py-5 font-mono text-[11px] text-[#aab4bf]">
+      <div className="mb-2 flex justify-between text-[10px] uppercase tracking-widest text-[#55606c]">
+        <span>{replay.source.ogc} · {replay.source.format.toUpperCase()}</span>
+        <span>rândurile {first}–{first + rows.length - 1}</span>
+      </div>
+      <div className="grid grid-cols-[56px_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_70px] border-b border-[#2a3340] pb-1 text-[10px] uppercase text-[#7c8794]">
+        <span>Nr</span><span>Titlu</span><span>Artist</span><span>{rows.some((r) => r.author) ? "Autori" : "Post"}</span><span className="text-right">{hasAmount ? "Sumă" : "ISRC"}</span>
+      </div>
+      {rows.map((r, i) => (
+        <div key={r.id} data-row={r.id} className="grid grid-cols-[56px_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_70px] items-center border-b border-[#141a22] py-[3px]">
+          <span className="text-[#55606c]">{r.ref ?? first + i}</span>
+          <span className="truncate pr-2 text-[#d6dde5]">{cell(r.title)}</span>
+          <span className="truncate pr-2">{cell(r.artist)}</span>
+          <span className="truncate pr-2">{cell(r.author ?? r.broadcaster)}</span>
+          <span className="truncate text-right">{cell(hasAmount ? r.amount : r.isrc)}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Rândul ales: chenar verde (sau roz dacă e respins) și eticheta mărită cu titlul și suma. */
+function FocusBox({ row, m, cells }: { row: Rect; m: ReplayMatch; cells?: ReplayRow }) {
+  const rejected = m.status === "rejected";
+  const color = rejected ? PINK : m.status === "pending" ? YELLOW : GREEN;
+  const above = row.y > 70;
+  return (
+    <>
+      <div
+        className="pointer-events-none absolute rounded-[3px] border-2 animate-[frameIn_.25s_ease-out]"
+        style={{ left: row.x, top: row.y, width: row.w, height: row.h, borderColor: color, background: `${color}22`, boxShadow: `0 0 14px ${color}88` }}
+      />
+      <div
+        className="pointer-events-none absolute z-10 rounded-md px-3 py-1.5 font-mono text-[#111] shadow-lg animate-[popIn_.3s_ease-out]"
+        style={{ left: Math.max(4, row.x + row.w * 0.35), top: above ? row.y - 52 : row.y + row.h + 8, background: color, boxShadow: `0 0 22px ${color}aa` }}
+      >
+        <div className="text-[15px] font-extrabold leading-tight">
+          {rejected ? "respins" : money(m.estimate)}
+        </div>
+        <div className="max-w-[300px] truncate text-[11px]">
+          „{cells?.title ?? m.track.title}” → {m.track.title} · {Math.round(m.score * 100)}% · {m.layer === "isrc" ? "ISRC" : m.layer === "llm" ? "AI" : "titlu+artist"}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function Drawer({ refEl, title, hint, color, items, to }: { refEl: RefObject<HTMLDivElement | null>; title: string; hint: string; color: string; items: ReplayMatch[]; to: string }) {
+  return (
+    <div ref={refEl} className="flex min-h-0 flex-1 flex-col rounded-xl border bg-[#0b0f15] p-2.5" style={{ borderColor: `${color}55` }}>
+      <div className="mb-1.5 flex items-baseline justify-between">
+        <span className="text-sm font-extrabold" style={{ color }}>{title}</span>
+        <span className="font-mono text-[11px] text-[#7c8794]">{items.length} · {hint}</span>
+      </div>
+      <div className="min-h-0 flex-1 space-y-1 overflow-y-auto">
+        {items.map((m) => (
+          <Link key={m.id} to={to} className="block rounded-md border border-[#1d2530] px-2 py-1 text-[11px] leading-tight transition hover:border-current animate-[popIn_.3s_ease-out]" style={{ color }}>
+            <div className="truncate font-bold text-[#e7ecf2]">{m.track.title}</div>
+            <div className="flex justify-between gap-2 text-[#8b96a3]">
+              <span className="truncate">{m.track.artists.join(", ")}</span>
+              <span className="whitespace-nowrap">{money(m.estimate)}</span>
+            </div>
+          </Link>
+        ))}
+        {items.length === 0 && <div className="pt-6 text-center font-mono text-[11px] text-[#3b4450]">gol</div>}
+      </div>
+    </div>
+  );
+}
+
+/** Firul: o curbă care se desenează de la rând spre destinație. */
+function Thread({ a, b, color }: { a: Pt; b: Pt; color: string }) {
+  const mx = (a.x + b.x) / 2;
+  const d = `M${a.x},${a.y} C${mx},${a.y - 40} ${mx},${b.y + 40} ${b.x},${b.y}`;
+  return (
+    <g>
+      <path d={d} fill="none" stroke={color} strokeWidth={1.6} pathLength={1} strokeDasharray={1} className="animate-[draw_.45s_ease-out_forwards]" style={{ filter: `drop-shadow(0 0 4px ${color})` }} />
+      <circle cx={b.x} cy={b.y} r={3.5} fill={color} />
+      <circle cx={a.x} cy={a.y} r={2.5} fill={color} />
+    </g>
+  );
+}
+
+function FlipCounter({ from, to }: { from: number; to: number }) {
+  const [n, setN] = useState(from);
+  useEffect(() => {
+    const t0 = performance.now();
+    let raf = 0;
+    const tick = () => {
+      const k = Math.min(1, (performance.now() - t0) / 750);
+      setN(Math.round(from + (to - from) * k));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [from, to]);
+  return <>pagina {n}</>;
+}
+
+function SpiderIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={CYAN} strokeWidth="1.6">
+      <ellipse cx="12" cy="13" rx="2.5" ry="4" />
+      <path d="M10 11 5 6 2 8M14 11l5-5 3 2M10 13H4l-2 3M14 13h6l2 3M10 15l-4 4-1 3M14 15l4 4 1 3" />
+    </svg>
+  );
+}
+
+// ——— păianjenul: 8 picioare din două segmente; fiecare picior pășește pe un cuvânt din apropiere ———
+
+const LEG_ANGLES = [-28, -62, -112, -150, 28, 62, 112, 150].map((d) => (d * Math.PI) / 180);
+const REACH = 64;
+const SPEED = 900; // px/s
+
+interface Foot {
+  x: number;
+  y: number;
+  fx: number;
+  fy: number;
+  tx: number;
+  ty: number;
+  t: number;
+  moving: boolean;
+}
+
+function Spider({ target, color, words, onLand }: { target: Pt; color: string; words: Rect[]; onLand: (r: Rect) => void }) {
+  const svg = useRef<SVGSVGElement>(null);
+  const st = useRef({ x: target.x, y: target.y - 60, heading: Math.PI / 2, feet: [] as Foot[] });
+  const props = useRef({ target, words, onLand, color });
+  props.current = { target, words, onLand, color };
+
+  useEffect(() => {
+    let raf = 0;
+    let last = performance.now();
+    const s = st.current;
+    if (s.feet.length === 0) {
+      s.feet = LEG_ANGLES.map((a) => {
+        const x = s.x + Math.cos(s.heading + a) * REACH;
+        const y = s.y + Math.sin(s.heading + a) * REACH;
+        return { x, y, fx: x, fy: y, tx: x, ty: y, t: 1, moving: false };
+      });
+    }
+    const nearestWord = (p: Pt): Rect | undefined => {
+      let best: Rect | undefined;
+      let bd = 26 * 26;
+      for (const w of props.current.words) {
+        const c = center(w);
+        const d = (c.x - p.x) ** 2 + (c.y - p.y) ** 2;
+        if (d < bd) {
+          bd = d;
+          best = w;
+        }
+      }
+      return best;
+    };
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const { target: tg } = props.current;
+      const dx = tg.x - s.x;
+      const dy = tg.y - s.y;
+      const dist = Math.hypot(dx, dy);
+      const step = Math.min(dist, SPEED * dt * Math.min(1, dist / 80 + 0.15));
+      if (dist > 0.5) {
+        s.x += (dx / dist) * step;
+        s.y += (dy / dist) * step;
+        const want = Math.atan2(dy, dx);
+        let diff = want - s.heading;
+        while (diff > Math.PI) diff -= 2 * Math.PI;
+        while (diff < -Math.PI) diff += 2 * Math.PI;
+        if (dist > 6) s.heading += diff * Math.min(1, dt * 6);
+      }
+      const vx = dist > 0.5 ? (dx / dist) * Math.min(dist, 120) : 0;
+      const vy = dist > 0.5 ? (dy / dist) * Math.min(dist, 120) : 0;
+      const movingCount = s.feet.filter((f) => f.moving).length;
+      s.feet.forEach((f, i) => {
+        const a = s.heading + LEG_ANGLES[i];
+        const ix = s.x + Math.cos(a) * REACH;
+        const iy = s.y + Math.sin(a) * REACH;
+        if (f.moving) {
+          f.t = Math.min(1, f.t + dt / 0.11);
+          // ținta piciorului merge odată cu corpul, ca să nu rămână în urmă la viteză mare
+          if (Math.hypot(f.tx - ix, f.ty - iy) > REACH * 0.9) {
+            f.tx = ix;
+            f.ty = iy;
+          }
+          const e = f.t * f.t * (3 - 2 * f.t);
+          f.x = f.fx + (f.tx - f.fx) * e;
+          f.y = f.fy + (f.ty - f.fy) * e - Math.sin(Math.PI * f.t) * 10;
+          if (f.t >= 1) {
+            f.moving = false;
+            const w = nearestWord({ x: f.tx, y: f.ty });
+            if (w) props.current.onLand(w);
+          }
+        } else if (
+          Math.hypot(f.x - ix, f.y - iy) > REACH * 1.1 ||
+          (Math.hypot(f.x - ix, f.y - iy) > REACH * 0.5 && movingCount < 4 && i % 2 === Math.floor(now / 110) % 2)
+        ) {
+          const p = { x: ix + vx * 0.35, y: iy + vy * 0.35 };
+          const w = nearestWord(p);
+          const c = w ? center(w) : p;
+          Object.assign(f, { fx: f.x, fy: f.y, tx: c.x, ty: c.y, t: 0, moving: true });
+        }
+      });
+      draw();
+      raf = requestAnimationFrame(tick);
+    };
+    const draw = () => {
+      const el = svg.current;
+      if (!el) return;
+      const col = props.current.color;
+      const legs = s.feet
+        .map((f, i) => {
+          const a = s.heading + LEG_ANGLES[i];
+          const hx = s.x + Math.cos(a) * 7;
+          const hy = s.y + Math.sin(a) * 7;
+          const mx = (hx + f.x) / 2;
+          const my = (hy + f.y) / 2;
+          const d = Math.hypot(f.x - hx, f.y - hy);
+          const lift = Math.sqrt(Math.max(0, (REACH * 0.62) ** 2 - (d / 2) ** 2)) * 0.9;
+          const side = LEG_ANGLES[i] > 0 ? 1 : -1;
+          const nx = (-(f.y - hy) / (d || 1)) * side;
+          const ny = ((f.x - hx) / (d || 1)) * side;
+          const kx = mx + nx * lift * 0.6 - Math.cos(s.heading) * 6;
+          const ky = my + ny * lift * 0.6 - Math.sin(s.heading) * 6;
+          return `<polyline points="${hx},${hy} ${kx},${ky} ${f.x},${f.y}" fill="none" stroke="${col}" stroke-width="1.7" stroke-linejoin="round"/>` +
+            `<circle cx="${kx}" cy="${ky}" r="2.2" fill="${PINK}"/><circle cx="${f.x}" cy="${f.y}" r="1.8" fill="${col}"/>`;
+        })
+        .join("");
+      const deg = (s.heading * 180) / Math.PI;
+      const body =
+        `<g transform="translate(${s.x},${s.y}) rotate(${deg})">` +
+        `<rect x="-15" y="-5.5" width="26" height="11" rx="5.5" fill="#07090d" stroke="${col}" stroke-width="1.8"/>` +
+        `<circle cx="15" cy="0" r="4.5" fill="#07090d" stroke="${col}" stroke-width="1.6"/>` +
+        `<circle cx="17" cy="-1.6" r="1" fill="${PINK}"/><circle cx="17" cy="1.6" r="1" fill="${PINK}"/>` +
+        `<line x1="-11" y1="0" x2="7" y2="0" stroke="${col}" stroke-width="1" opacity=".5"/></g>`;
+      el.innerHTML = `<g style="filter:drop-shadow(0 0 3px ${col})">${legs}${body}</g>`;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  return <svg ref={svg} className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" />;
+}

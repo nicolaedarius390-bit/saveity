@@ -1,0 +1,170 @@
+[
+  {
+    "id": "m_doc_286165592c66a9d4_0_5_t_ROSIM2500001",
+    "same": true,
+    "confidence": 0.9,
+    "reasons": [
+      "Titlul este identic",
+      "„Ina” e o greșeală de tipar pentru INNA"
+    ]
+  },
+  {
+    "id": "m_doc_838a356e70ee61ec_0_2_t_ROSIM2500001",
+    "same": true,
+    "confidence": 0.8,
+    "reasons": [
+      "Un radio edit este de obicei aceeași înregistrare, doar scurtată",
+      "Titlul și artistul coincid"
+    ]
+  },
+  {
+    "id": "m_doc_5d0452540432a3ec_18_387_t_ROGRA1800520",
+    "same": false,
+    "confidence": 0.6,
+    "reasons": [
+      "Artistul diferă: Minelli față de Irina Rimes",
+      "Probabil e o interpretare live la Untold, nu fonograma din catalog"
+    ]
+  },
+  {
+    "id": "m_doc_5d0452540432a3ec_27_584_t_BEIW12300399",
+    "same": false,
+    "confidence": 0.9,
+    "reasons": [
+      "Titlurile diferă: Break față de Freak",
+      "Autorul (Tchami) nu se potrivește"
+    ]
+  },
+  {
+    "id": "m_doc_0003d20ea769153e_963_26261_t_ROGRA2400212",
+    "same": true,
+    "confidence": 0.92,
+    "reasons": [
+      "Titlul și toți artiștii coincid",
+      "„Original Mix” este chiar versiunea originală"
+    ]
+  },
+  {
+    "id": "m_doc_53e9aef2f35a69e5_0_10174_t_DEUM72312579",
+    "same": false,
+    "confidence": 0.98,
+    "reasons": [
+      "Titlurile și artiștii sunt complet diferiți"
+    ]
+  },
+  {
+    "id": "m_doc_53e9aef2f35a69e5_0_10268_t_ROGRA2202325",
+    "same": false,
+    "confidence": 0.6,
+    "reasons": [
+      "Piesa din catalog este un remix, dar rândul nu indică un remix",
+      "Pe rând lipsește Carla's Dreams"
+    ]
+  },
+  {
+    "id": "m_doc_30f7fe4849a78334_0_27_t_ROGRA2300029",
+    "same": false,
+    "confidence": 0.5,
+    "reasons": [
+      "Lipsește artistul, iar titlul e foarte comun"
+    ]
+  },
+  {
+    "id": "m_doc_30f7fe4849a78334_0_281_t_ROGRA2202146",
+    "same": false,
+    "confidence": 0.45,
+    "reasons": [
+      "Lipsește artistul",
+      "Titlul diferă doar printr-o greșeală de tipar, dar e comun"
+    ]
+  },
+  {
+    "id": "m_doc_30f7fe4849a78334_0_568_t_ROGRA2101591",
+    "same": false,
+    "confidence": 0.5,
+    "reasons": [
+      "Lipsește artistul, iar titlul e scurt și comun"
+    ]
+  },
+  {
+    "id": "m_doc_30f7fe4849a78334_0_569_t_ROGRA2101591",
+    "same": false,
+    "confidence": 0.5,
+    "reasons": [
+      "Lipsește artistul, iar titlul e scurt și comun"
+    ]
+  },
+  {
+    "id": "m_doc_30f7fe4849a78334_0_592_t_ROGRA2202232",
+    "same": false,
+    "confidence": 0.5,
+    "reasons": [
+      "Lipsește artistul, iar titlul e scurt și comun"
+    ]
+  },
+  {
+    "id": "m_doc_30f7fe4849a78334_0_595_t_ROGRA2202232",
+    "same": false,
+    "confidence": 0.5,
+    "reasons": [
+      "Lipsește artistul, iar titlul e scurt și comun"
+    ]
+  },
+  {
+    "id": "m_doc_30f7fe4849a78334_0_1489_t_ROGRA2001374",
+    "same": false,
+    "confidence": 0.6,
+    "reasons": [
+      "Titlul diferă (singular față de plural)",
+      "Lipsește artistul"
+    ]
+  },
+  {
+    "id": "m_doc_e6ca393635207f75_14_368_t_ROGRA2300342",
+    "same": false,
+    "confidence": 0.85,
+    "reasons": [
+      "„Generic” este probabil genericul emisiunii TV, nu piesa"
+    ]
+  },
+  {
+    "id": "m_doc_e6ca393635207f75_14_369_t_ROGRA2300342",
+    "same": false,
+    "confidence": 0.85,
+    "reasons": [
+      "„Generic” este probabil genericul emisiunii TV, nu piesa"
+    ]
+  },
+  {
+    "id": "m_doc_e6ca393635207f75_14_370_t_ROGRA2300342",
+    "same": false,
+    "confidence": 0.85,
+    "reasons": [
+      "„Generic” este probabil genericul emisiunii TV, nu piesa"
+    ]
+  },
+  {
+    "id": "m_doc_e6ca393635207f75_14_371_t_ROGRA2300342",
+    "same": false,
+    "confidence": 0.85,
+    "reasons": [
+      "„Generic” este probabil genericul emisiunii TV, nu piesa"
+    ]
+  },
+  {
+    "id": "m_doc_e6ca393635207f75_15_374_t_ROGRA2300342",
+    "same": false,
+    "confidence": 0.85,
+    "reasons": [
+      "„Generic” este probabil genericul emisiunii TV, nu piesa"
+    ]
+  },
+  {
+    "id": "m_doc_e6ca393635207f75_15_375_t_ROGRA2300342",
+    "same": false,
+    "confidence": 0.85,
+    "reasons": [
+      "„Generic” este probabil genericul emisiunii TV, nu piesa"
+    ]
+  }
+]

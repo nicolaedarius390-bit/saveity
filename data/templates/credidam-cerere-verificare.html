@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><title>CREDIDAM - declaratie identificare prestatii neidentificate</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm; }
+  body { font-family: "Times New Roman", Georgia, serif; font-size: 11.5pt; color: #111; line-height: 1.45; max-width: 180mm; margin: 0 auto; }
+  h1 { font-size: 14pt; text-align: center; text-transform: uppercase; margin: 18px 0 4px; }
+  h2 { font-size: 12pt; margin: 22px 0 6px; }
+  .sub { text-align: center; font-size: 10.5pt; margin-bottom: 18px; }
+  .dest { margin: 0 0 16px; }
+  .ph { background: #fff6c2; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 8px 0; }
+  th, td { border: 1px solid #444; padding: 3px 5px; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  .sign { margin-top: 28px; display: flex; justify-content: space-between; }
+  .sign div { width: 45%; }
+  .note { font-size: 9pt; color: #444; border-top: 1px solid #999; margin-top: 24px; padding-top: 6px; }
+  .pb { page-break-before: always; }
+  ul.check { list-style: none; padding-left: 0; } ul.check li::before { content: "\2610  "; }
+</style>
+</head><body>
+<!--
+  TEMPLATE: CREDIDAM - verificarea prestatiilor artistice neidentificate
+  Aliniat cu "Procedura privind verificarea prestatiilor artistice neidentificate" CREDIDAM (in vigoare din 12.09.2018),
+  document: Verificare-Prestatii-Artistice-Neidentificate-003-BUNA.doc, publicat pe https://credidam.ro/wp/artisti-interpreti/piese-neidentificate/
+  Cerinte din procedura: functia (nomenclatorul CREDIDAM) si numarul total de participanti sunt OBLIGATORII (pct. 2);
+  o prestatie nu poate fi identificata de mai multe ori de acelasi artist (pct. 2); document printat si semnat in original,
+  depus la registratura CREDIDAM de artist, insotit de contracte si suport CD (pct. 5); declaratie pe proprie raspundere, art. 326 C.pen. (pct. 6);
+  plata doar dupa ce TOTI participantii (trupa, grup) indeplinesc procedura (pct. 8).
+  Procedura spune ca selectia se face "in formatul pus la dispozitie de CREDIDAM" (modulul "Prestatii artistice neidentificate", cu Ghid de utilizare).
+  Daca modulul genereaza propriul document, acesta are prioritate; template-ul de mai jos il insoteste / il pregateste.
+  Sintaxa: Mustache.
+-->
+<p class="dest">Către: <b>CREDIDAM</b> – Centrul Român pentru Administrarea Drepturilor Artiștilor Interpreți – Registratură<br>
+Str. C.A. Rosetti nr. 34, Sector 2, București, cod 020015</p>
+
+<h1>Declarație pe proprie răspundere</h1>
+<div class="sub">privind identificarea prestațiilor artistice neidentificate, conform Procedurii CREDIDAM privind verificarea prestațiilor artistice neidentificate</div>
+
+<p>Subsemnatul/Subsemnata <span class="ph">{{artist.nume_legal}}</span>, nume de scenă <span class="ph">{{artist.nume_scena}}</span>,
+domiciliat/ă în <span class="ph">{{artist.adresa}}</span>, CNP <span class="ph">{{artist.cnp}}</span>,
+cod membru CREDIDAM <span class="ph">{{artist.cod_membru_credidam}}</span>,
+telefon <span class="ph">{{artist.telefon}}</span>, e-mail <span class="ph">{{artist.email}}</span>,</p>
+
+<p>în calitate de artist interpret sau executant, după verificarea listelor de prestații artistice neidentificate publicate de CREDIDAM (<span class="ph">{{credidam.liste_consultate}}</span>), declar că am participat la fixarea prestațiilor artistice de mai jos, în funcția și cu numărul total de participanți indicate, conform nomenclatorului de funcții al CREDIDAM:</p>
+
+<table>
+  <tr><th>Nr.</th><th>Listă (Radio/TV, perioadă)</th><th>Rând</th><th>TitluPiesa (listă)</th><th>Artist (listă)</th><th>Min:Sec (listă)</th><th>Titlu fonogramă (catalog)</th><th>ISRC</th><th>Producător</th><th>Funcția deținută (nomenclator CREDIDAM)</th><th>Nr. total participanți</th></tr>
+  {{#prestatii}}
+  <tr><td>{{nr}}</td><td>{{lista.sursa}} {{lista.perioada}}</td><td>{{lista.rand}}</td><td>{{lista.titlu}}</td><td>{{lista.artist}}</td><td>{{lista.minute}}:{{lista.secunde}}</td><td>{{catalog.titlu}}</td><td>{{catalog.isrc}}</td><td>{{catalog.producator}}</td><td>{{functie}}</td><td>{{nr_total_participanti}}</td></tr>
+  {{/prestatii}}
+</table>
+
+<p>Declar pe propria răspundere, sub semnătură privată și sub sancțiunea art. 326 din Codul penal, că datele de mai sus sunt reale și că nu am mai identificat anterior aceleași prestații. Răspunderea juridică pentru conținutul prezentului document îmi revine exclusiv.</p>
+
+<p>Anexez, în conformitate cu pct. 3 și 5 din Procedură:</p>
+<ul class="check">
+  <li>Contractele care atestă participarea mea la prestațiile de mai sus: <span class="ph">{{dovezi.contracte}}</span>;</li>
+  <li>Înscrisurile obținute de la producător privind numărul total de artiști participanți la fixare și funcția fiecăruia: <span class="ph">{{dovezi.inscrisuri_producator}}</span>;</li>
+  <li>Suport CD cu dovada fixării / interpretării / execuției fiecărei prestații.</li>
+</ul>
+
+<div class="sign">
+  <div>Data: <span class="ph">{{data_cererii}}</span></div>
+  <div>Semnătura (în original): ____________________<br><span class="ph">{{artist.nume_legal}}</span></div>
+</div>
+
+<h2 class="pb">Checklist înainte de depunere (uz intern, nu se depune)</h2>
+<ul class="check">
+  <li>Funcția fiecărei prestații este din nomenclatorul CREDIDAM (credidam.ro, „Despre noi / Info generale / Sistemul de punctaj”).</li>
+  <li>Numărul total de participanți este completat pentru fiecare prestație și confirmat de producător.</li>
+  <li>Nicio prestație nu a fost deja identificată de același artist.</li>
+  <li>Toți ceilalți participanți (trupă, grup, acompaniament) depun și ei – altfel plata se blochează pentru toți (pct. 8): <span class="ph">{{alti_participanti}}</span>.</li>
+  <li>Documentul este printat, semnat în original și depus la registratura CREDIDAM de artist (luni–joi, 10:00–13:00).</li>
+  <li>Contul bancar al artistului este actualizat la CREDIDAM.</li>
+  <li>Termen calculat de aplicație: <span class="ph">{{termen_revendicare}}</span>.</li>
+</ul>
+
+<div class="note">Document pregătit de aplicația Saveity pe baza listelor publice CREDIDAM (sursa: {{credidam.url_sursa}}, fișiere {{credidam.fisiere}}, descărcate la {{data_descarcare_lista}}) și a Procedurii CREDIDAM în vigoare din 12.09.2018. Dacă modulul CREDIDAM „Prestații artistice neidentificate” generează propriul document, acela se depune.</div>
+</body></html>
