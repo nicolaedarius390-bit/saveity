@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* varianta dark: din tema aleasă în antet (data-theme pe <html>), nu direct din sistem */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /*
  * Tema Saveity: luminoasă sau întunecată după sistem, Figtree, roz #FF1468 și neon #12F08C.
  * Culorile de mai jos alimentează toate clasele Tailwind din aplicație (bg-ink, text-muted, border-line...),
@@ -7,6 +10,15 @@
  */
 :root {
   color-scheme: light dark;
+}
+/* tema aleasă cu butonul-bec din antet; fără alegere, index.html pune tema sistemului */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+:root {
   --bg: light-dark(#ffffff, #0e1116);
   --fg: light-dark(#111111, #eef0f3);
   --fg-soft: light-dark(#2a2e35, #d6dbe2);
@@ -119,17 +131,29 @@ textarea {
   opacity: 0.16;
   will-change: transform;
 }
-.aurora-pink {
-  background: var(--pink);
+/* paleta „Noapte electrică”: violet și albastru electric sus, o urmă de roz jos */
+.aurora-violet {
+  background: #7c3aed;
   top: -18vw;
   left: -12vw;
   animation: aurora-drift-1 26s ease-in-out infinite alternate;
 }
-.aurora-green {
-  background: var(--neon);
+.aurora-blue {
+  background: #2563eb;
   top: -10vw;
   right: -16vw;
   animation: aurora-drift-2 32s ease-in-out infinite alternate;
+}
+.aurora-pink {
+  background: var(--pink);
+  bottom: -28vw;
+  left: 25vw;
+  animation: aurora-drift-3 38s ease-in-out infinite alternate;
+}
+@keyframes aurora-drift-3 {
+  to {
+    transform: translate(-14vw, -16vw) scale(1.1);
+  }
 }
 @keyframes aurora-drift-1 {
   to {
@@ -141,9 +165,19 @@ textarea {
     transform: translate(-20vw, 22vw) scale(0.9);
   }
 }
-@media (prefers-color-scheme: dark) {
-  .aurora-blob {
-    opacity: 0.13;
+[data-theme="dark"] .aurora-blob {
+  opacity: 0.13;
+}
+
+/* meniul temei coboară din buton */
+.theme-menu {
+  transform-origin: top right;
+  animation: menu-drop 0.16s ease-out;
+}
+@keyframes menu-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
   }
 }
 @media (prefers-reduced-motion: reduce) {

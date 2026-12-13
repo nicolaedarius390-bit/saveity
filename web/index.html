@@ -7,6 +7,13 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet" />
     <title>Saveity</title>
+    <script>
+      // tema aleasă (butonul-bec din antet) sau, la prima vizită, tema sistemului; înainte de randare, ca să nu clipească
+      try {
+        var t = localStorage.getItem("saveity-theme");
+        document.documentElement.dataset.theme = t === "light" || t === "dark" ? t : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

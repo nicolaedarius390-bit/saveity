@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { NavLink, Route, Routes } from "react-router-dom";
 import { api } from "./api";
+import ThemeToggle from "./components/ThemeToggle";
 import Background from "./components/Background";
 import Cereri from "./pages/Cereri";
 import Confirmare from "./pages/Confirmare";
@@ -75,6 +76,7 @@ export default function App() {
                     ))}
                   </select>
                 )}
+                <ThemeToggle />
               </div>
             </div>
             <nav className="-mb-px flex gap-1 overflow-x-auto">
