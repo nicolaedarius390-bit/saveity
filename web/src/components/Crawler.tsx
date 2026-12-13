@@ -421,7 +421,12 @@ export default function Crawler({ scan }: { scan: ScanStatus }) {
               )}
             </div>
           </div>
-          {phase === "live" && <LiveLog scan={scan} />}
+          {phase === "live" && (
+            <>
+              <LogoWeave />
+              <LiveLog scan={scan} />
+            </>
+          )}
           {!layout && phase === "play" && (
             <div className="absolute inset-0 grid place-items-center font-mono text-xs text-[#7c8794]">
               {replay ? "deschid pagina…" : "încarc lista…"}
@@ -498,10 +503,11 @@ export default function Crawler({ scan }: { scan: ScanStatus }) {
 
 /** Faza live: ultimele mesaje reale ale scanării, cu contorul de rânduri. */
 function LiveLog({ scan }: { scan: ScanStatus }) {
-  const events = scan.events.slice(-12);
+  const events = scan.events.slice(-4);
   const color = (k: string) => (k === "error" ? PINK : k === "found" || k === "extract" ? GREEN : k === "match" ? YELLOW : "#8b96a3");
   return (
-    <div className="absolute inset-0 flex flex-col justify-end gap-1 p-6 font-mono text-xs">
+    // jos, peste animația cu logoul: doar ultimele mesaje reale
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col justify-end gap-1 bg-gradient-to-t from-[#07090d] via-[#07090d]/90 to-transparent px-6 pb-5 pt-14 font-mono text-xs">
       <div className="mb-3 flex items-center gap-3 text-[#7c8794]">
         <span className="animate-pulse"><SpiderIcon /></span>
         <span>
@@ -516,6 +522,241 @@ function LiveLog({ scan }: { scan: ScanStatus }) {
       ))}
       {events.length === 0 && <div className="text-[#7c8794]">pornesc scanarea…</div>}
       <div className="mt-2 text-[11px] text-[#55606c]">potrivirile se calculează la final; apoi păianjenul arată unde le-a găsit în fiecare listă</div>
+    </div>
+  );
+}
+
+// ——— cât se încarcă fișierele: păianjenul țese logoul, apoi atârnă de un singur fir ———
+
+/** Conturul exterior al fiecărei pete din logo (alfa > prag), de la stânga la dreapta, în pixelii imaginii. */
+function traceLogo(img: HTMLImageElement): Pt[][] {
+  const w = img.naturalWidth;
+  const h = img.naturalHeight;
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const g = c.getContext("2d");
+  if (!g) return [];
+  g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, w, h).data;
+  const on = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 110;
+  const label = new Int32Array(w * h).fill(-1);
+  const comps: { id: number; start: [number, number]; n: number; minX: number }[] = [];
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      if (!on(x, y) || label[y * w + x] >= 0) continue;
+      const id = comps.length;
+      const stack: [number, number][] = [[x, y]];
+      let n = 0;
+      let minX = x;
+      label[y * w + x] = id;
+      while (stack.length) {
+        const [px, py] = stack.pop()!;
+        n++;
+        minX = Math.min(minX, px);
+        for (const [qx, qy] of [[px + 1, py], [px - 1, py], [px, py + 1], [px, py - 1]])
+          if (on(qx, qy) && label[qy * w + qx] < 0) {
+            label[qy * w + qx] = id;
+            stack.push([qx, qy]);
+          }
+      }
+      comps.push({ id, start: [x, y], n, minX });
+    }
+  // urmărire Moore pe marginea fiecărei pete
+  const DIRS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+  return comps
+    .filter((k) => k.n > 60)
+    .sort((a, b) => a.minX - b.minX)
+    .map((k) => {
+      const inK = (x: number, y: number) => on(x, y) && label[y * w + x] === k.id;
+      let [x, y] = k.start;
+      let dir = 6;
+      const pts: Pt[] = [{ x, y }];
+      for (let guard = 0; guard < 20000; guard++) {
+        let found = false;
+        for (let i = 0; i < 8; i++) {
+          const nd = (dir + 6 + i) % 8;
+          const nx = x + DIRS[nd][0];
+          const ny = y + DIRS[nd][1];
+          if (inK(nx, ny)) {
+            x = nx;
+            y = ny;
+            dir = nd;
+            found = true;
+            break;
+          }
+        }
+        if (!found || (x === k.start[0] && y === k.start[1])) break;
+        pts.push({ x, y });
+      }
+      // un punct la ~4 px din imagine
+      const out = [pts[0]];
+      for (const p of pts) {
+        const q = out[out.length - 1];
+        if (Math.hypot(p.x - q.x, p.y - q.y) >= 4) out.push(p);
+      }
+      out.push(pts[0]);
+      return out;
+    });
+}
+
+const HANG = 120;
+
+/**
+ * Animația de așteptare (faza live): 1) păianjenul coboară pe un fir din marginea de sus; 2) merge pe conturul
+ * fiecărei litere din logo și lasă firul în urmă; 3) logoul se umple cu culorile lui; 4) se lasă sub mijlocul
+ * logoului pe un singur fir; 5) atârnă și se leagănă cât se încarcă fișierele; apoi o ia de la capăt.
+ */
+function LogoWeave() {
+  const box = useRef<HTMLDivElement>(null);
+  const web = useRef<SVGSVGElement>(null);
+  const logo = useRef<HTMLImageElement>(null);
+  const [cycle, setCycle] = useState(0);
+  const [ready, setReady] = useState(false);
+  /** ciclul pentru care păianjenul a fost așezat deasupra primei litere */
+  const [spawned, setSpawned] = useState(-1);
+  // obiecte modificate pe loc la fiecare cadru; păianjenul le citește direct
+  const ctl = useRef<SpiderCtl>({ speed: SPEED, heading: null, pos: { x: 0, y: 0 } }).current;
+  const target = useRef<Pt>({ x: 0, y: 0 }).current;
+  const footholds = useRef<Rect[]>([]).current;
+  const contours = useRef<Pt[][]>([]);
+
+  useEffect(() => {
+    const img = logo.current!;
+    const init = () => {
+      try {
+        contours.current = traceLogo(img);
+      } catch {
+        contours.current = [];
+      }
+      if (contours.current.length > 0) setReady(true);
+    };
+    if (img.complete && img.naturalWidth) init();
+    else img.onload = init;
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    const el = box.current!;
+    const img = logo.current!;
+    const W = el.clientWidth;
+    const H = el.clientHeight;
+    const dispW = Math.min(W * 0.82, 760);
+    const sc = dispW / img.naturalWidth;
+    const lb = { x: (W - dispW) / 2, y: H * 0.14, w: dispW, h: img.naturalHeight * sc };
+    Object.assign(img.style, { left: `${lb.x}px`, top: `${lb.y}px`, width: `${dispW}px`, opacity: "0" });
+    const L = contours.current.map((c) => c.map((p) => ({ x: lb.x + p.x * sc, y: lb.y + p.y * sc })));
+    const doneTrace = L.map(() => 0);
+    let phase: "descend" | "trace" | "jump" | "fill" | "drop" | "hang" = "descend";
+    let ci = 0;
+    let pi = 0;
+    let phaseT = 0;
+    let anchor: Pt | null = null;
+    // păianjenul apare deasupra primei litere și coboară pe fir
+    Object.assign(ctl, { speed: SPEED, heading: Math.PI / 2, pos: { x: L[0][0].x, y: -60 } });
+    Object.assign(target, { x: L[0][0].x, y: 0 });
+    footholds.length = 0;
+    setSpawned(cycle);
+
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      phaseT += dt;
+      const sp = ctl.pos;
+      if (phase === "descend") {
+        Object.assign(target, L[0][0]);
+        if (Math.hypot(sp.x - target.x, sp.y - target.y) < 6) {
+          phase = "trace";
+          ctl.heading = null;
+        }
+      } else if (phase === "jump") {
+        Object.assign(target, L[ci][0]);
+        if (Math.hypot(sp.x - target.x, sp.y - target.y) < 8) {
+          phase = "trace";
+          pi = 0;
+        }
+      } else if (phase === "trace") {
+        const c = L[ci];
+        // ținta e mereu puțin în fața păianjenului, ca să meargă lin pe contur
+        while (pi < c.length - 1 && Math.hypot(sp.x - c[pi].x, sp.y - c[pi].y) < 40) doneTrace[ci] = ++pi;
+        Object.assign(target, c[pi]);
+        // picioarele se prind de conturul deja țesut
+        footholds.length = 0;
+        L.forEach((cc, k) => cc.slice(0, k < ci ? cc.length : doneTrace[k] + 1).forEach((p, j) => j % 2 === 0 && footholds.push({ x: p.x, y: p.y, w: 0, h: 0 })));
+        if (pi >= c.length - 1 && Math.hypot(sp.x - c[pi].x, sp.y - c[pi].y) < 8) {
+          doneTrace[ci] = c.length;
+          if (ci < L.length - 1) {
+            ci++;
+            phase = "jump";
+          } else {
+            phase = "fill";
+            phaseT = 0;
+            img.style.opacity = "1";
+          }
+        }
+      } else if (phase === "fill") {
+        if (!anchor) {
+          // marginea de jos a logoului, cât mai aproape de mijloc
+          const cx = lb.x + lb.w / 2;
+          const score = (p: Pt) => Math.abs(p.x - cx) - p.y * 0.6;
+          const best = L.flat().reduce((b, p) => (score(p) < score(b) ? p : b));
+          anchor = { x: best.x, y: best.y };
+        }
+        Object.assign(target, anchor);
+        if (Math.hypot(sp.x - anchor.x, sp.y - anchor.y) < 6 && phaseT > 1) {
+          phase = "drop";
+          phaseT = 0;
+          ctl.speed = 160;
+          ctl.heading = -Math.PI / 2;
+          footholds.length = 0;
+        }
+      } else if (phase === "drop" && anchor) {
+        const len = Math.min(HANG, 30 + phaseT * 110);
+        Object.assign(target, { x: anchor.x, y: anchor.y + len });
+        if (len >= HANG) {
+          phase = "hang";
+          phaseT = 0;
+          ctl.speed = 600;
+        }
+      } else if (phase === "hang" && anchor) {
+        const len = HANG + Math.sin(phaseT * 0.9) * 10; // urcă și coboară puțin pe fir
+        const th = Math.sin(phaseT * 1.3) * 0.22 * Math.min(1, phaseT); // se leagănă
+        Object.assign(target, { x: anchor.x + Math.sin(th) * len, y: anchor.y + Math.cos(th) * len });
+        ctl.heading = Math.atan2(anchor.y - sp.y, anchor.x - sp.x); // capul spre fir
+        if (phaseT > 9) {
+          setCycle((c) => c + 1);
+          return;
+        }
+      }
+
+      // firele
+      const P = (p: Pt) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+      let lines = "";
+      if (phase === "descend") lines += `<line x1="${sp.x}" y1="0" x2="${sp.x}" y2="${sp.y}" stroke-width="1" opacity=".6"/>`;
+      L.forEach((c, k) => {
+        const live = k === ci && phase === "trace";
+        if (doneTrace[k] <= 0 && !live) return;
+        const pts = c.slice(0, Math.max(1, doneTrace[k] + 1)).map(P);
+        if (live) pts.push(P(sp));
+        lines += `<polyline points="${pts.join(" ")}" stroke-width="1.3"/>`;
+      });
+      if (anchor && (phase === "drop" || phase === "hang")) lines += `<line x1="${anchor.x}" y1="${anchor.y}" x2="${sp.x}" y2="${sp.y}" stroke-width="1.2"/>`;
+      const faded = phase === "fill" || phase === "drop" || phase === "hang";
+      if (web.current)
+        web.current.innerHTML = `<g fill="none" stroke="#c8fff4" stroke-linecap="round" stroke-linejoin="round" opacity="${faded ? 0.45 : 0.85}" style="filter:drop-shadow(0 0 3px ${CYAN})">${lines}</g>`;
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [ready, cycle]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <div ref={box} className="pointer-events-none absolute inset-0" aria-hidden>
+      <img ref={logo} src="/saveity-logo.png" alt="" className="absolute opacity-0 transition-opacity duration-[1200ms] [filter:drop-shadow(0_0_10px_#12f08c55)]" />
+      <svg ref={web} className="absolute inset-0 h-full w-full overflow-visible" />
+      {ready && spawned === cycle && <Spider key={cycle} target={target} color={CYAN} words={footholds} onLand={() => {}} ctl={ctl} />}
     </div>
   );
 }
@@ -745,11 +986,21 @@ interface Foot {
   moving: boolean;
 }
 
-function Spider({ target, color, words, onLand }: { target: Pt; color: string; words: Rect[]; onLand: (r: Rect) => void }) {
+/**
+ * Comenzi opționale, citite la fiecare cadru (obiectul se modifică pe loc, fără re-randare):
+ * viteza, direcția capului (de ex. spre firul de care atârnă) și poziția curentă, scrisă de păianjen.
+ */
+interface SpiderCtl {
+  speed: number;
+  heading: number | null;
+  pos: Pt;
+}
+
+function Spider({ target, color, words, onLand, ctl }: { target: Pt; color: string; words: Rect[]; onLand: (r: Rect) => void; ctl?: SpiderCtl }) {
   const svg = useRef<SVGSVGElement>(null);
   const st = useRef({ x: target.x, y: target.y - 60, heading: Math.PI / 2, feet: [] as Foot[] });
-  const props = useRef({ target, words, onLand, color });
-  props.current = { target, words, onLand, color };
+  const props = useRef({ target, words, onLand, color, ctl });
+  props.current = { target, words, onLand, color, ctl };
 
   useEffect(() => {
     let raf = 0;
@@ -778,19 +1029,26 @@ function Spider({ target, color, words, onLand }: { target: Pt; color: string; w
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      const { target: tg } = props.current;
+      const { target: tg, ctl } = props.current;
       const dx = tg.x - s.x;
       const dy = tg.y - s.y;
       const dist = Math.hypot(dx, dy);
-      const step = Math.min(dist, SPEED * dt * Math.min(1, dist / 80 + 0.15));
-      if (dist > 0.5) {
-        s.x += (dx / dist) * step;
-        s.y += (dy / dist) * step;
-        const want = Math.atan2(dy, dx);
+      const step = Math.min(dist, (ctl?.speed ?? SPEED) * dt * Math.min(1, dist / 80 + 0.15));
+      const turn = (want: number, rate: number) => {
         let diff = want - s.heading;
         while (diff > Math.PI) diff -= 2 * Math.PI;
         while (diff < -Math.PI) diff += 2 * Math.PI;
-        if (dist > 6) s.heading += diff * Math.min(1, dt * 6);
+        s.heading += diff * Math.min(1, dt * rate);
+      };
+      if (dist > 0.5) {
+        s.x += (dx / dist) * step;
+        s.y += (dy / dist) * step;
+        if (dist > 6 && ctl?.heading == null) turn(Math.atan2(dy, dx), 6);
+      }
+      if (ctl) {
+        if (ctl.heading != null) turn(ctl.heading, 8);
+        ctl.pos.x = s.x;
+        ctl.pos.y = s.y;
       }
       const vx = dist > 0.5 ? (dx / dist) * Math.min(dist, 120) : 0;
       const vy = dist > 0.5 ? (dy / dist) * Math.min(dist, 120) : 0;
