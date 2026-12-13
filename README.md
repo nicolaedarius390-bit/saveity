@@ -57,7 +57,7 @@ flowchart LR
 | **3. Curăță** | Titlul și artistul sunt aduse la o formă comună: fără numărul de la început, fără diacritice, cu „feat.” și versiunea separate. |
 | **4. Potrivește** | Mai întâi după ISRC, apoi fuzzy pe titlu, artiști și autori. Cazurile la limită le judecă Claude, care primește doar câteva rânduri, nu liste întregi. |
 | **5. Confirmă** | Orice potrivire sub 90% trece pe la un om. Claude explică de ce crede că e aceeași piesă. |
-| **6. Revendică** | O cerere pentru fiecare titular, organism și listă, completată din template, tipărită ca PDF, cu scrisoare de însoțire și anexa cu dovezi. Pentru UCMR-ADA, dosarul e pe documentele oficiale, inclusiv formularul „Declarația operei muzicale” 2025 precompletat. |
+| **6. Revendică** | O cerere pentru fiecare titular, organism și listă, completată din template, tipărită ca PDF, cu scrisoare de însoțire și anexa cu dovezi. Pentru UCMR-ADA, dosarul e pe documentele oficiale, inclusiv formularul „Declarația operei muzicale” 2025 precompletat; pentru UPFR și CREDIDAM, dosarul complet cerut de procedura fiecăruia. |
 
 ## Ecranele
 

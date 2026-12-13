@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><title>CREDIDAM 0 - checklist dosar</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm; }
+  body { font-family: "Times New Roman", Georgia, serif; font-size: 11.5pt; color: #111; line-height: 1.45; max-width: 180mm; margin: 0 auto; }
+  h1 { font-size: 14pt; text-align: center; text-transform: uppercase; margin: 18px 0 4px; }
+  h2 { font-size: 12pt; margin: 22px 0 6px; }
+  .sub { text-align: center; font-size: 10.5pt; margin-bottom: 18px; }
+  .dest { margin: 0 0 16px; }
+  .ph { background: #fff6c2; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 8px 0; table-layout: fixed; overflow-wrap: anywhere; }
+  th, td { border: 1px solid #444; padding: 3px 5px; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  .sign { margin-top: 28px; display: flex; justify-content: space-between; }
+  .sign div { width: 45%; }
+  .note { font-size: 9pt; color: #444; border-top: 1px solid #999; margin-top: 24px; padding-top: 6px; }
+  .pb { page-break-before: always; }
+  ul.check { list-style: none; padding-left: 0; } ul.check li::before { content: "\2610  "; }
+</style>
+</head><body>
+<!-- CREDIDAM - checklist dosar: fiecare punct al Procedurii privind verificarea prestatiilor artistice neidentificate (in vigoare din 12.09.2018) -> document. Sintaxa: Mustache. -->
+<h1>Dosar CREDIDAM – checklist pe Procedură</h1>
+<div class="sub">Procedura privind verificarea prestațiilor artistice neidentificate, în vigoare din 12.09.2018 · artist: <span class="ph">{{artist.nume_legal}}</span> (nume de scenă <span class="ph">{{artist.nume_scena}}</span>), cod membru CREDIDAM <span class="ph">{{artist.cod_membru_credidam}}</span></div>
+<table>
+  <tr><th style="width:5%">Pct.</th><th style="width:33%">Ce cere Procedura</th><th>Document / acțiune</th><th style="width:20%">Cine</th><th style="width:10%">Stare</th></tr>
+  <tr><td>1</td><td>Prestațiile neidentificate sunt postate pe credidam.ro („Artiști interpreți / Prestații neidentificate”)</td><td>Saveity descarcă listele ({{credidam.fisiere}}) și le potrivește cu catalogul</td><td>Saveity</td><td>{{stare.p1}}</td></tr>
+  <tr><td>2</td><td>Artistul selectează prestațiile la care a participat, cu <b>funcția</b> (nomenclatorul CREDIDAM) și <b>numărul total de participanți</b>, „în formatul pus la dispoziție de CREDIDAM”; o prestație nu poate fi identificată de mai multe ori de același artist</td><td>credidam-2-declaratie-identificare-prestatii.html (pregătire); selecția oficială în modulul CREDIDAM, dacă există</td><td>Artistul confirmă funcția</td><td>{{stare.p2}}</td></tr>
+  <tr><td>3</td><td>Artistul obține de la producător înscrisuri care atestă numărul total de participanți și funcția fiecăruia</td><td>credidam-3a-solicitare-producator.html → credidam-3b-atestare-producator.html (semnată de producător)</td><td>Artistul cere; producătorul (label) semnează</td><td>{{stare.p3}}</td></tr>
+  <tr><td>4</td><td>Ghidul de utilizare al modulului „Prestații artistice neidentificate”</td><td>De consultat pe pagina CREDIDAM înainte de depunere</td><td>Artistul / Saveity</td><td>{{stare.p4}}</td></tr>
+  <tr><td>5</td><td>Documentul printat și semnat în original, depus la registratură de artist, însoțit de contracte și suport CD cu dovada fixării</td><td>credidam-5-opis-depunere.html + contracte + CD</td><td>Artistul, personal</td><td>{{stare.p5}}</td></tr>
+  <tr><td>6</td><td>Documentele sunt declarații pe proprie răspundere, sub semnătură privată, sancțiunea art. 326 C.pen.</td><td>Formula inclusă în declarația de la pct. 2</td><td>Artistul</td><td>{{stare.p6}}</td></tr>
+  <tr><td>7</td><td>Angajații CREDIDAM nu ajută la redactare și nu răspund de conținut</td><td>– (informativ)</td><td>–</td><td>–</td></tr>
+  <tr><td>8</td><td>Plata doar după îndeplinirea tuturor punctelor de către <b>toți participanții</b> (trupă, grup)</td><td>Tabelul de participanți de mai jos</td><td>Toți participanții</td><td>{{stare.p8}}</td></tr>
+  <tr><td>9</td><td>Documentele urmează procedura „PL-16 Declararea, Actualizarea Repertoriului”</td><td>Declarația de repertoriu CREDIDAM (formulare: credidam.ro/wp/?page_id=117 sau cont online de artist)</td><td>Artistul</td><td>{{stare.p9}}</td></tr>
+</table>
+
+<h2>Pct. 8 – participanții la fiecare prestație</h2>
+<table>
+  <tr><th>Prestație (titlu, ISRC)</th><th>Participant</th><th>Funcție</th><th>A depus la CREDIDAM?</th></tr>
+  {{#participanti}}<tr><td>{{prestatie}}</td><td>{{nume}}</td><td>{{functie}}</td><td>{{a_depus}}</td></tr>{{/participanti}}
+</table>
+<p style="font-size:9.5pt">Atenție: pagina CREDIDAM „Procedura cereri” spune că cererile privind repartiția nu se pot depune în perioadele 15 mai–31 iulie și 15 noiembrie–31 ianuarie. Nu e clar dacă se aplică și declarațiilor de identificare – de confirmat cu CREDIDAM (office@credidam.ro, 021.307.92.00). Program artiști: luni–joi, 10:00–13:00.</p>
+</body></html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><title>UPFR e - cerere de efectuare a repartitiei</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm; }
+  body { font-family: "Times New Roman", Georgia, serif; font-size: 11.5pt; color: #111; line-height: 1.45; max-width: 180mm; margin: 0 auto; }
+  h1 { font-size: 14pt; text-align: center; text-transform: uppercase; margin: 18px 0 4px; }
+  h2 { font-size: 12pt; margin: 22px 0 6px; }
+  .sub { text-align: center; font-size: 10.5pt; margin-bottom: 18px; }
+  .dest { margin: 0 0 16px; }
+  .ph { background: #fff6c2; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 8px 0; table-layout: fixed; overflow-wrap: anywhere; }
+  th, td { border: 1px solid #444; padding: 3px 5px; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  .sign { margin-top: 28px; display: flex; justify-content: space-between; }
+  .sign div { width: 45%; }
+  .note { font-size: 9pt; color: #444; border-top: 1px solid #999; margin-top: 24px; padding-top: 6px; }
+  .pb { page-break-before: always; }
+  ul.check { list-style: none; padding-left: 0; } ul.check li::before { content: "\2610  "; }
+</style>
+</head><body>
+<!--
+  UPFR - Doc. e): Cerere de efectuare a repartitiei in baza fonogramelor revendicate
+  Temei: pct. 3.2.9 lit. e). ATENTIE: textul trimite la "punctul 3.3.6", dar in Politica 2026 pct. 3.3.6 priveste adaptarile in opere
+  audiovizuale; cererea de repartitie apare la pct. 3.3.5 (pentru spoturi/jingle-uri). Trimitere gresita in document - citam 3.2.9 lit. e).
+  Plata NU se cere intr-un IBAN din cerere: se face in contul din contractul de mandat (pct. 3.2.9 alin. 1). Sintaxa: Mustache.
+-->
+<p class="dest">Către: <b>Uniunea Producătorilor de Fonograme din România – Asociația pentru Drepturi Conexe (UPFR)</b><br>Bd. Dimitrie Pompeiu nr. 6E, Et. 11, Sector 2, București, CP 020337 · office@upfr.ro</p>
+<h1>Cerere de efectuare a repartiției</h1>
+<div class="sub">în baza fonogramelor revendicate din listele de fonograme în curs de identificare<br>(Politica Generală de Repartiție UPFR, pct. 3.2.9 lit. e)</div>
+<p>Subscrisa <span class="ph">{{titular.nume}}</span>, cu sediul în <span class="ph">{{titular.adresa}}</span>, CUI <span class="ph">{{titular.cui}}</span>, nr. Registrul Comerțului <span class="ph">{{titular.nr_reg_com}}</span>, membru UPFR în baza contractului de mandat nr. <span class="ph">{{titular.nr_contract_mandat_upfr}}</span> din <span class="ph">{{titular.data_contract_mandat_upfr}}</span>, reprezentată legal prin <span class="ph">{{reprezentant.nume}}</span>, în calitate de <span class="ph">{{reprezentant.functie}}</span>, e-mail <span class="ph">{{titular.email}}</span>, telefon <span class="ph">{{titular.telefon}}</span>,</p>
+<p>vă rog să efectuați repartiția remunerațiilor cuvenite pentru cele <span class="ph">{{fonograme_count}}</span> fonograme revendicate prin declarația pe proprie răspundere din data de <span class="ph">{{data_cererii}}</span>, din listele UPFR de fonograme în curs de identificare aferente perioadei/perioadelor <span class="ph">{{upfr.perioade}}</span>:</p>
+<table>
+  <tr><th>Nr.</th><th>Lista UPFR (perioadă, fișier)</th><th>Rând / ID în listă</th><th>Titlu (cum apare în listă)</th><th>Artist (listă)</th><th>Titlu fonogramă (catalog)</th><th>Artist (catalog)</th><th>ISRC</th><th>Durată</th><th>Cotă drept %</th></tr>
+  {{#fonograme}}
+  <tr><td>{{nr}}</td><td>{{lista.perioada}} {{lista.fisier}}</td><td>{{lista.id_rand}}</td><td>{{lista.titlu}}</td><td>{{lista.artist}}</td><td>{{catalog.titlu}}</td><td>{{catalog.artist}}</td><td>{{catalog.isrc}}</td><td>{{catalog.durata}}</td><td>{{catalog.cota_drept}}</td></tr>
+  {{/fonograme}}
+</table>
+<p>Plata remunerațiilor se va face în contul bancar menționat în contractul de mandat încheiat cu UPFR, pentru care am depus confirmarea băncii (pct. 3.2.9 lit. a). După înștiințarea de către UPFR a valorii remunerației, voi emite factura fiscală întocmai cu valoarea comunicată (pct. 3.2.9 lit. b).</p>
+<p>Anexez:</p>
+<ul class="check">
+  <li>Declarația pe proprie răspundere privind fonogramele revendicate (lit. c){{#are_coproductii}} și declarația comună a coproducătorilor (lit. d){{/are_coproductii}};</li>
+  {{#confirmare_bancara_noua}}<li>Confirmarea băncii privind contul curent (lit. a);</li>{{/confirmare_bancara_noua}}
+  {{#fonograme_nedeclarate}}<li>Declarația de repertoriu actualizată, cu declarația pe proprie răspundere privind fonogramele (pct. 1.2.6);</li>{{/fonograme_nedeclarate}}
+  {{#are_jingle_spot}}<li>Documentele care atestă drepturile conexe pentru spoturi / semnale / cortine / jingle-uri, pentru avizul departamentului juridic UPFR (lit. f și pct. 3.3.5).</li>{{/are_jingle_spot}}
+</ul>
+<div class="sign"><div>Data: <span class="ph">{{data_cererii}}</span></div><div><span class="ph">{{titular.nume}}</span><br>prin <span class="ph">{{reprezentant.nume}}</span><br>Semnătura și ștampila: ____________________</div></div>
+</body></html>

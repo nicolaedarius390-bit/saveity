@@ -9,7 +9,7 @@ import type { Claim, Match, SourceDocument, Track, UnidentifiedRow } from "../sr
 // Starea testului: fișier inexistent, ca să nu atingem data/state.json.
 process.env.STATE_FILE = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "rr-req-")), "state.json");
 const { getState } = await import("../src/store.js");
-const { claimDocs, claimHtml, claimView, declaratieOpere, roDate, TEMPLATES_BY_OGC } = await import("../src/requests.js");
+const { claimDocs, claimHtml, claimView, declaratieOpere, fullView, roDate, templatesFor, TEMPLATES_BY_OGC } = await import("../src/requests.js");
 const { declaratiiPdf, valideaza } = await import("../src/ucmrDeclaratie.js");
 
 test("mustache: câmpuri cu punct, secțiuni, inversate, escape și câmpuri lipsă", () => {
@@ -96,14 +96,68 @@ test("UCMR-ADA: Declarația operei (formularul oficial) se completează din cata
   assert.match((await declaratiiPdf([multi], { strict: false })).atentie.join(), /compozitori: 5 > 4/);
 });
 
-test("UPFR: coproducția (cota 60%) apare cu restul de 40%; ambele documente se completează", () => {
+test("UPFR: coproducția (cota 60%) apare cu restul de 40%; documentele din dosar se completează", () => {
   const c = seed("UPFR", "producer", "Global Records", "label");
   const v = claimView(c) as Record<string, any>;
   assert.equal(v.are_coproductii, true);
   assert.equal(v.coproductii[0].cota, 40);
   assert.equal(v.fonograme[0].catalog.durata, "00:02:56");
+  assert.equal(v.fonograme[0].lista.fisier, "download.php");
+  assert.equal(v.upfr.perioade, "T2 2026");
   assert.equal(v.titular.este_persoana_juridica, true);
+  // declarația comună: titularul + celălalt coproducător, cotele 60 + 40 pe aceeași fonogramă
+  assert.equal(v.coproducatori.length, 2);
+  assert.deepEqual(v.fonograme_coproductie.map((r: any) => r.cota), [60, 40]);
+  // a) doar cu confirmare bancară nouă; d) pentru că există coproducție
+  const docs = templatesFor(c);
+  assert.deepEqual(docs, TEMPLATES_BY_OGC.UPFR.filter((t) => t !== "upfr-a-actualizare-date.html"));
   for (const t of TEMPLATES_BY_OGC.UPFR) assert.doesNotMatch(claimHtml(c, t), /\{\{/);
+  // IBAN-ul nu se completează niciodată: linie de completat de mână
+  assert.match(claimHtml(c, "upfr-a-actualizare-date.html"), /Cont bancar \(IBAN\)<\/th><td><span class="rr-gol">/);
+});
+
+test("UPFR fără coproducție: fără declarația comună (d)", () => {
+  const c = seed("UPFR", "producer", "Global Records", "label");
+  getState().catalog[0].producerShare = 100;
+  assert.equal(templatesFor(c).includes("upfr-d-declaratie-comuna-coproducatori.html"), false);
+  assert.equal(fullView(c).stare && (fullView(c).stare as any).d, "nu e cazul");
+});
+
+test("CREDIDAM: prestațiile, participanții din catalog, CD-ul și atestarea producătorului", () => {
+  const c = seed("CREDIDAM", "performer", "INNA", "performer");
+  const v = fullView(c) as Record<string, any>;
+  assert.equal(v.prestatii[0].catalog.an_fixare, 2025);
+  assert.equal(v.prestatii[0].catalog.producator, "Global Records");
+  assert.deepEqual(v.prestatii[0].participanti, [{ nr: 1, nume: "INNA", functie: undefined }]);
+  assert.equal(v.alti_participanti, undefined);
+  assert.equal(v.piste_cd[0].lista_ref, "Radio T2 2026, rândul 7");
+  assert.deepEqual(v.atestari, [{ nr: 2, producator: "Global Records", file: undefined }]);
+  assert.equal(v.stare.p8, "un singur participant");
+  assert.deepEqual(templatesFor(c), TEMPLATES_BY_OGC.CREDIDAM);
+  for (const t of TEMPLATES_BY_OGC.CREDIDAM) assert.doesNotMatch(claimHtml(c, t), /\{\{/);
+  // funcția și numărul de participanți le confirmă artistul: rămân de completat
+  assert.match(claimHtml(c, "credidam-2-declaratie-identificare-prestatii.html"), /<td><span class="rr-gol"><\/span><\/td><td><span class="rr-gol"><\/span><\/td><\/tr>/);
+});
+
+test("profilul labelului completează producătorul (CREDIDAM) și rândul lui de coproducător (UPFR)", async () => {
+  const { saveProfile } = await import("../src/requests.js");
+  const profileFile = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../data/profile.json");
+  const before = fs.existsSync(profileFile) ? fs.readFileSync(profileFile, "utf8") : undefined;
+  try {
+    saveProfile("Global Records", { "titular.adresa": "Str. Exemplu 1, București", "reprezentant.nume": "Ion Ionescu", confirmare_bancara_noua: true });
+    const cr = fullView(seed("CREDIDAM", "performer", "INNA", "performer")) as Record<string, any>;
+    assert.equal(cr.producator.adresa, "Str. Exemplu 1, București");
+    assert.equal(cr.producator.reprezentant, "Ion Ionescu");
+    const up = seed("UPFR", "producer", "Global Records", "label");
+    const v = fullView(up) as Record<string, any>;
+    assert.equal(v.coproducatori[0].sediu, "Str. Exemplu 1, București");
+    assert.equal(v.fonograme_coproductie[0].coproducator, "Global Records");
+    assert.equal(v.fonograme_coproductie[1].coproducator, undefined);
+    assert.equal(templatesFor(up).includes("upfr-a-actualizare-date.html"), true);
+  } finally {
+    if (before == null) fs.rmSync(profileFile, { force: true });
+    else fs.writeFileSync(profileFile, before);
+  }
 });
 
 test("numele de rezervă „Autorii” nu ajunge în cerere ca nume de titular", () => {

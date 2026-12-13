@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><title>UPFR 0 - checklist dosar 3.2.9</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm; }
+  body { font-family: "Times New Roman", Georgia, serif; font-size: 11.5pt; color: #111; line-height: 1.45; max-width: 180mm; margin: 0 auto; }
+  h1 { font-size: 14pt; text-align: center; text-transform: uppercase; margin: 18px 0 4px; }
+  h2 { font-size: 12pt; margin: 22px 0 6px; }
+  .sub { text-align: center; font-size: 10.5pt; margin-bottom: 18px; }
+  .dest { margin: 0 0 16px; }
+  .ph { background: #fff6c2; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 8px 0; table-layout: fixed; overflow-wrap: anywhere; }
+  th, td { border: 1px solid #444; padding: 3px 5px; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  .sign { margin-top: 28px; display: flex; justify-content: space-between; }
+  .sign div { width: 45%; }
+  .note { font-size: 9pt; color: #444; border-top: 1px solid #999; margin-top: 24px; padding-top: 6px; }
+  .pb { page-break-before: always; }
+  ul.check { list-style: none; padding-left: 0; } ul.check li::before { content: "\2610  "; }
+</style>
+</head><body>
+<!--
+  UPFR - checklist dosar (uz intern): fiecare conditie din pct. 3.2.9 a)-f) -> documentul care o acopera. Sintaxa: Mustache.
+-->
+<h1>Dosar UPFR – checklist pct. 3.2.9</h1>
+<div class="sub">Uz intern. Dacă o condiție lipsește, UPFR poate califica remunerația ca nerevendicată (păstrată 3 ani).</div>
+<table>
+  <tr><th>Lit.</th><th>Condiție (Politica UPFR 2026)</th><th>Document</th><th>Cine îl face</th><th>Stare</th></tr>
+  <tr><td>a</td><td>Confirmarea băncii + date bancare, de contact și corespondență actualizate</td><td>upfr-a-actualizare-date.html + confirmarea băncii</td><td>Banca; Saveity pregătește comunicarea</td><td>{{stare.a}}</td></tr>
+  <tr><td>b</td><td>Factură fiscală întocmai cu valoarea înștiințată de UPFR</td><td>upfr-b-date-factura.html → factura</td><td>Contabilitatea producătorului, după înștiințare</td><td>{{stare.b}}</td></tr>
+  <tr><td>c</td><td>Declarație pe proprie răspundere (fonograme altele decât cele declarate inițial)</td><td>upfr-c-declaratie-proprie-raspundere.html</td><td>Saveity, semnează producătorul</td><td>{{stare.c}}</td></tr>
+  <tr><td>d</td><td>Coproducții: declarație comună + reprezentant</td><td>upfr-d-declaratie-comuna-coproducatori.html</td><td>Saveity, semnează toți coproducătorii</td><td>{{stare.d}}</td></tr>
+  <tr><td>e</td><td>Cerere de efectuare a repartiției</td><td>upfr-e-cerere-repartitie.html</td><td>Saveity, semnează producătorul</td><td>{{stare.e}}</td></tr>
+  <tr><td>f</td><td>Spoturi/semnale/cortine/jingle: documente + aviz juridic UPFR</td><td>upfr-f-cerere-aviz-spoturi-jingle.html</td><td>Saveity + documentele producătorului</td><td>{{stare.f}}</td></tr>
+</table>
+<p>Termene: notificarea UPFR în max. 9 luni de la încheierea exercițiului financiar (pct. 3.6.2); sumele nerevendicate se păstrează max. 3 ani de la notificare, apoi se distribuie potrivit Statutului UPFR (pct. 3.6.1). Termen calculat: <b>{{termen_revendicare}}</b>.</p>
+</body></html>

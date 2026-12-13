@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><title>UPFR a - actualizare date bancare si contact</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm; }
+  body { font-family: "Times New Roman", Georgia, serif; font-size: 11.5pt; color: #111; line-height: 1.45; max-width: 180mm; margin: 0 auto; }
+  h1 { font-size: 14pt; text-align: center; text-transform: uppercase; margin: 18px 0 4px; }
+  h2 { font-size: 12pt; margin: 22px 0 6px; }
+  .sub { text-align: center; font-size: 10.5pt; margin-bottom: 18px; }
+  .dest { margin: 0 0 16px; }
+  .ph { background: #fff6c2; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 8px 0; table-layout: fixed; overflow-wrap: anywhere; }
+  th, td { border: 1px solid #444; padding: 3px 5px; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  .sign { margin-top: 28px; display: flex; justify-content: space-between; }
+  .sign div { width: 45%; }
+  .note { font-size: 9pt; color: #444; border-top: 1px solid #999; margin-top: 24px; padding-top: 6px; }
+  .pb { page-break-before: always; }
+  ul.check { list-style: none; padding-left: 0; } ul.check li::before { content: "\2610  "; }
+</style>
+</head><body>
+<!--
+  UPFR - Doc. a): comunicare de actualizare a datelor bancare, de contact si de corespondenta
+  Temei: pct. 3.2.9 lit. a): confirmare din partea bancii care atesta veridicitatea informatiilor bancare + producatorul "s-a asigurat ca a
+  actualizat datele sale bancare, de contact si de comunicare a corespondentei". CONFIRMAREA BANCARA o emite banca (nu aplicatia).
+  Se trimite doar daca datele s-au schimbat sau UPFR nu are confirmarea. Sintaxa: Mustache.
+-->
+<p class="dest">Către: <b>Uniunea Producătorilor de Fonograme din România – Asociația pentru Drepturi Conexe (UPFR)</b><br>Bd. Dimitrie Pompeiu nr. 6E, Et. 11, Sector 2, București, CP 020337 · office@upfr.ro</p>
+<h1>Comunicare privind datele bancare, de contact și de corespondență</h1>
+<div class="sub">(Politica Generală de Repartiție UPFR, pct. 3.2.9 lit. a)</div>
+<p>Subscrisa <span class="ph">{{titular.nume}}</span>, cu sediul în <span class="ph">{{titular.adresa}}</span>, CUI <span class="ph">{{titular.cui}}</span>, nr. Registrul Comerțului <span class="ph">{{titular.nr_reg_com}}</span>, membru UPFR în baza contractului de mandat nr. <span class="ph">{{titular.nr_contract_mandat_upfr}}</span> din <span class="ph">{{titular.data_contract_mandat_upfr}}</span>, reprezentată legal prin <span class="ph">{{reprezentant.nume}}</span>, în calitate de <span class="ph">{{reprezentant.functie}}</span>, vă comunicăm datele actualizate pentru relația cu UPFR:</p>
+<table>
+  <tr><th style="width:38%">Cont bancar (IBAN)</th><td>{{plata.iban}}</td></tr>
+  <tr><th>Banca / sucursala</th><td>{{plata.banca}}</td></tr>
+  <tr><th>Titular cont</th><td>{{titular.nume}}</td></tr>
+  <tr><th>Persoană de contact</th><td>{{contact.nume}}, {{contact.functie}}</td></tr>
+  <tr><th>E-mail / telefon</th><td>{{contact.email}} / {{contact.telefon}}</td></tr>
+  <tr><th>Adresă de corespondență</th><td>{{titular.adresa_corespondenta}}</td></tr>
+</table>
+<p>Anexăm confirmarea emisă de <span class="ph">{{plata.banca}}</span> nr. <span class="ph">{{plata.nr_confirmare_banca}}</span> din <span class="ph">{{plata.data_confirmare_banca}}</span>, care atestă veridicitatea informațiilor bancare.</p>
+<div class="sign"><div>Data: <span class="ph">{{data_cererii}}</span></div><div><span class="ph">{{titular.nume}}</span><br>prin <span class="ph">{{reprezentant.nume}}</span><br>Semnătura și ștampila: ____________________</div></div>
+</body></html>

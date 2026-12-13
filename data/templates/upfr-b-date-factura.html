@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><title>UPFR b - date pentru factura</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm; }
+  body { font-family: "Times New Roman", Georgia, serif; font-size: 11.5pt; color: #111; line-height: 1.45; max-width: 180mm; margin: 0 auto; }
+  h1 { font-size: 14pt; text-align: center; text-transform: uppercase; margin: 18px 0 4px; }
+  h2 { font-size: 12pt; margin: 22px 0 6px; }
+  .sub { text-align: center; font-size: 10.5pt; margin-bottom: 18px; }
+  .dest { margin: 0 0 16px; }
+  .ph { background: #fff6c2; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 8px 0; table-layout: fixed; overflow-wrap: anywhere; }
+  th, td { border: 1px solid #444; padding: 3px 5px; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  .sign { margin-top: 28px; display: flex; justify-content: space-between; }
+  .sign div { width: 45%; }
+  .note { font-size: 9pt; color: #444; border-top: 1px solid #999; margin-top: 24px; padding-top: 6px; }
+  .pb { page-break-before: always; }
+  ul.check { list-style: none; padding-left: 0; } ul.check li::before { content: "\2610  "; }
+</style>
+</head><body>
+<!--
+  UPFR - Doc. b): fisa de date pentru factura fiscala (NU este factura)
+  Temei: pct. 3.2.9 lit. b): factura "pentru plata remuneratiei revendicate, intocmai cu valoarea cu care a fost instiintat in prealabil de catre UPFR".
+  Factura se emite din sistemul de facturare al producatorului, DUPA instiintarea UPFR. Datele UPFR sunt din antetul Politicii 2026 (pag. 10).
+  Sintaxa: Mustache.
+-->
+<h1>Fișă de date pentru factura către UPFR</h1>
+<div class="sub">Uz intern – se emite factura fiscală în sistemul de facturare al producătorului (pct. 3.2.9 lit. b)</div>
+<table>
+  <tr><th style="width:38%">Client</th><td>Uniunea Producătorilor de Fonograme din România – Asociația pentru Drepturi Conexe (UPFR)</td></tr>
+  <tr><th>CIF</th><td>RO 9670110</td></tr>
+  <tr><th>Înregistrare (conform antetului UPFR)</th><td>HJ: 136/1996</td></tr>
+  <tr><th>Adresă</th><td>Bd. Dimitrie Pompeiu nr. 6E, Et. 11, Sector 2, București, CP 020337</td></tr>
+  <tr><th>Furnizor</th><td>{{titular.nume}}, CUI {{titular.cui}}</td></tr>
+  <tr><th>Obiect</th><td>Remunerație revendicată – fonograme din listele UPFR în curs de identificare, perioada {{upfr.perioade}}</td></tr>
+  <tr><th>Valoare (exact cea înștiințată de UPFR)</th><td>{{upfr.valoare_notificata}} lei</td></tr>
+  <tr><th>Înștiințarea UPFR</th><td>nr. {{upfr.nr_instiintare}} din {{upfr.data_instiintare}}</td></tr>
+</table>
+<p style="font-size:9.5pt">Regulă de validare: valoarea facturii = valoarea din înștiințarea UPFR, fără rotunjiri. Tratamentul TVA se stabilește de contabilitatea producătorului.</p>
+</body></html>

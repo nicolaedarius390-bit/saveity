@@ -474,10 +474,33 @@
         ]
       }
     },
-    "upfr-declaratie-proprie-raspundere.html": {
+    "upfr-0-checklist-dosar.html": {
       "ogc": "UPFR",
-      "pentru": "producatori de fonograme (label)",
-      "temei": "Politica Generala de Repartitie UPFR 2026, pct. 3.2.9 c), d), 3.3.4",
+      "rol": "Uz intern: fiecare condiție din pct. 3.2.9 a)-f) și documentul care o acoperă; starea o pune aplicația.",
+      "temei": "Politica Generală de Repartiție UPFR 2026 (05.02.2026), pct. 3.2.9",
+      "campuri": [
+        {
+          "camp": "termen_revendicare",
+          "sursa": "calc",
+          "sursa_descriere": "calculat de aplicatie",
+          "descriere": "Termen limita: data notificarii + 3 ani (art. 159 L. 8/1996; UPFR pct. 3.6.1)",
+          "obligatoriu": true,
+          "format": "ZZ.LL.AAAA"
+        },
+        {
+          "camp": "stare",
+          "sursa": "calc",
+          "sursa_descriere": "calculat de aplicatie",
+          "descriere": "Starea fiecărei litere a)-f), calculată de aplicație",
+          "obligatoriu": true,
+          "format": "text"
+        }
+      ]
+    },
+    "upfr-a-actualizare-date.html": {
+      "ogc": "UPFR",
+      "rol": "Comunicarea datelor bancare, de contact și de corespondență (lit. a). Intră în dosar doar cu bifa „confirmare_bancara_noua”. Confirmarea o emite banca.",
+      "temei": "Politica Generală de Repartiție UPFR 2026 (05.02.2026), pct. 3.2.9 lit. a)",
       "campuri": [
         {
           "camp": "titular.nume",
@@ -528,6 +551,244 @@
           "format": "text"
         },
         {
+          "camp": "titular.nr_contract_mandat_upfr",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Nr. contract de mandat UPFR",
+          "obligatoriu": true,
+          "format": "text"
+        },
+        {
+          "camp": "titular.data_contract_mandat_upfr",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Data contractului de mandat UPFR",
+          "obligatoriu": true,
+          "format": "ZZ.LL.AAAA"
+        },
+        {
+          "camp": "confirmare_bancara_noua",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Datele bancare s-au schimbat / UPFR nu are confirmarea băncii (adaugă documentul a)",
+          "obligatoriu": false,
+          "format": "boolean"
+        },
+        {
+          "camp": "titular.adresa_corespondenta",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Adresa de corespondență (dacă diferă de sediu)",
+          "obligatoriu": false,
+          "format": "text"
+        },
+        {
+          "camp": "contact.nume",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Persoana de contact",
+          "obligatoriu": true,
+          "format": "text"
+        },
+        {
+          "camp": "contact.functie",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Funcția persoanei de contact",
+          "obligatoriu": false,
+          "format": "text"
+        },
+        {
+          "camp": "contact.email",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "E-mailul persoanei de contact",
+          "obligatoriu": true,
+          "format": "email"
+        },
+        {
+          "camp": "contact.telefon",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Telefonul persoanei de contact",
+          "obligatoriu": true,
+          "format": "text"
+        },
+        {
+          "camp": "plata.iban",
+          "sursa": "man",
+          "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
+          "descriere": "IBAN cont curent",
+          "obligatoriu": true,
+          "format": "RO + 22 caractere",
+          "date_sensibile": true
+        },
+        {
+          "camp": "plata.banca",
+          "sursa": "man",
+          "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
+          "descriere": "Banca",
+          "obligatoriu": true,
+          "format": "text",
+          "date_sensibile": true
+        },
+        {
+          "camp": "plata.nr_confirmare_banca",
+          "sursa": "man",
+          "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
+          "descriere": "Nr. confirmării emise de bancă",
+          "obligatoriu": true,
+          "format": "text"
+        },
+        {
+          "camp": "plata.data_confirmare_banca",
+          "sursa": "man",
+          "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
+          "descriere": "Data confirmării băncii",
+          "obligatoriu": true,
+          "format": "ZZ.LL.AAAA"
+        },
+        {
+          "camp": "data_cererii",
+          "sursa": "calc",
+          "sursa_descriere": "calculat de aplicatie",
+          "descriere": "Data generarii cererii",
+          "obligatoriu": true,
+          "format": "ZZ.LL.AAAA"
+        }
+      ]
+    },
+    "upfr-b-date-factura.html": {
+      "ogc": "UPFR",
+      "rol": "Uz intern: datele pentru factura fiscală, emisă după înștiințarea UPFR, întocmai cu valoarea înștiințată (lit. b).",
+      "temei": "Politica Generală de Repartiție UPFR 2026 (05.02.2026), pct. 3.2.9 lit. b)",
+      "campuri": [
+        {
+          "camp": "titular.nume",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Denumire label / nume titular",
+          "obligatoriu": true,
+          "format": "text"
+        },
+        {
+          "camp": "titular.cui",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "CUI (doar persoana juridica)",
+          "obligatoriu": false,
+          "format": "RO + cifre"
+        },
+        {
+          "camp": "upfr.perioade",
+          "sursa": "lista",
+          "sursa_descriere": "randul din lista publica OGC",
+          "descriere": "Perioada/perioadele listelor",
+          "obligatoriu": true,
+          "format": "text"
+        },
+        {
+          "camp": "upfr.valoare_notificata",
+          "sursa": "platf",
+          "sursa_descriere": "din platforma OGC, copiat de titular",
+          "descriere": "Valoarea din înștiințarea UPFR (lei), fără rotunjiri",
+          "obligatoriu": true,
+          "format": "numar"
+        },
+        {
+          "camp": "upfr.nr_instiintare",
+          "sursa": "platf",
+          "sursa_descriere": "din platforma OGC, copiat de titular",
+          "descriere": "Nr. înștiințării UPFR",
+          "obligatoriu": true,
+          "format": "text"
+        },
+        {
+          "camp": "upfr.data_instiintare",
+          "sursa": "platf",
+          "sursa_descriere": "din platforma OGC, copiat de titular",
+          "descriere": "Data înștiințării UPFR",
+          "obligatoriu": true,
+          "format": "ZZ.LL.AAAA"
+        }
+      ]
+    },
+    "upfr-c-declaratie-proprie-raspundere.html": {
+      "ogc": "UPFR",
+      "pentru": "producători de fonograme (label)",
+      "rol": "Declarația pe proprie răspundere privind fonogramele revendicate (lit. c).",
+      "temei": "Politica Generală de Repartiție UPFR 2026 (05.02.2026), pct. 3.2.9 lit. c), pct. 3.3.4",
+      "validari": [
+        "ISRC format valid si unic",
+        "cota_drept <= 100; coproductii pe acelasi ISRC = 100",
+        "fonograma neaflata deja in conflict (alt revendicator)"
+      ],
+      "campuri": [
+        {
+          "camp": "titular.nume",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Denumire label / nume titular",
+          "obligatoriu": true,
+          "format": "text"
+        },
+        {
+          "camp": "titular.adresa",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Sediu / domiciliu",
+          "obligatoriu": true,
+          "format": "text"
+        },
+        {
+          "camp": "titular.cui",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "CUI (doar persoana juridica)",
+          "obligatoriu": false,
+          "format": "RO + cifre"
+        },
+        {
+          "camp": "titular.nr_reg_com",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Nr. Registrul Comertului",
+          "obligatoriu": false,
+          "format": "J##/####/AAAA"
+        },
+        {
+          "camp": "reprezentant.nume",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Reprezentant legal",
+          "obligatoriu": false,
+          "format": "text"
+        },
+        {
+          "camp": "reprezentant.functie",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Functia reprezentantului",
+          "obligatoriu": false,
+          "format": "text"
+        },
+        {
+          "camp": "titular.nr_contract_mandat_upfr",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Nr. contract de mandat UPFR",
+          "obligatoriu": true,
+          "format": "text"
+        },
+        {
+          "camp": "titular.data_contract_mandat_upfr",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Data contractului de mandat UPFR",
+          "obligatoriu": true,
+          "format": "ZZ.LL.AAAA"
+        },
+        {
           "camp": "data_cererii",
           "sursa": "calc",
           "sursa_descriere": "calculat de aplicatie",
@@ -544,30 +805,6 @@
           "format": "ZZ.LL.AAAA"
         },
         {
-          "camp": "titular.cod_membru_upfr",
-          "sursa": "cont",
-          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
-          "descriere": "Cod membru UPFR",
-          "obligatoriu": true,
-          "format": "text"
-        },
-        {
-          "camp": "upfr.perioada_lista",
-          "sursa": "lista",
-          "sursa_descriere": "randul din lista publica OGC",
-          "descriere": "Perioada listei (ex. T2 2026, radio-TV)",
-          "obligatoriu": true,
-          "format": "text"
-        },
-        {
-          "camp": "upfr.data_publicare_lista",
-          "sursa": "lista",
-          "sursa_descriere": "randul din lista publica OGC",
-          "descriere": "Data publicarii listei UPFR",
-          "obligatoriu": true,
-          "format": "ZZ.LL.AAAA"
-        },
-        {
           "camp": "upfr.url_sursa",
           "sursa": "lista",
           "sursa_descriere": "randul din lista publica OGC",
@@ -576,26 +813,10 @@
           "format": "url"
         },
         {
-          "camp": "upfr.nume_fisier",
-          "sursa": "lista",
-          "sursa_descriere": "randul din lista publica OGC",
-          "descriere": "Nume fisier XLSX descarcat",
-          "obligatoriu": true,
-          "format": "text"
-        },
-        {
-          "camp": "are_coproductii",
-          "sursa": "cat",
-          "sursa_descriere": "catalogul titularului (golden record)",
-          "descriere": "Exista fonograme in coproductie",
-          "obligatoriu": true,
-          "format": "boolean"
-        },
-        {
           "camp": "fonograme_nedeclarate",
           "sursa": "cat",
           "sursa_descriere": "catalogul titularului (golden record)",
-          "descriere": "Exista fonograme nedeclarate anterior la UPFR",
+          "descriere": "Se ataseaza declaratia de repertoriu",
           "obligatoriu": true,
           "format": "boolean"
         }
@@ -631,22 +852,6 @@
             "sursa": "lista",
             "sursa_descriere": "randul din lista publica OGC",
             "descriere": "Artist din lista",
-            "obligatoriu": false,
-            "format": "text"
-          },
-          {
-            "camp": "lista.tip_utilizare",
-            "sursa": "lista",
-            "sursa_descriere": "randul din lista publica OGC",
-            "descriere": "Radio / TV",
-            "obligatoriu": true,
-            "format": "text"
-          },
-          {
-            "camp": "lista.post",
-            "sursa": "lista",
-            "sursa_descriere": "randul din lista publica OGC",
-            "descriere": "Post",
             "obligatoriu": false,
             "format": "text"
           },
@@ -691,14 +896,6 @@
             "format": "hh:mm:ss"
           },
           {
-            "camp": "catalog.an_start_protectie",
-            "sursa": "cat",
-            "sursa_descriere": "catalogul titularului (golden record)",
-            "descriere": "Anul de start al protectiei",
-            "obligatoriu": true,
-            "format": "AAAA"
-          },
-          {
             "camp": "catalog.cota_drept",
             "sursa": "cat",
             "sursa_descriere": "catalogul titularului (golden record)",
@@ -707,17 +904,176 @@
             "format": "numar 0-100"
           },
           {
-            "camp": "catalog.data_start_mandat",
-            "sursa": "cat",
-            "sursa_descriere": "catalogul titularului (golden record)",
-            "descriere": "Data dobandirii drepturilor",
+            "camp": "lista.fisier",
+            "sursa": "lista",
+            "sursa_descriere": "randul din lista publica OGC",
+            "descriere": "Fișierul listei UPFR în care apare rândul",
             "obligatoriu": true,
-            "format": "ZZ.LL.AAAA"
+            "format": "text"
+          }
+        ]
+      }
+    },
+    "upfr-d-declaratie-comuna-coproducatori.html": {
+      "ogc": "UPFR",
+      "rol": "Declarația comună a coproducătorilor, cu reprezentantul desemnat (lit. d). Intră în dosar doar dacă există coproducții; semnează toți coproducătorii.",
+      "temei": "Politica Generală de Repartiție UPFR 2026 (05.02.2026), pct. 3.2.9 lit. c) și d)",
+      "validari": [
+        "totalul cotelor pe fiecare fonogramă = 100%",
+        "semnează toți coproducătorii"
+      ],
+      "campuri": [
+        {
+          "camp": "are_coproductii",
+          "sursa": "cat",
+          "sursa_descriere": "catalogul titularului (golden record)",
+          "descriere": "Exista fonograme in coproductie",
+          "obligatoriu": true,
+          "format": "boolean"
+        },
+        {
+          "camp": "data_cererii",
+          "sursa": "calc",
+          "sursa_descriere": "calculat de aplicatie",
+          "descriere": "Data generarii cererii",
+          "obligatoriu": true,
+          "format": "ZZ.LL.AAAA"
+        },
+        {
+          "camp": "reprezentant_desemnat.nume",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Reprezentantul coproducătorilor în relația cu UPFR",
+          "obligatoriu": true,
+          "format": "text"
+        },
+        {
+          "camp": "reprezentant_desemnat.adresa_corespondenta",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Adresa de corespondență a reprezentantului",
+          "obligatoriu": true,
+          "format": "text"
+        },
+        {
+          "camp": "reprezentant_desemnat.email",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "E-mailul reprezentantului",
+          "obligatoriu": true,
+          "format": "email"
+        },
+        {
+          "camp": "reprezentant_desemnat.telefon",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Telefonul reprezentantului",
+          "obligatoriu": false,
+          "format": "text"
+        }
+      ],
+      "liste": {
+        "coproducatori": [
+          {
+            "camp": "nr",
+            "sursa": "calc",
+            "sursa_descriere": "calculat de aplicatie",
+            "descriere": "Nr.",
+            "obligatoriu": true,
+            "format": "numar"
+          },
+          {
+            "camp": "nume",
+            "sursa": "cont",
+            "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+            "descriere": "Coproducător (rândul 1: titularul, din profil; ceilalți de completat)",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "cui",
+            "sursa": "cont",
+            "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+            "descriere": "CUI",
+            "obligatoriu": false,
+            "format": "text"
+          },
+          {
+            "camp": "nr_reg_com",
+            "sursa": "cont",
+            "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+            "descriere": "Nr. Reg. Com.",
+            "obligatoriu": false,
+            "format": "text"
+          },
+          {
+            "camp": "sediu",
+            "sursa": "cont",
+            "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+            "descriere": "Sediu",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "adresa_corespondenta",
+            "sursa": "cont",
+            "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+            "descriere": "Adresă de corespondență",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "nr_contract_mandat_upfr",
+            "sursa": "cont",
+            "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+            "descriere": "Contract mandat UPFR",
+            "obligatoriu": false,
+            "format": "text"
+          },
+          {
+            "camp": "reprezentant_legal",
+            "sursa": "cont",
+            "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+            "descriere": "Reprezentant legal",
+            "obligatoriu": false,
+            "format": "text"
           }
         ],
-        "coproductii": [
+        "fonograme_coproductie": [
           {
-            "camp": "isrc",
+            "camp": "nr",
+            "sursa": "calc",
+            "sursa_descriere": "calculat de aplicatie",
+            "descriere": "Nr.",
+            "obligatoriu": true,
+            "format": "numar"
+          },
+          {
+            "camp": "lista.id_rand",
+            "sursa": "lista",
+            "sursa_descriere": "randul din lista publica OGC",
+            "descriere": "Rând / ID în lista UPFR",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "lista.titlu",
+            "sursa": "lista",
+            "sursa_descriere": "randul din lista publica OGC",
+            "descriere": "Titlu (listă)",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "catalog.titlu",
+            "sursa": "cat",
+            "sursa_descriere": "catalogul titularului (golden record)",
+            "descriere": "Titlu (catalog)",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "catalog.isrc",
             "sursa": "cat",
             "sursa_descriere": "catalogul titularului (golden record)",
             "descriere": "ISRC",
@@ -726,9 +1082,9 @@
           },
           {
             "camp": "coproducator",
-            "sursa": "cat",
-            "sursa_descriere": "catalogul titularului (golden record)",
-            "descriere": "Denumire coproducator",
+            "sursa": "cont",
+            "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+            "descriere": "Coproducătorul (titularul sau celălalt, de completat)",
             "obligatoriu": true,
             "format": "text"
           },
@@ -736,37 +1092,21 @@
             "camp": "cota",
             "sursa": "cat",
             "sursa_descriere": "catalogul titularului (golden record)",
-            "descriere": "Cota %",
+            "descriere": "Cota % (titular: producerShare din catalog; celălalt: restul până la 100)",
             "obligatoriu": true,
             "format": "numar"
-          },
-          {
-            "camp": "adresa",
-            "sursa": "cat",
-            "sursa_descriere": "catalogul titularului (golden record)",
-            "descriere": "Adresa corespondenta",
-            "obligatoriu": true,
-            "format": "text"
-          },
-          {
-            "camp": "reprezentant_desemnat",
-            "sursa": "cat",
-            "sursa_descriere": "catalogul titularului (golden record)",
-            "descriere": "Reprezentant desemnat",
-            "obligatoriu": true,
-            "format": "text"
           }
         ]
-      },
-      "validari": [
-        "ISRC format valid si unic",
-        "cota_drept <= 100; coproductii pe acelasi ISRC = 100",
-        "fonograma neaflata deja in conflict (alt revendicator)"
-      ]
+      }
     },
-    "upfr-cerere-repartitie.html": {
+    "upfr-e-cerere-repartitie.html": {
       "ogc": "UPFR",
-      "temei": "Politica Generala de Repartitie UPFR 2026, pct. 3.2.9 a), b), e), 3.3.5, 3.6.1-3.6.2",
+      "pentru": "producători de fonograme (label)",
+      "rol": "Cererea de efectuare a repartiției (lit. e). Plata se face în contul din contractul de mandat: cererea nu conține IBAN.",
+      "temei": "Politica Generală de Repartiție UPFR 2026 (05.02.2026), pct. 3.2.9 lit. e)",
+      "validari": [
+        "factura fiscală se emite DUPĂ înștiințarea UPFR, întocmai cu valoarea comunicată"
+      ],
       "campuri": [
         {
           "camp": "titular.nume",
@@ -817,6 +1157,22 @@
           "format": "text"
         },
         {
+          "camp": "titular.nr_contract_mandat_upfr",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Nr. contract de mandat UPFR",
+          "obligatoriu": true,
+          "format": "text"
+        },
+        {
+          "camp": "titular.data_contract_mandat_upfr",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Data contractului de mandat UPFR",
+          "obligatoriu": true,
+          "format": "ZZ.LL.AAAA"
+        },
+        {
           "camp": "titular.email",
           "sursa": "cont",
           "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
@@ -841,22 +1197,6 @@
           "format": "ZZ.LL.AAAA"
         },
         {
-          "camp": "termen_revendicare",
-          "sursa": "calc",
-          "sursa_descriere": "calculat de aplicatie",
-          "descriere": "Termen limita: data notificarii + 3 ani (art. 159 L. 8/1996; UPFR pct. 3.6.1)",
-          "obligatoriu": true,
-          "format": "ZZ.LL.AAAA"
-        },
-        {
-          "camp": "titular.cod_membru_upfr",
-          "sursa": "cont",
-          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
-          "descriere": "Cod membru UPFR",
-          "obligatoriu": true,
-          "format": "text"
-        },
-        {
           "camp": "fonograme_count",
           "sursa": "calc",
           "sursa_descriere": "calculat de aplicatie",
@@ -865,38 +1205,28 @@
           "format": "numar"
         },
         {
-          "camp": "upfr.perioada_lista",
+          "camp": "upfr.perioade",
           "sursa": "lista",
           "sursa_descriere": "randul din lista publica OGC",
-          "descriere": "Perioada/perioadele listei",
+          "descriere": "Perioada/perioadele listelor",
           "obligatoriu": true,
           "format": "text"
         },
         {
-          "camp": "upfr.email_depunere",
+          "camp": "are_coproductii",
+          "sursa": "cat",
+          "sursa_descriere": "catalogul titularului (golden record)",
+          "descriere": "Exista fonograme in coproductie",
+          "obligatoriu": true,
+          "format": "boolean"
+        },
+        {
+          "camp": "confirmare_bancara_noua",
           "sursa": "cont",
           "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
-          "descriere": "E-mail depunere; implicit secretariat@upfr.ro (site). Politica 2026 mentioneaza office@upfr.ro: confirmati cu UPFR",
-          "obligatoriu": true,
-          "format": "text"
-        },
-        {
-          "camp": "plata.iban",
-          "sursa": "man",
-          "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
-          "descriere": "IBAN cont curent",
-          "obligatoriu": true,
-          "format": "RO + 22 caractere",
-          "date_sensibile": true
-        },
-        {
-          "camp": "plata.banca",
-          "sursa": "man",
-          "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
-          "descriere": "Banca",
-          "obligatoriu": true,
-          "format": "text",
-          "date_sensibile": true
+          "descriere": "Se anexează confirmarea băncii (lit. a)",
+          "obligatoriu": false,
+          "format": "boolean"
         },
         {
           "camp": "fonograme_nedeclarate",
@@ -915,12 +1245,183 @@
           "format": "boolean"
         }
       ],
-      "validari": [
-        "IBAN valid (mod 97)",
-        "factura fiscala se emite DUPA aprobarea sumei de catre UPFR"
-      ]
+      "liste": {
+        "fonograme": [
+          {
+            "camp": "nr",
+            "sursa": "calc",
+            "sursa_descriere": "calculat de aplicatie",
+            "descriere": "Nr. curent",
+            "obligatoriu": true,
+            "format": "numar"
+          },
+          {
+            "camp": "lista.id_rand",
+            "sursa": "lista",
+            "sursa_descriere": "randul din lista publica OGC",
+            "descriere": "ID / nr. rand in XLSX UPFR",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "lista.titlu",
+            "sursa": "lista",
+            "sursa_descriere": "randul din lista publica OGC",
+            "descriere": "Titlu din lista",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "lista.artist",
+            "sursa": "lista",
+            "sursa_descriere": "randul din lista publica OGC",
+            "descriere": "Artist din lista",
+            "obligatoriu": false,
+            "format": "text"
+          },
+          {
+            "camp": "lista.perioada",
+            "sursa": "lista",
+            "sursa_descriere": "randul din lista publica OGC",
+            "descriere": "Perioada utilizarii",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "catalog.titlu",
+            "sursa": "cat",
+            "sursa_descriere": "catalogul titularului (golden record)",
+            "descriere": "Titlu fonograma",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "catalog.artist",
+            "sursa": "cat",
+            "sursa_descriere": "catalogul titularului (golden record)",
+            "descriere": "Artist",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "catalog.isrc",
+            "sursa": "cat",
+            "sursa_descriere": "catalogul titularului (golden record)",
+            "descriere": "ISRC (obligatoriu in declaratia de repertoriu UPFR)",
+            "obligatoriu": true,
+            "format": "CC-XXX-AA-NNNNN"
+          },
+          {
+            "camp": "catalog.durata",
+            "sursa": "cat",
+            "sursa_descriere": "catalogul titularului (golden record)",
+            "descriere": "Durata",
+            "obligatoriu": true,
+            "format": "hh:mm:ss"
+          },
+          {
+            "camp": "catalog.cota_drept",
+            "sursa": "cat",
+            "sursa_descriere": "catalogul titularului (golden record)",
+            "descriere": "Cota de drept %; coproductiile insumeaza 100",
+            "obligatoriu": true,
+            "format": "numar 0-100"
+          },
+          {
+            "camp": "lista.fisier",
+            "sursa": "lista",
+            "sursa_descriere": "randul din lista publica OGC",
+            "descriere": "Fișierul listei UPFR în care apare rândul",
+            "obligatoriu": true,
+            "format": "text"
+          }
+        ]
+      }
     },
-    "credidam-cerere-verificare.html": {
+    "credidam-0-checklist-dosar.html": {
+      "ogc": "CREDIDAM",
+      "rol": "Uz intern: fiecare punct al Procedurii și documentul care îl acoperă; tabelul participanților (pct. 8).",
+      "temei": "Procedura CREDIDAM privind verificarea prestatiilor artistice neidentificate (in vigoare din 12.09.2018); art. 159 alin. 5 L. 8/1996",
+      "campuri": [
+        {
+          "camp": "artist.nume_legal",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Nume legal artist",
+          "obligatoriu": true,
+          "format": "text"
+        },
+        {
+          "camp": "artist.nume_scena",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Nume de scena",
+          "obligatoriu": false,
+          "format": "text"
+        },
+        {
+          "camp": "artist.cod_membru_credidam",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Cod membru CREDIDAM",
+          "obligatoriu": false,
+          "format": "text"
+        },
+        {
+          "camp": "credidam.fisiere",
+          "sursa": "lista",
+          "sursa_descriere": "randul din lista publica OGC",
+          "descriere": "Nume fisiere XLSX",
+          "obligatoriu": true,
+          "format": "text"
+        },
+        {
+          "camp": "stare",
+          "sursa": "calc",
+          "sursa_descriere": "calculat de aplicatie",
+          "descriere": "Starea fiecărui punct, calculată de aplicație",
+          "obligatoriu": true,
+          "format": "text"
+        }
+      ],
+      "liste": {
+        "participanti": [
+          {
+            "camp": "prestatie",
+            "sursa": "cat",
+            "sursa_descriere": "catalogul titularului (golden record)",
+            "descriere": "Prestația (titlu, ISRC)",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "nume",
+            "sursa": "cat",
+            "sursa_descriere": "catalogul titularului (golden record)",
+            "descriere": "Participant (artiștii din catalog)",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "functie",
+            "sursa": "man",
+            "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
+            "descriere": "Funcția (nomenclator CREDIDAM)",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "a_depus",
+            "sursa": "man",
+            "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
+            "descriere": "A depus la CREDIDAM?",
+            "obligatoriu": false,
+            "format": "text"
+          }
+        ]
+      }
+    },
+    "credidam-2-declaratie-identificare-prestatii.html": {
       "ogc": "CREDIDAM",
       "pentru": "artisti interpreti sau executanti",
       "temei": "Procedura CREDIDAM privind verificarea prestatiilor artistice neidentificate (in vigoare din 12.09.2018); art. 159 alin. 5 L. 8/1996",
@@ -1057,6 +1558,14 @@
           "format": "text"
         }
       ],
+      "validari": [
+        "functie din nomenclatorul CREDIDAM",
+        "nr_total_participanti >= 1",
+        "aceeasi prestatie nu poate fi identificata de doua ori de acelasi artist",
+        "plata se face doar dupa ce toti participantii au depus (pct. 8)",
+        "depune artistul, in original, la registratura"
+      ],
+      "rol": "Declarația pe proprie răspundere de identificare a prestațiilor (pct. 2, 6). Dacă modulul CREDIDAM generează propriul document, acela se depune.",
       "liste": {
         "prestatii": [
           {
@@ -1164,14 +1673,422 @@
             "format": "numar >= 1"
           }
         ]
-      },
-      "validari": [
-        "functie din nomenclatorul CREDIDAM",
-        "nr_total_participanti >= 1",
-        "aceeasi prestatie nu poate fi identificata de doua ori de acelasi artist",
-        "plata se face doar dupa ce toti participantii au depus (pct. 8)",
-        "depune artistul, in original, la registratura"
-      ]
+      }
+    },
+    "credidam-3a-solicitare-producator.html": {
+      "ogc": "CREDIDAM",
+      "rol": "Solicitarea artistului către producător pentru înscrisurile privind participanții și funcțiile (pct. 3).",
+      "temei": "Procedura CREDIDAM privind verificarea prestatiilor artistice neidentificate (in vigoare din 12.09.2018); art. 159 alin. 5 L. 8/1996",
+      "campuri": [
+        {
+          "camp": "artist.nume_legal",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Nume legal artist",
+          "obligatoriu": true,
+          "format": "text"
+        },
+        {
+          "camp": "artist.nume_scena",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Nume de scena",
+          "obligatoriu": false,
+          "format": "text"
+        },
+        {
+          "camp": "artist.cod_membru_credidam",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Cod membru CREDIDAM",
+          "obligatoriu": false,
+          "format": "text"
+        },
+        {
+          "camp": "artist.telefon",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Telefon",
+          "obligatoriu": true,
+          "format": "text"
+        },
+        {
+          "camp": "artist.email",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "E-mail",
+          "obligatoriu": true,
+          "format": "email"
+        },
+        {
+          "camp": "data_cererii",
+          "sursa": "calc",
+          "sursa_descriere": "calculat de aplicatie",
+          "descriere": "Data generarii cererii",
+          "obligatoriu": true,
+          "format": "ZZ.LL.AAAA"
+        },
+        {
+          "camp": "producator.nume",
+          "sursa": "cat",
+          "sursa_descriere": "catalogul titularului (golden record)",
+          "descriere": "Producătorul (labelul din catalog)",
+          "obligatoriu": true,
+          "format": "text"
+        },
+        {
+          "camp": "producator.adresa",
+          "sursa": "cat",
+          "sursa_descriere": "catalogul titularului (golden record)",
+          "descriere": "Sediul producătorului (din profilul labelului în aplicație)",
+          "obligatoriu": true,
+          "format": "text"
+        },
+        {
+          "camp": "producator.email",
+          "sursa": "cat",
+          "sursa_descriere": "catalogul titularului (golden record)",
+          "descriere": "E-mailul producătorului (din profilul labelului)",
+          "obligatoriu": false,
+          "format": "text"
+        }
+      ],
+      "liste": {
+        "prestatii": [
+          {
+            "camp": "nr",
+            "sursa": "calc",
+            "sursa_descriere": "calculat de aplicatie",
+            "descriere": "Nr.",
+            "obligatoriu": true,
+            "format": "numar"
+          },
+          {
+            "camp": "catalog.titlu",
+            "sursa": "cat",
+            "sursa_descriere": "catalogul titularului (golden record)",
+            "descriere": "Titlu fonogramă",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "catalog.isrc",
+            "sursa": "cat",
+            "sursa_descriere": "catalogul titularului (golden record)",
+            "descriere": "ISRC",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "catalog.an_fixare",
+            "sursa": "cat",
+            "sursa_descriere": "catalogul titularului (golden record)",
+            "descriere": "Anul fixării (anul lansării din catalog)",
+            "obligatoriu": false,
+            "format": "AAAA"
+          },
+          {
+            "camp": "lista.sursa",
+            "sursa": "lista",
+            "sursa_descriere": "randul din lista publica OGC",
+            "descriere": "Lista CREDIDAM (Radio/TV)",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "lista.perioada",
+            "sursa": "lista",
+            "sursa_descriere": "randul din lista publica OGC",
+            "descriere": "Perioada listei",
+            "obligatoriu": false,
+            "format": "text"
+          }
+        ]
+      }
+    },
+    "credidam-3b-atestare-producator.html": {
+      "ogc": "CREDIDAM",
+      "rol": "Atestarea producătorului: participanții la fixare și funcția fiecăruia (pct. 3). Precompletată din catalog, verificată și semnată de producător. Model propriu (CREDIDAM nu publică model).",
+      "temei": "Procedura CREDIDAM privind verificarea prestatiilor artistice neidentificate (in vigoare din 12.09.2018); art. 159 alin. 5 L. 8/1996",
+      "campuri": [
+        {
+          "camp": "producator.nume",
+          "sursa": "cat",
+          "sursa_descriere": "catalogul titularului (golden record)",
+          "descriere": "Producătorul (labelul din catalog)",
+          "obligatoriu": true,
+          "format": "text"
+        },
+        {
+          "camp": "producator.adresa",
+          "sursa": "cat",
+          "sursa_descriere": "catalogul titularului (golden record)",
+          "descriere": "Sediul producătorului (din profilul labelului în aplicație)",
+          "obligatoriu": true,
+          "format": "text"
+        },
+        {
+          "camp": "producator.cui",
+          "sursa": "cat",
+          "sursa_descriere": "catalogul titularului (golden record)",
+          "descriere": "CUI producător (din profilul labelului)",
+          "obligatoriu": false,
+          "format": "text"
+        },
+        {
+          "camp": "producator.reprezentant",
+          "sursa": "cat",
+          "sursa_descriere": "catalogul titularului (golden record)",
+          "descriere": "Reprezentantul producătorului (din profilul labelului)",
+          "obligatoriu": true,
+          "format": "text"
+        },
+        {
+          "camp": "producator.referinte_documente",
+          "sursa": "man",
+          "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
+          "descriere": "Unde sunt contractele / fișele de înregistrare în arhiva producătorului",
+          "obligatoriu": false,
+          "format": "text"
+        },
+        {
+          "camp": "data_atestare",
+          "sursa": "man",
+          "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
+          "descriere": "Data atestării",
+          "obligatoriu": true,
+          "format": "ZZ.LL.AAAA"
+        }
+      ],
+      "liste": {
+        "prestatii": [
+          {
+            "camp": "nr",
+            "sursa": "calc",
+            "sursa_descriere": "calculat de aplicatie",
+            "descriere": "Nr.",
+            "obligatoriu": true,
+            "format": "numar"
+          },
+          {
+            "camp": "catalog.titlu",
+            "sursa": "cat",
+            "sursa_descriere": "catalogul titularului (golden record)",
+            "descriere": "Titlu fonogramă",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "catalog.isrc",
+            "sursa": "cat",
+            "sursa_descriere": "catalogul titularului (golden record)",
+            "descriere": "ISRC",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "catalog.an_fixare",
+            "sursa": "cat",
+            "sursa_descriere": "catalogul titularului (golden record)",
+            "descriere": "Anul fixării (anul lansării din catalog)",
+            "obligatoriu": false,
+            "format": "AAAA"
+          },
+          {
+            "camp": "nr_total_participanti",
+            "sursa": "man",
+            "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
+            "descriere": "Număr total de participanți",
+            "obligatoriu": true,
+            "format": "numar"
+          }
+        ],
+        "prestatii.participanti": [
+          {
+            "camp": "nr",
+            "sursa": "calc",
+            "sursa_descriere": "calculat de aplicatie",
+            "descriere": "Nr.",
+            "obligatoriu": true,
+            "format": "numar"
+          },
+          {
+            "camp": "nume",
+            "sursa": "cat",
+            "sursa_descriere": "catalogul titularului (golden record)",
+            "descriere": "Artist (principal / feat. din catalog; restul de adăugat)",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "functie",
+            "sursa": "man",
+            "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
+            "descriere": "Funcția (nomenclator CREDIDAM)",
+            "obligatoriu": true,
+            "format": "text"
+          }
+        ]
+      }
+    },
+    "credidam-5-opis-depunere.html": {
+      "ogc": "CREDIDAM",
+      "rol": "Opisul documentelor depuse în original la registratură și conținutul CD-ului (pct. 5).",
+      "temei": "Procedura CREDIDAM privind verificarea prestatiilor artistice neidentificate (in vigoare din 12.09.2018); art. 159 alin. 5 L. 8/1996",
+      "campuri": [
+        {
+          "camp": "artist.nume_legal",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Nume legal artist",
+          "obligatoriu": true,
+          "format": "text"
+        },
+        {
+          "camp": "artist.nume_scena",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Nume de scena",
+          "obligatoriu": false,
+          "format": "text"
+        },
+        {
+          "camp": "artist.cod_membru_credidam",
+          "sursa": "cont",
+          "sursa_descriere": "profil titular in aplicatie (cont label/artist)",
+          "descriere": "Cod membru CREDIDAM",
+          "obligatoriu": false,
+          "format": "text"
+        },
+        {
+          "camp": "prestatii_count",
+          "sursa": "calc",
+          "sursa_descriere": "calculat de aplicatie",
+          "descriere": "Număr de prestații",
+          "obligatoriu": true,
+          "format": "numar"
+        },
+        {
+          "camp": "nr_file_declaratie",
+          "sursa": "man",
+          "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
+          "descriere": "Nr. file ale declarației",
+          "obligatoriu": false,
+          "format": "text"
+        },
+        {
+          "camp": "data_depunere",
+          "sursa": "man",
+          "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
+          "descriere": "Data depunerii",
+          "obligatoriu": true,
+          "format": "ZZ.LL.AAAA"
+        }
+      ],
+      "liste": {
+        "contracte": [
+          {
+            "camp": "nr",
+            "sursa": "man",
+            "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
+            "descriere": "Nr.",
+            "obligatoriu": false,
+            "format": "text"
+          },
+          {
+            "camp": "descriere",
+            "sursa": "man",
+            "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
+            "descriere": "Contract",
+            "obligatoriu": false,
+            "format": "text"
+          },
+          {
+            "camp": "prestatii_acoperite",
+            "sursa": "man",
+            "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
+            "descriere": "Prestațiile atestate",
+            "obligatoriu": false,
+            "format": "text"
+          },
+          {
+            "camp": "file",
+            "sursa": "man",
+            "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
+            "descriere": "Nr. file",
+            "obligatoriu": false,
+            "format": "text"
+          }
+        ],
+        "atestari": [
+          {
+            "camp": "nr",
+            "sursa": "calc",
+            "sursa_descriere": "calculat de aplicatie",
+            "descriere": "Nr.",
+            "obligatoriu": true,
+            "format": "numar"
+          },
+          {
+            "camp": "producator",
+            "sursa": "cat",
+            "sursa_descriere": "catalogul titularului (golden record)",
+            "descriere": "Producătorul",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "file",
+            "sursa": "man",
+            "sursa_descriere": "introdus/confirmat manual de titular (date sensibile, nu se trimit la AI)",
+            "descriere": "Nr. file",
+            "obligatoriu": false,
+            "format": "text"
+          }
+        ],
+        "piste_cd": [
+          {
+            "camp": "pista",
+            "sursa": "calc",
+            "sursa_descriere": "calculat de aplicatie",
+            "descriere": "Pistă",
+            "obligatoriu": true,
+            "format": "numar"
+          },
+          {
+            "camp": "titlu",
+            "sursa": "cat",
+            "sursa_descriere": "catalogul titularului (golden record)",
+            "descriere": "Titlu fonogramă",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "isrc",
+            "sursa": "cat",
+            "sursa_descriere": "catalogul titularului (golden record)",
+            "descriere": "ISRC",
+            "obligatoriu": true,
+            "format": "text"
+          },
+          {
+            "camp": "durata",
+            "sursa": "cat",
+            "sursa_descriere": "catalogul titularului (golden record)",
+            "descriere": "Durată",
+            "obligatoriu": false,
+            "format": "mm:ss"
+          },
+          {
+            "camp": "lista_ref",
+            "sursa": "lista",
+            "sursa_descriere": "randul din lista publica OGC",
+            "descriere": "Rândul din lista CREDIDAM",
+            "obligatoriu": true,
+            "format": "text"
+          }
+        ]
+      }
     }
   }
 }

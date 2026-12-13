@@ -169,15 +169,23 @@ function ClaimCard({ c, onChange }: { c: Claim; onChange: () => void }) {
   );
 }
 
-/** Numele documentului din numele template-ului: „upfr-declaratie-proprie-raspundere.html” → „declarație pe proprie răspundere”. */
+/** Numele documentului din numele template-ului: „upfr-c-declaratie-proprie-raspundere.html” → „c) declarație pe proprie răspundere”. */
 const DOC_NAME: Record<string, string> = {
   "ucmr-ada-1-pregatire-declaratie-identificare.html": "fișă de pregătire (identificare)",
   "ucmr-ada-2-declaratia-operei-2025.pdf": "Declarația operei (formular oficial)",
   "ucmr-ada-3-verso-extras-partitura.html": "verso: extras din partitură",
   "ucmr-ada-4-fisa-continut-suport-audio.html": "fișa suportului audio",
-  "upfr-cerere-repartitie.html": "cerere de repartiție",
-  "upfr-declaratie-proprie-raspundere.html": "declarație pe proprie răspundere",
-  "credidam-cerere-verificare.html": "declarație de verificare",
+  "upfr-0-checklist-dosar.html": "checklist dosar (3.2.9)",
+  "upfr-a-actualizare-date.html": "a) date bancare și de contact",
+  "upfr-b-date-factura.html": "b) date pentru factură",
+  "upfr-c-declaratie-proprie-raspundere.html": "c) declarație pe proprie răspundere",
+  "upfr-d-declaratie-comuna-coproducatori.html": "d) declarație comună a coproducătorilor",
+  "upfr-e-cerere-repartitie.html": "e) cerere de repartiție",
+  "credidam-0-checklist-dosar.html": "checklist dosar (Procedură)",
+  "credidam-2-declaratie-identificare-prestatii.html": "declarație de identificare a prestațiilor",
+  "credidam-3a-solicitare-producator.html": "solicitare către producător",
+  "credidam-3b-atestare-producator.html": "atestarea producătorului",
+  "credidam-5-opis-depunere.html": "opis de depunere",
 };
 
 /**

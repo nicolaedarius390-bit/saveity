@@ -28,9 +28,38 @@ export const TEMPLATES_BY_OGC: Record<string, string[]> = {
     "ucmr-ada-3-verso-extras-partitura.html",
     "ucmr-ada-4-fisa-continut-suport-audio.html",
   ],
-  UPFR: ["upfr-cerere-repartitie.html", "upfr-declaratie-proprie-raspundere.html"],
-  CREDIDAM: ["credidam-cerere-verificare.html"],
+  // UPFR: literele din Politica de repartiție 2026, pct. 3.2.9 (a și d doar când e cazul, vezi templatesFor)
+  UPFR: [
+    "upfr-0-checklist-dosar.html",
+    "upfr-a-actualizare-date.html",
+    "upfr-b-date-factura.html",
+    "upfr-c-declaratie-proprie-raspundere.html",
+    "upfr-d-declaratie-comuna-coproducatori.html",
+    "upfr-e-cerere-repartitie.html",
+  ],
+  // CREDIDAM: punctele din Procedura privind verificarea prestațiilor artistice neidentificate (12.09.2018)
+  CREDIDAM: [
+    "credidam-0-checklist-dosar.html",
+    "credidam-2-declaratie-identificare-prestatii.html",
+    "credidam-3a-solicitare-producator.html",
+    "credidam-3b-atestare-producator.html",
+    "credidam-5-opis-depunere.html",
+  ],
 };
+
+/** Documentele care intră efectiv în dosarul cererii: unele se depun doar când e cazul. */
+const ONLY_IF: Record<string, string> = {
+  // pct. 3.2.9 a): doar dacă datele bancare s-au schimbat sau UPFR nu are confirmarea băncii
+  "upfr-a-actualizare-date.html": "confirmare_bancara_noua",
+  // pct. 3.2.9 d): doar pentru fonogramele în coproducție
+  "upfr-d-declaratie-comuna-coproducatori.html": "are_coproductii",
+};
+export function templatesFor(claim: Claim): string[] {
+  const all = TEMPLATES_BY_OGC[claim.ogc] ?? [];
+  if (!all.some((t) => ONLY_IF[t])) return all;
+  const view = fullView(claim);
+  return all.filter((t) => !ONLY_IF[t] || view[ONLY_IF[t]] === true);
+}
 
 /** Documentele HTML (cu previzualizare); restul sunt formulare PDF oficiale completate direct. */
 export const isHtml = (t: string) => t.endsWith(".html");
@@ -204,7 +233,7 @@ export function claimView(claim: Claim, now = new Date()): Record<string, unknow
   if (claim.ogc === "UPFR") {
     v.fonograme = uses.map((u, i) => ({
       nr: i + 1,
-      lista: listCells(u.row),
+      lista: { ...listCells(u.row), fisier: u.source && fileName(u.source) },
       catalog: {
         titlu: u.track.title + (u.track.version ? ` (${u.track.version})` : ""),
         artist: [...u.track.artists, ...u.track.featured].join(", "),
@@ -217,10 +246,23 @@ export function claimView(claim: Claim, now = new Date()): Record<string, unknow
     const copro = tracks.filter((t) => t.producerShare < 100);
     v.coproductii = copro.map((t) => ({ isrc: t.isrc, cota: 100 - t.producerShare }));
     v.are_coproductii = copro.length > 0;
+    // declarația comună (lit. d): titularul (rândul 1, completat din profil în fullView) și celălalt coproducător, pe care
+    // catalogul nu-l numește: rândul lui rămâne de completat. Cotele pe fiecare fonogramă dau 100%.
+    const blankCopro = { nume: undefined, cui: undefined, nr_reg_com: undefined, sediu: undefined, adresa_corespondenta: undefined, nr_contract_mandat_upfr: undefined, reprezentant_legal: undefined };
+    v.coproducatori = copro.length ? [{ nr: 1, ...blankCopro }, { nr: 2, ...blankCopro }] : [];
+    const coproRows = uses.filter((u) => u.track.producerShare < 100);
+    v.fonograme_coproductie = coproRows.flatMap((u) => {
+      const base = { lista: { id_rand: listCells(u.row).id_rand, titlu: u.row.rawTitle }, catalog: { titlu: u.track.title, isrc: u.track.isrc } };
+      return [
+        { ...base, coproducator: undefined, cota: u.track.producerShare, titular: true },
+        { ...base, coproducator: undefined, cota: 100 - u.track.producerShare },
+      ];
+    }).map((r, i) => ({ nr: i + 1, ...r }));
     v.fonograme_count = tracks.length;
     v.fonograme_nedeclarate = false;
     v.are_jingle_spot = false;
     setPath(v, "upfr.perioada_lista", uniq([src?.period, ...uses.map((u) => u.row.period)]).join(", ") || undefined);
+    setPath(v, "upfr.perioade", get(v, "upfr.perioada_lista"));
     setPath(v, "upfr.data_publicare_lista", roDate(src?.publishedAt));
     setPath(v, "upfr.url_sursa", src?.url);
     setPath(v, "upfr.nume_fisier", src && fileName(src));
@@ -228,12 +270,35 @@ export function claimView(claim: Claim, now = new Date()): Record<string, unknow
   }
 
   if (claim.ogc === "CREDIDAM") {
+    // artiștii din catalog (principali + feat.) sunt participanții cunoscuți; funcția și numărul total le confirmă
+    // artistul și producătorul (pct. 2-3 din Procedură), deci rămân de completat
+    const people = (t: Track) => uniq([...t.artists, ...t.featured]);
+    const catalog = (t: Track) => ({ titlu: t.title + (t.version ? ` (${t.version})` : ""), isrc: t.isrc, producator: t.label, an_fixare: t.releaseYear });
     v.prestatii = uses.map((u, i) => ({
       nr: i + 1,
       lista: listCells(u.row),
-      catalog: { titlu: u.track.title, isrc: u.track.isrc, producator: u.track.label },
+      catalog: catalog(u.track),
+      functie: undefined,
+      nr_total_participanti: undefined,
+      participanti: people(u.track).map((nume, j) => ({ nr: j + 1, nume, functie: undefined })),
     }));
+    v.prestatii_count = uses.length;
     setPath(v, "artist.nume_scena", claim.holder);
+    v.alti_participanti = uniq(tracks.flatMap(people).filter((p) => p !== claim.holder)).join(", ") || undefined;
+    v.participanti = tracks.flatMap((t) =>
+      people(t).map((nume) => ({ prestatie: `${t.title} (${t.isrc})`, nume, functie: undefined, a_depus: nume === claim.holder ? "da (această cerere)" : undefined })),
+    );
+    v.piste_cd = uses.map((u, i) => ({
+      pista: i + 1,
+      titlu: catalog(u.track).titlu,
+      isrc: u.track.isrc,
+      durata: mmss(u.track.durationSec),
+      lista_ref: `${listCells(u.row).sursa}${u.row.period ? ` ${u.row.period}` : ""}, rândul ${u.row.location.row}`,
+    }));
+    const labels = uniq(tracks.map((t) => t.label));
+    setPath(v, "producator.nume", labels.join(", ") || undefined);
+    v.atestari = labels.map((producator, i) => ({ nr: i + 2, producator, file: undefined }));
+    v.contracte = [];
     const sources = uniq(uses.map((u) => u.source));
     setPath(v, "credidam.liste_consultate", uniq(uses.map((u) => `${listCells(u.row).sursa}${u.row.period ? ` ${u.row.period}` : ""}`)).join(", "));
     setPath(v, "credidam.url_sursa", uniq(sources.map((d) => d.url)).join(", ") || undefined);
@@ -245,7 +310,53 @@ export function claimView(claim: Claim, now = new Date()): Record<string, unknow
 /** Vederea completă: câmpurile din cod, peste care vine profilul titularului (ce a completat el în aplicație). */
 export function fullView(claim: Claim, now = new Date()): Record<string, unknown> {
   const v = claimView(claim, now);
-  for (const [k, val] of Object.entries(loadProfiles()[claim.holder] ?? {})) setPath(v, k, val);
+  const profiles = loadProfiles();
+  for (const [k, val] of Object.entries(profiles[claim.holder] ?? {})) setPath(v, k, val);
+  const p = (k: string) => get(v, k) as string | undefined;
+
+  if (claim.ogc === "UPFR") {
+    // rândul titularului din declarația comună, din profilul lui
+    const [own] = (v.coproducatori ?? []) as Record<string, unknown>[];
+    if (own) {
+      Object.assign(own, {
+        nume: p("titular.nume"), cui: p("titular.cui"), nr_reg_com: p("titular.nr_reg_com"), sediu: p("titular.adresa"),
+        adresa_corespondenta: p("titular.adresa_corespondenta") ?? p("titular.adresa"),
+        nr_contract_mandat_upfr: p("titular.nr_contract_mandat_upfr"), reprezentant_legal: p("reprezentant.nume"),
+      });
+    }
+    for (const r of (v.fonograme_coproductie ?? []) as Record<string, unknown>[]) if (r.titular) r.coproducator = p("titular.nume");
+    // checklist pct. 3.2.9: starea fiecărei litere, din ce știe aplicația
+    v.stare = {
+      a: v.confirmare_bancara_noua === true ? "comunicare pregătită; confirmarea o emite banca" : "doar dacă datele bancare s-au schimbat",
+      b: "după înștiințarea UPFR (factura = valoarea înștiințată)",
+      c: "pregătită, de semnat",
+      d: v.are_coproductii ? "pregătită, de semnat de toți coproducătorii" : "nu e cazul",
+      e: "pregătită, de semnat",
+      f: v.are_jingle_spot === true ? "de pregătit cu documentele producătorului" : "nu e cazul",
+    };
+  }
+
+  if (claim.ogc === "CREDIDAM") {
+    // datele producătorului din profilul labelului, dacă labelul și-a completat profilul în aplicație
+    const label = p("producator.nume");
+    const lp = (label && profiles[label]) || {};
+    const lv = (k: string) => (typeof lp[k] === "string" ? (lp[k] as string) : undefined);
+    setPath(v, "producator.adresa", lv("titular.adresa"));
+    setPath(v, "producator.cui", lv("titular.cui"));
+    setPath(v, "producator.email", lv("titular.email"));
+    setPath(v, "producator.reprezentant", lv("reprezentant.nume"));
+    const multi = ((v.participanti ?? []) as unknown[]).length > 1;
+    v.stare = {
+      p1: "făcut: listele citite și potrivite",
+      p2: "de confirmat funcția și nr. de participanți",
+      p3: "de cerut producătorului (3a → 3b)",
+      p4: "de consultat ghidul CREDIDAM",
+      p5: "la depunere, personal, în original",
+      p6: "inclus în declarație",
+      p8: multi ? "de verificat: depun toți participanții" : "un singur participant",
+      p9: "de verificat declarația de repertoriu",
+    };
+  }
   return v;
 }
 
@@ -287,12 +398,15 @@ function get(obj: unknown, key: string): unknown {
 
 /** Pentru ecranul Cereri: câmpurile „cont” de completat în profil și ce lipsește încă din cele obligatorii. */
 export function claimDocs(claim: Claim): ClaimDocs {
-  const templates = TEMPLATES_BY_OGC[claim.ogc] ?? [];
+  // câmpurile se cer pentru toate documentele OGC-ului (și cele „doar când e cazul”, ca bifa să poată fi pusă);
+  // ce lipsește se numără doar în documentele care intră în dosar
+  const all = TEMPLATES_BY_OGC[claim.ogc] ?? [];
+  const templates = templatesFor(claim);
   const view = fullView(claim);
   const profile = loadProfiles()[claim.holder] ?? {};
   const fields = new Map<string, ClaimDocField>();
   const missing = new Set<string>();
-  for (const t of templates) {
+  for (const t of all) {
     for (const f of specs()[t]?.campuri ?? []) {
       const value = get(view, f.camp) as string | boolean | number | undefined;
       if (f.sursa === "cont" && !f.date_sensibile && !fields.has(f.camp)) {
@@ -300,7 +414,7 @@ export function claimDocs(claim: Claim): ClaimDocs {
         const start = profile[f.camp] ?? (typeof value === "string" || typeof value === "boolean" ? value : undefined);
         fields.set(f.camp, { camp: f.camp, descriere: f.descriere, format: f.format, obligatoriu: !!f.obligatoriu, value: start });
       }
-      if (f.obligatoriu && f.format !== "boolean" && (value == null || value === "")) missing.add(f.descriere);
+      if (templates.includes(t) && f.obligatoriu && f.format !== "boolean" && (value == null || value === "")) missing.add(f.descriere);
     }
   }
   if (templates.includes(DECLARATIE_FILE)) {
@@ -389,7 +503,7 @@ export async function htmlToPdf(html: string): Promise<Uint8Array> {
  * UCMR-ADA: după fiecare Declarație a operei vine verso-ul ei (extrasul din partitură), gata de tipărit față-verso.
  */
 export async function templatePdf(claim: Claim): Promise<Uint8Array> {
-  const templates = TEMPLATES_BY_OGC[claim.ogc] ?? [];
+  const templates = templatesFor(claim);
   const docs = new Map<string, PDFDocument>();
   await Promise.all(
     templates.map(async (t) => {

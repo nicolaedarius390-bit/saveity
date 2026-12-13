@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><title>UPFR c - declaratie pe proprie raspundere</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm; }
+  body { font-family: "Times New Roman", Georgia, serif; font-size: 11.5pt; color: #111; line-height: 1.45; max-width: 180mm; margin: 0 auto; }
+  h1 { font-size: 14pt; text-align: center; text-transform: uppercase; margin: 18px 0 4px; }
+  h2 { font-size: 12pt; margin: 22px 0 6px; }
+  .sub { text-align: center; font-size: 10.5pt; margin-bottom: 18px; }
+  .dest { margin: 0 0 16px; }
+  .ph { background: #fff6c2; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 8px 0; table-layout: fixed; overflow-wrap: anywhere; }
+  th, td { border: 1px solid #444; padding: 3px 5px; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  .sign { margin-top: 28px; display: flex; justify-content: space-between; }
+  .sign div { width: 45%; }
+  .note { font-size: 9pt; color: #444; border-top: 1px solid #999; margin-top: 24px; padding-top: 6px; }
+  .pb { page-break-before: always; }
+  ul.check { list-style: none; padding-left: 0; } ul.check li::before { content: "\2610  "; }
+</style>
+</head><body>
+<!--
+  UPFR - Doc. c): Declaratie pe proprie raspundere privind fonogramele revendicate din listele "in curs de identificare"
+  Temei: Politica Generala de Repartitie UPFR 2026 (05.02.2026), pct. 3.2.9 lit. c) si pct. 3.3.4. UPFR nu publica formular-tip.
+  Pentru coproductii se foloseste declaratia COMUNA (pct. 3.2.9 lit. d): upfr-d-declaratie-comuna-coproducatori.html. Sintaxa: Mustache.
+-->
+<p class="dest">Către: <b>Uniunea Producătorilor de Fonograme din România – Asociația pentru Drepturi Conexe (UPFR)</b><br>Bd. Dimitrie Pompeiu nr. 6E, Et. 11, Sector 2, București, CP 020337 · office@upfr.ro</p>
+<h1>Declarație pe proprie răspundere</h1>
+<div class="sub">cu privire la fonogramele pentru care UPFR nu a putut determina titularul de drepturi și pe care producătorul le revendică<br>(Politica Generală de Repartiție UPFR, pct. 3.2.9 lit. c)</div>
+<p>Subscrisa <span class="ph">{{titular.nume}}</span>, cu sediul în <span class="ph">{{titular.adresa}}</span>, CUI <span class="ph">{{titular.cui}}</span>, nr. Registrul Comerțului <span class="ph">{{titular.nr_reg_com}}</span>, membru UPFR în baza contractului de mandat nr. <span class="ph">{{titular.nr_contract_mandat_upfr}}</span> din <span class="ph">{{titular.data_contract_mandat_upfr}}</span>, reprezentată legal prin <span class="ph">{{reprezentant.nume}}</span>, în calitate de <span class="ph">{{reprezentant.functie}}</span>,</p>
+<p>declar pe propria răspundere, sub sancțiunea art. 326 din Codul penal privind falsul în declarații, că sunt producătorul / titularul drepturilor conexe pentru teritoriul României asupra fonogramelor de mai jos, care figurează în listele UPFR de fonograme în curs de identificare și pentru care UPFR nu a putut determina titularul de drepturi, și că le revendic în cotele indicate:</p>
+<table>
+  <tr><th>Nr.</th><th>Lista UPFR (perioadă, fișier)</th><th>Rând / ID în listă</th><th>Titlu (cum apare în listă)</th><th>Artist (listă)</th><th>Titlu fonogramă (catalog)</th><th>Artist (catalog)</th><th>ISRC</th><th>Durată</th><th>Cotă drept %</th></tr>
+  {{#fonograme}}
+  <tr><td>{{nr}}</td><td>{{lista.perioada}} {{lista.fisier}}</td><td>{{lista.id_rand}}</td><td>{{lista.titlu}}</td><td>{{lista.artist}}</td><td>{{catalog.titlu}}</td><td>{{catalog.artist}}</td><td>{{catalog.isrc}}</td><td>{{catalog.durata}}</td><td>{{catalog.cota_drept}}</td></tr>
+  {{/fonograme}}
+</table>
+<p>{{#fonograme_nedeclarate}}Fonogramele de mai sus sunt altele decât cele declarate inițial în repertoriul depus la UPFR; depun odată cu prezenta declarația de repertoriu actualizată. {{/fonograme_nedeclarate}}Dețin documentele care atestă drepturile conexe asupra acestor fonograme și le pun la dispoziția UPFR la cerere.</p>
+<div class="sign"><div>Data: <span class="ph">{{data_cererii}}</span></div><div><span class="ph">{{titular.nume}}</span><br>prin <span class="ph">{{reprezentant.nume}}</span><br>Semnătura și ștampila: ____________________</div></div>
+<div class="note">Pregătit de Saveity pe baza listelor publice UPFR ({{upfr.url_sursa}}, descărcate la {{data_descarcare_lista}}). Nu este un formular oficial UPFR.</div>
+</body></html>

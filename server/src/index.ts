@@ -4,7 +4,7 @@ import { Hono } from "hono";
 import { exportCatalogCsv, importCatalogCsv, mergeCatalog } from "./catalog.js";
 import { claimCsv, claimPdf, createClaims } from "./claims.js";
 import { runScan, runUpload, scan, type UploadMeta } from "./pipeline.js";
-import { claimDocs, claimHtml, isHtml, loadProfiles, NoChrome, saveProfile, templatePdf, TEMPLATES_BY_OGC } from "./requests.js";
+import { claimDocs, claimHtml, isHtml, loadProfiles, NoChrome, saveProfile, templatePdf, templatesFor, TEMPLATES_BY_OGC } from "./requests.js";
 import { buildReplay, docFile } from "./replay.js";
 import { coveringPriorClaim, parsePriorClaim, priorClaimsFor } from "./priorClaims.js";
 import { fold } from "./normalize.js";
@@ -139,7 +139,7 @@ app.get("/claims/:id/pdf", async (c) => {
       bytes = await templatePdf(cl);
     } catch (e) {
       if (!(e instanceof NoChrome)) throw e;
-      const html = TEMPLATES_BY_OGC[cl.ogc].filter(isHtml).map((t) => claimHtml(cl, t)).join('<div style="page-break-before:always"></div>');
+      const html = templatesFor(cl).filter(isHtml).map((t) => claimHtml(cl, t)).join('<div style="page-break-before:always"></div>');
       return c.html(html.replace("</body>", "<script>print()</script></body>"));
     }
   } else bytes = await claimPdf(cl);
