@@ -26,9 +26,13 @@ estimează suma, arată câte zile mai sunt și scrie cererea.**
 
 ## Crawlerul live
 
+<p align="center">
+  <img src="docs/img/crawler-live.gif" alt="Crawlerul Saveity citește listele UPFR, CREDIDAM, GVL și UCMR-ADA și găsește piesele din catalog" width="100%">
+</p>
 
-
-> 🎬 *Video în curând: păianjenul parcurge site-urile UPFR, CREDIDAM și UCMR-ADA, descarcă listele și le citește în timp real.*
+Păianjenul parcurge listele una după alta (filele de sus), citește fiecare rând și îl leagă de piesa din catalog (stânga).
+Potrivirile sigure intră la **Auto**, cele nesigure la **La confirmare**, fiecare cu suma estimată.
+[Video MP4](docs/video/crawler-live.mp4)
 
 ## Cum funcționează
 
