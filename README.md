@@ -26,11 +26,7 @@ estimează suma, arată câte zile mai sunt și scrie cererea.**
 
 ## Crawlerul live
 
-<!--
-  Aici vine video-ul cu crawlerul live.
-  Pe GitHub: Edit README → trage fișierul .mp4 (max. 10 MB) în locul acestui comentariu.
-  GitHub îl încarcă și pune un link https://github.com/user-attachments/assets/... care se redă direct în pagină.
--->
+
 
 > 🎬 *Video în curând: păianjenul parcurge site-urile UPFR, CREDIDAM și UCMR-ADA, descarcă listele și le citește în timp real.*
 
