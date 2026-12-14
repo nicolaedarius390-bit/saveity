@@ -1,3 +1,4 @@
+import { demoMode } from "../config.js";
 import { all, one, run, tx } from "../db.js";
 import { forgetOrg } from "../store.js";
 import type { AccountUser, AuditEntry, InviteInfo, Me, OrgDetails, OrgInvite, OrgMember, OrgMembership, Role, SessionInfo } from "../types.js";
@@ -184,7 +185,7 @@ export function sessionFromToken(token: string | undefined): AuthContext | undef
 }
 
 export function me(ctx: AuthContext): Me {
-  return { user: ctx.user, org: ctx.org, orgs: membershipsOf(ctx.user.id) };
+  return { user: ctx.user, org: ctx.org, orgs: membershipsOf(ctx.user.id), demo: demoMode() };
 }
 
 export function logout(sessionId: string) {

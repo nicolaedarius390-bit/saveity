@@ -100,7 +100,8 @@ npm run dev               # API pe :3001, worker-ul, interfața pe http://localh
 ```
 
 Deschide http://localhost:5173, creează un cont (**Creează unul**) și organizația ta, apoi importă catalogul și apasă
-**Scanează** pe Panou (sau **Resetează la demo**). Emailurile (confirmare, parolă uitată, invitații) nu pleacă încă
+**Scanează** pe Panou. Pentru demo (listele din `data/lists`, bifele „mini demo” / „demo principal” și
+**Resetează la demo**) pune `DEMO_MODE=1` în `.env`. Emailurile (confirmare, parolă uitată, invitații) nu pleacă încă
 nicăieri: le găsești în `data/outbox/` și în consola serverului, cu linkul de deschis.
 
 ### Scanările rulează în worker

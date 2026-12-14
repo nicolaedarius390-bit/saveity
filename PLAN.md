@@ -415,6 +415,10 @@ timp în care nu răspundea nimănui.
   rândurile, web-ul catalogul, cererile și deciziile pe potriviri. O potrivire confirmată în timpul scanării nu se pierde.
 - **Păianjenul**: tabelele PDF citite se păstrează pe disc (`data/cache/tables/`); worker-ul le pregătește după scanare,
   web-ul doar le citește.
+- **Modul demo** (`DEMO_MODE=1`, `server/src/config.ts`): doar atunci apar pe Panou „mini demo”, „demo principal” și
+  „Resetează la demo”, iar „Scanează” citește și listele locale din `data/lists` (inclusiv SIMULAT). Implicit (conturile
+  reale), „Scanează” citește doar listele publice de pe crawl și cele încărcate de organizație.
+- **Jurnalul worker-ului** scrie numele organizației și rezultatul: `[worker] gata scan#3 (Label Demo): 2 liste citite, 11 potriviri noi (2 de confirmat)`.
 
 Verificat: în timpul scanării mini (o listă de 25 MB, ~15 s de citire în worker), `GET /api/auth/me` a răspuns în ~1 ms.
 Teste: 7 în `server/test/jobs.test.ts`.
@@ -612,6 +616,8 @@ numi scurt: „F2.B” = al doilea pas din F2. Un pas nou se adaugă la final, c
 - [x] **C.** `POST /scan` și `POST /lists/upload` pun în coadă; Panoul arată „În coadă…” și urmărește scanările din alt tab (14 dec)
 - [x] **D.** Crawl zilnic: listele descărcate o dată pentru toți (`public_lists`), apoi o scanare pe organizație (14 dec)
 - [x] **E.** Salvările web + worker se îmbină (`org_state.version`, `mergeStates`); tabelele păianjenului pe disc (14 dec)
+- [x] **H.** Modul demo (`DEMO_MODE=1`): fără el, „Scanează” nu mai citește listele locale de demo, iar uneltele de demo nu apar (14 dec)
+- [x] **I.** Jurnalul worker-ului cu numele organizației și rezumatul (liste citite, potriviri noi) (14 dec)
 - [ ] **F.** Crawl-ul zilnic rulat live pe site-urile OGC cu worker-ul
 - [ ] **G.** Worker-ul ca serviciu separat în producție, cu repornire automată
 

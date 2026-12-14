@@ -8,7 +8,7 @@ process.env.AI_OFFLINE = "1";
 const { app } = await import("../src/index.js");
 const { run } = await import("../src/db.js");
 const jobs = await import("../src/jobs.js");
-const { runJob, scheduleDaily } = await import("../src/worker.js");
+const { runJob, scheduleDaily, summary } = await import("../src/worker.js");
 const { DATA_DIR, getState, mergeStates, saveState, withOrg } = await import("../src/store.js");
 
 const PASSWORD = "parola-buna-123";
@@ -184,4 +184,39 @@ test("lucrare eșuată: Panoul vede eroarea", async () => {
   const st = (await call("GET", "/scan")).json;
   assert.equal(st.running, false);
   assert.match(st.events.at(-1).message, /nu mai există/);
+});
+
+test("fără modul demo: „Scanează” citește doar listele publice; uneltele de demo sunt refuzate", async () => {
+  const { orgId, call } = await account();
+  assert.equal((await call("GET", "/auth/me")).json.demo, false);
+  run("DELETE FROM jobs WHERE org_id = ?", orgId);
+  const r = await call("POST", "/scan", JSON.stringify({ crawl: false, mini: true, demo: true }), "application/json");
+  assert.equal(r.status, 200);
+  assert.deepEqual(jobs.getJob(r.json.jobId)!.payload, { crawl: false, source: "public" });
+  run("DELETE FROM jobs WHERE org_id = ?", orgId);
+  assert.equal((await call("POST", "/reset?demo=1")).status, 403);
+
+  process.env.DEMO_MODE = "1";
+  try {
+    assert.equal((await call("GET", "/auth/me")).json.demo, true);
+    const d = await call("POST", "/scan", JSON.stringify({ crawl: false, mini: true }), "application/json");
+    assert.deepEqual(jobs.getJob(d.json.jobId)!.payload, { crawl: false, mini: true, demo: false });
+  } finally {
+    delete process.env.DEMO_MODE;
+    run("DELETE FROM jobs WHERE org_id = ?", orgId);
+  }
+});
+
+test("jurnalul worker-ului: rezumatul unei scanări și al crawl-ului", () => {
+  const ev = (kind: string, message: string) => ({ at: "", kind, message }) as any;
+  const scanJob = { kind: "scan" } as any;
+  assert.equal(
+    summary(scanJob, { running: false, events: [ev("extract", "a"), ev("extract", "b"), ev("match", "11 potriviri noi (2 de confirmat)"), ev("done", "gata")] }),
+    "2 liste citite, 11 potriviri noi (2 de confirmat)",
+  );
+  assert.equal(summary(scanJob, { running: false, events: [ev("done", "gata")] }), "0 liste citite, nicio potrivire nouă");
+  assert.equal(
+    summary({ kind: "crawl" } as any, { running: false, events: [ev("done", "crawl terminat: 3 liste noi, 2 organizații puse la scanat")] }),
+    "3 liste noi, 2 organizații puse la scanat",
+  );
 });

@@ -320,6 +320,8 @@ export interface Me {
   /** organizația activă (lipsă = contul nu e în nicio organizație) */
   org?: OrgMembership;
   orgs: OrgMembership[];
+  /** instanța rulează în modul demo (DEMO_MODE=1): Panoul arată uneltele de demo */
+  demo: boolean;
 }
 
 export interface OrgMember {

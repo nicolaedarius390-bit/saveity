@@ -17,7 +17,7 @@ Hackathon HackStage 2026. Citește `PLAN.md` la începutul fiecărei sesiuni.
 - Model: `claude-opus-5-5`. Răspunsuri JSON validate cu zod. Cifrele din cereri le pune codul, nu AI-ul.
 - Listele reale au mii de rânduri: nu trimite liste întregi la Claude. PDF-urile cu text se citesc din coordonate (`extract/pdfTable.ts`).
 - Cererile către UCMR-ADA, UPFR, CREDIDAM: template-uri Mustache în `data/templates/` (câmpurile în `campuri.json`), tipărite în PDF cu Chromium (`CHROME_PATH` sau cel din `~/.cache/ms-playwright`). UCMR-ADA: documentele oficiale 1–4; Declarația operei (2) e formularul oficial 2025 (`ucmr-ada-2-declaratia-operei-2025.pdf`), completat prin text la coordonate în `server/src/ucmrDeclaratie.ts`, fără Chromium. UPFR (pct. 3.2.9 a–e) și CREDIDAM (Procedura, pct. 0–5): documentele „doar când e cazul” le alege `templatesFor` (`requests.ts`). Profilul titularului e în `data/profile.json` (ignorat de git); CNP, IBAN, domiciliu nu se salvează.
-- Date fictive: câmpul `simulated: true` și eticheta `SIMULAT` în UI.
+- Date fictive: câmpul `simulated: true` și eticheta `SIMULAT` în UI. Listele locale din `data/lists` (și uneltele de demo de pe Panou) intră în scanare doar cu `DEMO_MODE=1` (`server/src/config.ts`); altfel „Scanează” citește doar listele publice de pe crawl și cele încărcate de organizație.
 - Nu trimite la Claude date personale (CNP, IBAN, adrese). Cheile doar în `.env`.
 - Crawler: doar domeniile din `data/sources.json`, respectă robots.txt, fără login-uri.
 - Textele din UI sunt în română.

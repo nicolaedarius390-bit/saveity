@@ -12,6 +12,8 @@ export default function Panou() {
   /** artiștii doar văd; membrii scanează și încarcă; administratorii pot și reseta datele */
   const canWork = hasRole(me, "member");
   const canReset = hasRole(me, "admin");
+  /** uneltele de demo (mini demo, demo principal, Resetează la demo) doar pe o instanță pornită cu DEMO_MODE=1 */
+  const demoTools = !!me?.demo;
   const [s, setS] = useState<Summary>();
   const [scan, setScan] = useState<ScanStatus>();
   const [crawl, setCrawl] = useState(false);
@@ -67,9 +69,10 @@ export default function Panou() {
   }, [scan?.events.length]);
 
   async function startScan() {
-    setVisual(crawl || mainDemo);
+    const asDemo = demoTools && mainDemo;
+    setVisual(crawl || asDemo);
     try {
-      await api.scan(crawl && !mainDemo, mini && !mainDemo, mainDemo);
+      await api.scan(crawl && !asDemo, demoTools && mini && !asDemo, asDemo);
     } catch (e) {
       // o scanare e deja în coadă sau rulează: o urmărim pe aceea
       if ((e as { status?: number }).status !== 409) return window.alert((e as Error).message);
@@ -129,14 +132,18 @@ export default function Panou() {
           <input type="checkbox" checked={crawl} onChange={(e) => setCrawl(e.target.checked)} />
           crawl live pe site-urile OGC
         </label>
-        <label className="flex items-center gap-2 whitespace-nowrap text-sm text-muted" title="Scanează doar listele în care catalogul are potriviri (marcate cu npm run lists:demo)">
-          <input type="checkbox" checked={mini && !mainDemo} disabled={mainDemo} onChange={(e) => setMini(e.target.checked)} />
-          mini demo
-        </label>
-        <label className="flex items-center gap-2 whitespace-nowrap text-sm text-muted" title="Încarcă scanarea completă pregătită cu npm run warm și o redă rapid cu păianjenul (câteva secunde, fără internet)">
-          <input type="checkbox" checked={mainDemo} onChange={(e) => setMainDemo(e.target.checked)} />
-          demo principal
-        </label>
+        {demoTools && (
+          <>
+            <label className="flex items-center gap-2 whitespace-nowrap text-sm text-muted" title="Scanează doar listele în care catalogul are potriviri (marcate cu npm run lists:demo)">
+              <input type="checkbox" checked={mini && !mainDemo} disabled={mainDemo} onChange={(e) => setMini(e.target.checked)} />
+              mini demo
+            </label>
+            <label className="flex items-center gap-2 whitespace-nowrap text-sm text-muted" title="Încarcă scanarea completă pregătită cu npm run warm și o redă rapid cu păianjenul (câteva secunde, fără internet)">
+              <input type="checkbox" checked={mainDemo} onChange={(e) => setMainDemo(e.target.checked)} />
+              demo principal
+            </label>
+          </>
+        )}
         {canReset && (
           <>
             <button
@@ -145,7 +152,9 @@ export default function Panou() {
             >
               Resetează
             </button>
-            <button className="btn-ghost" onClick={resetDemo} title="Încarcă starea pregătită cu npm run warm (potriviri și cereri gata)">Resetează la demo</button>
+            {demoTools && (
+              <button className="btn-ghost" onClick={resetDemo} title="Încarcă starea pregătită cu npm run warm (potriviri și cereri gata)">Resetează la demo</button>
+            )}
           </>
         )}
         <button className="btn-primary" onClick={startScan} disabled={scan?.running}>

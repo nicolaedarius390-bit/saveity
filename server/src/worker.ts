@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { all } from "./db.js";
+import { all, one } from "./db.js";
 import { claimNext, enqueue, finish, heartbeat, purgeOldJobs, recoverStale, release, type Job, type ScanPayload, type UploadPayload } from "./jobs.js";
 import { refreshPublicLists, resetScanStatus, runScan, runUpload, scanStatusFor, setScanLogListener } from "./pipeline.js";
 import { DATA_DIR, forgetOrg, setStateWriter, withOrg } from "./store.js";
@@ -86,6 +86,20 @@ export function scheduleDaily(now = new Date()): number | undefined {
   return enqueue("crawl", undefined, {}, { dedupeKey: `crawl:${now.toLocaleDateString("sv-SE")}` });
 }
 
+/** Numele organizației pentru jurnal (id-ul, dacă între timp a fost ștearsă). */
+function orgName(id: string): string {
+  return one<{ name: string }>("SELECT name FROM organizations WHERE id = ?", id)?.name ?? id;
+}
+
+/** O linie cu rezultatul: potrivirile noi la scanare, listele noi la crawl. */
+export function summary(job: Job, s: ScanStatus): string {
+  const last = (kind: string) => [...s.events].reverse().find((e) => e.kind === kind)?.message;
+  if (job.kind === "crawl") return last("done")?.replace(/^crawl terminat: /, "") ?? "terminat";
+  const lists = s.events.filter((e) => e.kind === "extract").length;
+  const matches = last("match") ?? "nicio potrivire nouă";
+  return `${lists} ${lists === 1 ? "listă citită" : "liste citite"}, ${matches}`;
+}
+
 let current: Job | undefined;
 let stopping = false;
 
@@ -101,12 +115,12 @@ async function work(job: Job) {
   setScanLogListener((orgId) => {
     if (orgId === job.orgId) heartbeat(job.id, WORKER_ID, copy(status()));
   });
-  const label = `${job.kind}#${job.id}${job.orgId ? ` (${job.orgId})` : ""}`;
+  const label = `${job.kind}#${job.id}${job.orgId ? ` (${orgName(job.orgId)})` : ""}`;
   console.log(`[worker] pornesc ${label}, încercarea ${job.attempts}/${job.maxAttempts}`);
   try {
     const progress = await runJob(job, status);
     finish(job.id, WORKER_ID, { progress });
-    console.log(`[worker] gata ${label}`);
+    console.log(`[worker] gata ${label}: ${summary(job, progress)}`);
   } catch (e) {
     const err = e as Error & { status?: ScanStatus };
     finish(job.id, WORKER_ID, { error: err.message, progress: err.status ?? copy(status()) });

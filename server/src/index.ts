@@ -10,6 +10,7 @@ import { purgeExpired, requireRole } from "./auth/service.js";
 import { exportCatalogCsv, importCatalogCsv, mergeCatalog } from "./catalog.js";
 import { claimCsv, claimPdf, createClaims } from "./claims.js";
 import type { UploadMeta } from "./pipeline.js";
+import { demoMode } from "./config.js";
 import { activeJob, enqueue, latestJob, scanStatusOf, type ScanPayload, type UploadPayload } from "./jobs.js";
 import { claimDocs, claimHtml, isHtml, loadProfiles, NoChrome, saveProfile, templatePdf, templatesFor, TEMPLATES_BY_OGC } from "./requests.js";
 import { buildReplay, docFile } from "./replay.js";
@@ -316,7 +317,10 @@ app.post("/scan", async (c) => {
   const body = await c.req.json<{ crawl?: boolean; mini?: boolean; demo?: boolean }>().catch(() => ({}) as { crawl?: boolean; mini?: boolean; demo?: boolean });
   const conflict = busy(c);
   if (conflict) return conflict;
-  const payload: ScanPayload = { crawl: body.crawl ?? false, mini: body.mini ?? false, demo: body.demo ?? false };
+  // Fără modul demo: doar listele publice (crawl) și cele încărcate de organizație, fără listele locale de demo.
+  const payload: ScanPayload = demoMode()
+    ? { crawl: body.crawl ?? false, mini: body.mini ?? false, demo: body.demo ?? false }
+    : { crawl: body.crawl ?? false, source: "public" };
   const id = enqueue("scan", c.get("auth").org!.orgId, payload);
   return c.json({ started: true, jobId: id });
 });
@@ -461,6 +465,7 @@ app.get("/deadline-rules", (c) => c.json(loadDeadlineRules()));
 /** `?demo=1`: încarcă starea pregătită de `npm run warm` (F11), cu potriviri și cereri gata. */
 app.post("/reset", (c) => {
   requireRole(c.get("auth"), "admin");
+  if (c.req.query("demo") === "1" && !demoMode()) return c.json({ error: "starea de demo merge doar în modul demo (DEMO_MODE=1)", code: "forbidden" }, 403);
   // resetarea în timpul unei scanări ar fi suprascrisă de rezultatul ei
   const conflict = busy(c);
   if (conflict) return conflict;
