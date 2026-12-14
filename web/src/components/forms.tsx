@@ -30,7 +30,7 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
     <div className="relative z-[1] flex min-h-full items-center justify-center px-5 py-12">
       <div className="w-full max-w-[440px]">
         <Link to="/" className="mb-6 flex justify-center" aria-label="Saveity">
-          <img src="/saveity-logo.png" alt="Saveity" className="block h-[30px] w-auto rounded-[10px] px-2.5 py-1.5 dark:bg-[#eef0f3]" />
+          <img src="/saveity-logo.png" alt="Saveity" className="logo-glow block h-[30px] w-auto rounded-[10px] px-2.5 py-1.5 dark:bg-[#eef0f3]" />
         </Link>
         <div className="card p-7">
           <h1 className="m-0 text-2xl font-extrabold">{title}</h1>

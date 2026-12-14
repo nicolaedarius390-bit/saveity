@@ -186,13 +186,14 @@ test("lucrare eșuată: Panoul vede eroarea", async () => {
   assert.match(st.events.at(-1).message, /nu mai există/);
 });
 
-test("fără modul demo: „Scanează” citește doar listele publice; uneltele de demo sunt refuzate", async () => {
+test("fără modul demo: „Scanează” trece mereu prin crawler și citește doar listele publice; uneltele de demo sunt refuzate", async () => {
   const { orgId, call } = await account();
   assert.equal((await call("GET", "/auth/me")).json.demo, false);
   run("DELETE FROM jobs WHERE org_id = ?", orgId);
   const r = await call("POST", "/scan", JSON.stringify({ crawl: false, mini: true, demo: true }), "application/json");
   assert.equal(r.status, 200);
-  assert.deepEqual(jobs.getJob(r.json.jobId)!.payload, { crawl: false, source: "public" });
+  // crawl-ul nu mai e opțional: cererea cu crawl: false tot prin crawler trece
+  assert.deepEqual(jobs.getJob(r.json.jobId)!.payload, { crawl: true, source: "public" });
   run("DELETE FROM jobs WHERE org_id = ?", orgId);
   assert.equal((await call("POST", "/reset?demo=1")).status, 403);
 
@@ -201,6 +202,10 @@ test("fără modul demo: „Scanează” citește doar listele publice; uneltele
     assert.equal((await call("GET", "/auth/me")).json.demo, true);
     const d = await call("POST", "/scan", JSON.stringify({ crawl: false, mini: true }), "application/json");
     assert.deepEqual(jobs.getJob(d.json.jobId)!.payload, { crawl: false, mini: true, demo: false });
+    run("DELETE FROM jobs WHERE org_id = ?", orgId);
+    // scanarea obișnuită, și în modul demo, trece prin crawler
+    const n = await call("POST", "/scan", JSON.stringify({ crawl: false }), "application/json");
+    assert.deepEqual(jobs.getJob(n.json.jobId)!.payload, { crawl: true, mini: false, demo: false });
   } finally {
     delete process.env.DEMO_MODE;
     run("DELETE FROM jobs WHERE org_id = ?", orgId);

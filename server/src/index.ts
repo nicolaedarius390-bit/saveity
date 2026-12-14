@@ -317,10 +317,12 @@ app.post("/scan", async (c) => {
   const body = await c.req.json<{ crawl?: boolean; mini?: boolean; demo?: boolean }>().catch(() => ({}) as { crawl?: boolean; mini?: boolean; demo?: boolean });
   const conflict = busy(c);
   if (conflict) return conflict;
+  // Scanarea trece mereu prin crawler: caută întâi listele noi pe site-urile OGC, apoi le citește.
   // Fără modul demo: doar listele publice (crawl) și cele încărcate de organizație, fără listele locale de demo.
+  // În modul demo, „mini demo” și „demo principal” rămân fără crawl (doar listele locale / starea pregătită).
   const payload: ScanPayload = demoMode()
-    ? { crawl: body.crawl ?? false, mini: body.mini ?? false, demo: body.demo ?? false }
-    : { crawl: body.crawl ?? false, source: "public" };
+    ? { crawl: !body.mini && !body.demo, mini: body.mini ?? false, demo: body.demo ?? false }
+    : { crawl: true, source: "public" };
   const id = enqueue("scan", c.get("auth").org!.orgId, payload);
   return c.json({ started: true, jobId: id });
 });

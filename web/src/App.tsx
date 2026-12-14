@@ -4,6 +4,7 @@ import { accounts, api, ROLE_LABEL } from "./api";
 import { useAuth } from "./auth";
 import ThemeToggle from "./components/ThemeToggle";
 import Background from "./components/Background";
+import ContentWebs from "./components/ContentWebs";
 import { AcceptInvite, ForgotPassword, Login, NoOrg, ResetPassword, Signup, VerifyEmail } from "./pages/Autentificare";
 import Cereri from "./pages/Cereri";
 import Cont from "./pages/Cont";
@@ -47,6 +48,8 @@ export default function App() {
         <Route path="/invitatie" element={<AcceptInvite />} />
         <Route path="*" element={<Protected />} />
       </Routes>
+      {/* pânzele mici din colțurile cardurilor și dintre cuvinte, peste conținut */}
+      <ContentWebs />
     </>
   );
 }
@@ -195,7 +198,7 @@ function Shell() {
           <div className="mx-auto max-w-[1240px] px-5">
             <div className="flex flex-wrap items-center justify-between gap-3 py-3.5">
               <NavLink to="/" className="flex items-center" aria-label="Saveity, Panou">
-                <img src="/saveity-logo.png" alt="Saveity" className="block h-[26px] w-auto rounded-[10px] px-2.5 py-1.5 dark:bg-[#eef0f3]" />
+                <img src="/saveity-logo.png" alt="Saveity" className="logo-glow block h-[26px] w-auto rounded-[10px] px-2.5 py-1.5 dark:bg-[#eef0f3]" />
               </NavLink>
               <div className="flex flex-wrap items-center gap-2">
                 {lockedArtist ? (

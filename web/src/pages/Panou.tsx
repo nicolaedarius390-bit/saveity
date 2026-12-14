@@ -4,6 +4,7 @@ import { api, fmtMoney, type Assumptions, type CatalogImport, type ListUploadMet
 import { useView } from "../App";
 import { hasRole, useAuth } from "../auth";
 import Crawler from "../components/Crawler";
+import SilkSources from "../components/SilkSources";
 import { DeadlineAlert, Empty } from "../components/ui";
 
 export default function Panou() {
@@ -16,9 +17,6 @@ export default function Panou() {
   const demoTools = !!me?.demo;
   const [s, setS] = useState<Summary>();
   const [scan, setScan] = useState<ScanStatus>();
-  const [crawl, setCrawl] = useState(false);
-  /** Păianjenul (F13) apare doar dacă „crawl live” era bifat când a pornit scanarea / încărcarea; altfel doar jurnalul text. */
-  const [visual, setVisual] = useState(false);
   const [mini, setMini] = useState(true);
   /** „demo principal”: încarcă scanarea pregătită (npm run warm) și o redă rapid, cu păianjenul */
   const [mainDemo, setMainDemo] = useState(false);
@@ -70,9 +68,11 @@ export default function Panou() {
 
   async function startScan() {
     const asDemo = demoTools && mainDemo;
-    setVisual(crawl || asDemo);
+    const asMini = demoTools && mini && !asDemo;
     try {
-      await api.scan(crawl && !asDemo, demoTools && mini && !asDemo, asDemo);
+      // Scanarea trece mereu prin crawler (listele noi de pe site-urile OGC). Excepție: uneltele de demo,
+      // care citesc doar listele locale (mini demo) sau starea pregătită (demo principal).
+      await api.scan(!asDemo && !asMini, asMini, asDemo);
     } catch (e) {
       // o scanare e deja în coadă sau rulează: o urmărim pe aceea
       if ((e as { status?: number }).status !== 409) return window.alert((e as Error).message);
@@ -114,7 +114,7 @@ export default function Panou() {
   }
 
   // F13: păianjenul ia locul jurnalului text cât are ce reda (scanarea rulează sau a citit liste)
-  const spider = visual && !!scan && (scan.running || (scan.sourceIds?.length ?? 0) > 0);
+  const spider = !!scan && (scan.running || (scan.sourceIds?.length ?? 0) > 0);
   const spiderBox = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (spider) spiderBox.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -128,10 +128,6 @@ export default function Panou() {
       {/* Bara de scanare: aceleași acțiuni ca înainte, în stilul butoanelor din design */}
       {canWork && (
       <div className="flex flex-wrap items-center justify-end gap-3">
-        <label className="flex items-center gap-2 whitespace-nowrap text-sm text-muted">
-          <input type="checkbox" checked={crawl} onChange={(e) => setCrawl(e.target.checked)} />
-          crawl live pe site-urile OGC
-        </label>
         {demoTools && (
           <>
             <label className="flex items-center gap-2 whitespace-nowrap text-sm text-muted" title="Scanează doar listele în care catalogul are potriviri (marcate cu npm run lists:demo)">
@@ -202,19 +198,15 @@ export default function Panou() {
         <div>
           <h2 className="mb-3 mt-0 text-2xl font-extrabold">Surse scanate</h2>
           {byOgc.length > 0 ? (
-            <div className="relative py-2">
-              {byOgc.map((c, i) => (
-                <MetroStop key={`${c.country}${c.ogc}`} first={i === 0} last={i === byOgc.length - 1}>
-                  <div className="min-w-0">
-                    <strong>{c.ogc}</strong> <small className="text-muted">{OGC_ROLE[c.ogc] ?? c.country} · {c.matches} potriviri</small>
-                    <div className="mt-1 h-2 rounded bg-line">
-                      <i className="block h-full rounded bg-neon" style={{ width: `${(c.high / max) * 100}%` }} />
-                    </div>
-                  </div>
-                  <span className="whitespace-nowrap font-extrabold">{fmtMoney(c.low, c.high, s!.currency)}</span>
-                </MetroStop>
-              ))}
-            </div>
+            <SilkSources
+              items={byOgc.map((c) => ({
+                key: `${c.country}${c.ogc}`,
+                title: <strong>{c.ogc}</strong>,
+                sub: <small className="text-muted">{OGC_ROLE[c.ogc] ?? c.country} · {c.matches} potriviri</small>,
+                share: max ? c.high / max : 0,
+                value: fmtMoney(c.low, c.high, s!.currency),
+              }))}
+            />
           ) : (
             <p className="text-muted">Nimic încă. Apasă „Scanează”.</p>
           )}
@@ -246,15 +238,12 @@ export default function Panou() {
           <CatalogPanel onImported={bump} />
           <ListUpload
             busy={!!scan?.running}
-            onStarted={() => {
-              setVisual(crawl);
-              poll();
-            }}
+            onStarted={poll}
           />
         </section>
         )}
 
-        <section className={`flex flex-col rounded-2xl bg-panel p-5 ${spider && !showJournal ? "" : "max-h-[460px]"}`}>
+        <section data-no-web className={`flex flex-col rounded-2xl bg-panel p-5 ${spider && !showJournal ? "" : "max-h-[460px]"}`}>
           <div className="mb-3 flex items-baseline justify-between gap-3">
             <h2 className="m-0 text-lg font-extrabold">
               {spider && (
@@ -292,7 +281,6 @@ const OGC_ROLE: Record<string, string> = {
   CREDIDAM: "artiști interpreți",
 };
 
-/** O stație pe linia de metrou din design: punct gol pe o linie verticală groasă. */
 /** Bara de progres a scanării: animată (durata nu se știe dinainte), cu pasul curent și ce s-a citit până acum. */
 function ScanBar({ scan }: { scan: ScanStatus }) {
   const last = scan.events[scan.events.length - 1]?.message;
@@ -309,16 +297,6 @@ function ScanBar({ scan }: { scan: ScanStatus }) {
           </span>
         )}
       </div>
-    </div>
-  );
-}
-
-function MetroStop({ first, last, children }: { first: boolean; last: boolean; children: React.ReactNode }) {
-  return (
-    <div className="relative grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 py-2">
-      <span className={`absolute left-[19px] w-1.5 -translate-x-1/2 bg-fg ${first ? "top-1/2" : "top-0"} ${last ? "bottom-1/2" : "bottom-0"}`} />
-      <span className="relative z-[1] ml-[3px] h-8 w-8 rounded-full border-[6px] border-fg bg-ink" />
-      {children}
     </div>
   );
 }

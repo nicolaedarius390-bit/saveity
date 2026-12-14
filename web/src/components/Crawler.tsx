@@ -612,15 +612,55 @@ function traceLogo(img: HTMLImageElement): Pt[][] {
     });
 }
 
-const HANG = 120;
-/** gravitația pendulului, în px/s² (perioada pe un fir de 120 px: ~2,3 s) */
+const HANG = 115;
+/** gravitația pendulului, în px/s² (perioada pe un fir de 115 px: ~2,3 s) */
 const GRAV = 900;
+/** peste viteza asta (px/s) cursorul rupe firele; sub ea doar le împinge */
+const CUT_SPEED = 320;
+/** viața cursorului, cât ia o mușcătură (min, max), cât se reface pe secundă */
+const MAX_HP = 100;
+const BITE: [number, number] = [18, 28];
+const REGEN = 6;
+/** după cât timp revine singur (s) și cât e ferit de mușcături după ce revine (s) */
+const RESPAWN_TIME = 3;
+const SAFE_TIME = 1.5;
+/**
+ * viața păianjenului: cât ia o lovitură (click pe el), de câte ori mai mult când e descoperit (imediat după ce a sărit),
+ * cât se reface pe secundă, cât stă K.O., cât trebuie între două lovituri (s) și cât de aproape trebuie să fie clickul (px)
+ */
+const SPIDER_HP = 120;
+const HIT: [number, number] = [9, 15];
+const OPEN_MULT = 2;
+const SPIDER_REGEN = 4;
+const KO_TIME = 4;
+const HIT_COOLDOWN = 0.3;
+const HIT_RADIUS = 30;
+
+type WeaveMode = "weave" | "toHang" | "hang" | "hunt" | "repair" | "down";
+interface WeaveRun {
+  c: number;
+  /** indicii punctelor din contur, în ordinea în care le parcurge */
+  path: number[];
+}
+interface Spark {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  c: string;
+}
 
 /**
- * Animația de așteptare (faza live), o singură dată pe scanare: 1) păianjenul coboară pe un fir din marginea de sus;
- * 2) merge pe conturul fiecărei litere din logo și lasă firul în urmă (logoul rămâne doar din fire, fără culori);
- * 3) se lasă sub mijlocul logoului pe un singur fir; 4) se ține de fir și se leagănă stânga-dreapta din inerție
- * (pendul cu frecare mică, plus câte un impuls când leagănul scade), până se termină citirea listelor.
+ * Animația de așteptare (faza live), o singură dată pe scanare:
+ * 1) păianjenul coboară pe un fir și țese conturul fiecărei litere din logo (firul nou strălucește verde, apoi se stinge);
+ * 2) se lasă sub logo pe un fir și se leagănă (pendul cu frecare mică, cu un impuls când leagănul scade);
+ * 3) cu mouse-ul în chenar: mișcat încet, cursorul împinge firele (elastic); mișcat repede, le rupe. Păianjenul se
+ *    înfurie, se apropie cu picioarele din față ridicate și sare să muște cursorul;
+ * 4) când mouse-ul iese, repară bucățile rupte (cea mai apropiată întâi) și se lasă iar pe fir.
+ * Și păianjenul are viață: click pe el îl lovește (dublu imediat după ce a sărit). La 0 cade K.O. câteva secunde,
+ * apoi se ridică cu viața plină și se întoarce la treabă.
+ * Redarea potrivirilor pornește (onDone) după un leagăn complet cu logoul întreg și fără mouse în chenar.
  */
 function LogoWeave({ onDone }: { onDone: () => void }) {
   const doneRef = useRef(onDone);
@@ -664,148 +704,356 @@ function LogoWeave({ onDone }: { onDone: () => void }) {
     const lb = { x: (W - dispW) / 2, y: H * 0.14, w: dispW, h: img.naturalHeight * sc };
     Object.assign(img.style, { left: `${lb.x}px`, top: `${lb.y}px`, width: `${dispW}px`, opacity: "0" });
     const L = contours.current.map((c) => c.map((p) => ({ x: lb.x + p.x * sc, y: lb.y + p.y * sc })));
-    const doneTrace = L.map(() => 0);
-    let phase: "descend" | "trace" | "jump" | "fill" | "drop" | "hang" = "descend";
-    let ci = 0;
-    let pi = 0;
-    let phaseT = 0;
-    let anchor: Pt | null = null;
-    // păianjenul apare deasupra primei litere și coboară pe fir
-    Object.assign(ctl, { speed: SPEED, heading: Math.PI / 2, pos: { x: L[0][0].x, y: -60 } });
-    Object.assign(target, { x: L[0][0].x, y: 0 });
-    footholds.length = 0;
-    setSpawned(true);
-    // pendulul: unghiul față de verticală și viteza unghiulară
-    let th = 0;
-    let om = 0;
-    /** de câte ori și-a schimbat sensul; după 2 (dreapta, apoi stânga) a făcut un leagăn complet */
-    let turns = 0;
-    let signaled = false;
-    // elasticitatea: fiecare punct al conturului e un arc (deplasare + viteză) legat de vecini;
-    // firul de care atârnă are lungimea lui, tot pe arc (se întinde și sare ca un elastic)
+    // elasticitatea: fiecare punct al conturului e un arc (deplasare + viteză) legat de vecinii lui
     const D = L.map((c) => c.map(() => ({ x: 0, y: 0, vx: 0, vy: 0 })));
+    /** starea fiecărui fir (între punctele k și k+1): 0 netesut, 1 întreg, 2 rupt */
+    const seg = L.map((c) => new Uint8Array(c.length - 1));
+    /** când a fost țesut firul (pentru strălucirea firului nou) */
+    const born = L.map((c) => new Float32Array(c.length - 1));
+    const P = (c: number, i: number): Pt => ({ x: L[c][i].x + D[c][i].x, y: L[c][i].y + D[c][i].y });
+
+    // punctul de prindere al firului: marginea de jos a logoului, cât mai aproape de mijloc
+    const cx = lb.x + lb.w / 2;
+    const score = (p: Pt) => Math.abs(p.x - cx) - p.y * 0.6;
     let ak = 0;
     let ai = 0;
-    let len = 0;
-    let lenV = 0;
+    L.forEach((c, k) => c.forEach((p, i) => score(p) < score(L[ak][ai]) && ((ak = k), (ai = i))));
+    const anchor = L[ak][ai];
 
-    let raf = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      phaseT += dt;
+    const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+    const sparks: Spark[] = [];
+    const texts: { x: number; y: number; text: string; c: string; t: number }[] = [];
+    const burst = (x: number, y: number, n: number, cols: string[], sp = 150) => {
+      for (let i = 0; i < n; i++) {
+        const a = rnd(0, 7);
+        const v = rnd(sp * 0.3, sp);
+        sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(0.4, 0.9), c: cols[i % cols.length] });
+      }
+    };
+    const say = (x: number, y: number, text: string, c: string) => texts.push({ x, y, text, c, t: 0 });
+
+    // cursorul are viață: mușcăturile îi iau din ea; la 0 moare și revine la click sau singur după câteva secunde
+    const mouse = { x: 0, y: 0, px: 0, py: 0, inside: false, left: -9, speed: 0, hp: MAX_HP, dead: false, diedAt: 0, safeUntil: 0, hitAt: -9 };
+    /** cursorul e în chenar și e viu: doar atunci rupe firele și e vânat */
+    const present = () => mouse.inside && !mouse.dead;
+    const die = () => {
+      Object.assign(mouse, { hp: 0, dead: true, diedAt: clock, left: clock });
+      shake = 0.6;
+      burst(mouse.x, mouse.y, 40, [PINK, YELLOW, "#e7ecf2"], 260);
+      say(mouse.x, mouse.y - 30, "K.O.", PINK);
+    };
+    const respawn = () => {
+      Object.assign(mouse, { hp: MAX_HP, dead: false, safeUntil: clock + SAFE_TIME, px: mouse.x, py: mouse.y });
+      burst(mouse.x, mouse.y, 24, [GREEN, CYAN], 180);
+      say(mouse.x, mouse.y - 24, "înapoi!", GREEN);
+    };
+    // păianjenul are și el viață: click pe el îl lovește
+    const foe = { hp: SPIDER_HP, hitAt: -9, lastClick: -9, downAt: 0, wasWeaving: false };
+    const knockOut = () => {
       const sp = ctl.pos;
-      if (phase === "descend") {
-        Object.assign(target, L[0][0]);
-        if (Math.hypot(sp.x - target.x, sp.y - target.y) < 6) {
-          phase = "trace";
-          ctl.heading = null;
+      foe.wasWeaving = mode === "weave";
+      if (foe.wasWeaving && run) runs.push({ c: run.c, path: run.path.slice(rj) }); // ce n-a apucat să țese rămâne de țesut
+      descending = false;
+      setMode("down");
+      foe.downAt = clock;
+      burst(sp.x, sp.y, 40, [CYAN, GREEN, YELLOW, "#ffffff"], 280);
+      say(sp.x, sp.y - 34, "K.O.!", YELLOW);
+      // cade de pe fir, până jos în chenar
+      Object.assign(target, { x: sp.x, y: Math.max(sp.y, H - 40) });
+    };
+    const attack = () => {
+      if (mode === "down" || clock - foe.lastClick < HIT_COOLDOWN) return;
+      foe.lastClick = clock;
+      const sp = ctl.pos;
+      const dx = sp.x - mouse.x;
+      const dy = sp.y - mouse.y;
+      const d = Math.hypot(dx, dy) || 1;
+      if (d > HIT_RADIUS) {
+        burst(mouse.x, mouse.y, 5, ["#7c8794"], 70);
+        return;
+      }
+      // descoperit: imediat după ce a sărit (a mușcat sau a ratat) și se retrage
+      const open = mode === "hunt" && atk.phase === "recoil";
+      const dmg = Math.round(rnd(HIT[0], HIT[1]) * (open ? OPEN_MULT : 1));
+      foe.hp = Math.max(0, foe.hp - dmg);
+      foe.hitAt = clock;
+      ctl.hurt = true;
+      burst(sp.x, sp.y, open ? 22 : 12, [CYAN, "#ffffff", YELLOW], open ? 260 : 200);
+      say(sp.x, sp.y - 30, open ? `-${dmg} critic!` : `-${dmg}`, open ? YELLOW : CYAN);
+      if (foe.hp <= 0) return knockOut();
+      // lovitura îl aruncă înapoi
+      if (mode === "hunt") atk = { ...atk, phase: "recoil", t: 0, rx: sp.x + (dx / d) * 70, ry: sp.y + (dy / d) * 70 };
+      else if (mode === "hang") om += (dx < 0 ? -1 : 1) * 1.6;
+    };
+    const onDown = (e: PointerEvent) => {
+      if (mouse.dead) return respawn();
+      Object.assign(mouse, local(e));
+      attack();
+    };
+    function local(e: PointerEvent): Pt {
+      const r = el.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    }
+    const onMove = (e: PointerEvent) => {
+      const p = local(e);
+      if (!mouse.inside) {
+        mouse.px = p.x;
+        mouse.py = p.y;
+        mouse.inside = true;
+      }
+      mouse.x = p.x;
+      mouse.y = p.y;
+    };
+    const onLeave = () => {
+      mouse.inside = false;
+      mouse.left = clock;
+      mouse.speed = 0;
+    };
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerleave", onLeave);
+    el.addEventListener("pointercancel", onLeave);
+    el.addEventListener("pointerdown", onDown);
+
+    let mode: WeaveMode = "weave";
+    let clock = 0;
+    /** primul drum: coboară pe fir din marginea de sus */
+    let descending = true;
+    let runs: WeaveRun[] = L.map((c, k) => ({ c: k, path: c.map((_, i) => i) }));
+    let run: WeaveRun | null = null;
+    let rj = 0; // până unde e legat firul
+    let rpi = 0; // ținta, puțin în fața păianjenului
+    let approach = true;
+    // pendulul: unghiul față de verticală, viteza unghiulară, lungimea firului (elastic)
+    let th = 0;
+    let om = 0;
+    let len = HANG;
+    let lenV = 0;
+    let turns = 0;
+    let signaled = false;
+    let atk = { phase: "stalk" as "stalk" | "lunge" | "recoil", t: 0, wait: 1, tx: 0, ty: 0, rx: 0, ry: 0 };
+    let shake = 0;
+
+    const setMode = (m: WeaveMode) => {
+      mode = m;
+      Object.assign(ctl, { raised: [], tuck: 1, angry: false, out: false, heading: null });
+      if (m === "weave" || m === "repair") {
+        ctl.speed = m === "weave" ? SPEED : 650;
+        run = null;
+      } else if (m === "toHang") ctl.speed = 700;
+      else if (m === "hang") {
+        Object.assign(ctl, { speed: 4000, tuck: 0.75 }); // urmărește firul îndeaproape
+        th = 0.15;
+        om = 1.3; // se împinge o dată într-o parte
+        len = HANG;
+        lenV = 0;
+        turns = 0;
+      } else if (m === "hunt") {
+        Object.assign(ctl, { speed: 520, tuck: 0.85, angry: true });
+        atk = { phase: "stalk", t: 0, wait: rnd(0.5, 1.1), tx: 0, ty: 0, rx: 0, ry: 0 };
+      } else if (m === "down") Object.assign(ctl, { speed: 1100, tuck: 0.45, out: true });
+    };
+
+    const deadRuns = (): WeaveRun[] => {
+      const out: WeaveRun[] = [];
+      seg.forEach((s, c) => {
+        let k = 0;
+        while (k < s.length) {
+          if (s[k] !== 2) {
+            k++;
+            continue;
+          }
+          const a = k;
+          while (k < s.length && s[k] === 2) k++;
+          const path: number[] = [];
+          for (let i = a; i <= k; i++) path.push(i);
+          out.push({ c, path });
         }
-      } else if (phase === "jump") {
-        Object.assign(target, L[ci][0]);
-        if (Math.hypot(sp.x - target.x, sp.y - target.y) < 8) {
-          phase = "trace";
-          pi = 0;
-        }
-      } else if (phase === "trace") {
-        const c = L[ci];
-        // ținta e mereu puțin în fața păianjenului, ca să meargă lin pe contur
-        while (pi < c.length - 1 && Math.hypot(sp.x - c[pi].x, sp.y - c[pi].y) < 40) doneTrace[ci] = ++pi;
-        Object.assign(target, c[pi]);
-        // picioarele se prind de conturul deja țesut
-        footholds.length = 0;
-        L.forEach((cc, k) => cc.slice(0, k < ci ? cc.length : doneTrace[k] + 1).forEach((p, j) => j % 2 === 0 && footholds.push({ x: p.x, y: p.y, w: 0, h: 0 })));
-        if (pi >= c.length - 1 && Math.hypot(sp.x - c[pi].x, sp.y - c[pi].y) < 8) {
-          doneTrace[ci] = c.length;
-          if (ci < L.length - 1) {
-            ci++;
-            phase = "jump";
-          } else {
-            phase = "fill";
-            phaseT = 0;
+      });
+      return out;
+    };
+    /** după țesut sau reparat: dacă s-a rupt ceva între timp, repară; altfel se lasă pe fir */
+    const afterWeave = () => {
+      runs = deadRuns();
+      setMode(runs.length ? "repair" : "toHang");
+    };
+
+    /** Merge pe bucata curentă și leagă firul în urma lui. Întoarce true când nu mai are ce țese. */
+    const follow = (): boolean => {
+      const sp = ctl.pos;
+      if (!run) {
+        if (!runs.length) return true;
+        // cea mai apropiată bucată; o poate lua și de la coadă
+        let bi = 0;
+        let bd = Infinity;
+        let rev = false;
+        runs.forEach((r, i) => {
+          const a = P(r.c, r.path[0]);
+          const b = P(r.c, r.path[r.path.length - 1]);
+          const da = Math.hypot(a.x - sp.x, a.y - sp.y);
+          const db = Math.hypot(b.x - sp.x, b.y - sp.y);
+          if (da < bd) [bd, bi, rev] = [da, i, false];
+          if (db < bd) [bd, bi, rev] = [db, i, true];
+        });
+        run = runs.splice(bi, 1)[0];
+        if (rev) run.path.reverse();
+        rj = 0;
+        rpi = 0;
+        approach = true;
+      }
+      const path = run.path;
+      if (approach) {
+        const p = P(run.c, path[0]);
+        Object.assign(target, p);
+        if (Math.hypot(sp.x - p.x, sp.y - p.y) < 10) {
+          approach = false;
+          if (descending) {
+            descending = false;
+            ctl.heading = null;
           }
         }
-      } else if (phase === "fill") {
-        if (!anchor) {
-          // marginea de jos a logoului, cât mai aproape de mijloc
-          const cx = lb.x + lb.w / 2;
-          const score = (p: Pt) => Math.abs(p.x - cx) - p.y * 0.6;
-          let best = L[0][0];
-          L.forEach((c, k) =>
-            c.forEach((p, i) => {
-              if (score(p) < score(best)) {
-                best = p;
-                ak = k;
-                ai = i;
-              }
-            }),
-          );
-          anchor = { x: best.x, y: best.y };
-        }
-        Object.assign(target, anchor);
-        if (Math.hypot(sp.x - anchor.x, sp.y - anchor.y) < 6 && phaseT > 0.4) {
-          phase = "drop";
-          phaseT = 0;
-          ctl.speed = 4000; // urmărește firul îndeaproape
-          ctl.heading = -Math.PI / 2;
-          footholds.length = 0;
-          len = 0;
-          lenV = 60;
-        }
-      } else if (phase === "drop" && anchor) {
-        if (phaseT > 1.4) {
-          phase = "hang";
-          phaseT = 0;
-          om = 1.3; // se împinge o dată într-o parte
-        }
-      } else if (phase === "hang" && anchor) {
-        // pendul: θ'' = −(g/L)·sin θ − frecare·θ'
-        const k = GRAV / HANG;
-        const before = om;
-        om += (-k * Math.sin(th) - 0.12 * om) * dt;
-        if (Math.sign(before) !== Math.sign(om) && before !== 0) turns++;
-        if (turns >= 2 && !signaled) {
-          signaled = true;
-          doneRef.current();
-        }
-        th += om * dt;
-        // când leagănul scade sub ~17°, păianjenul se mai împinge puțin în sensul mișcării
-        const amp = Math.acos(Math.max(-1, 1 - (0.5 * om * om) / k - (1 - Math.cos(th))));
-        if (amp < 0.3) om += Math.sign(om || 1) * 0.9 * dt;
+        return false;
       }
+      while (rpi < path.length - 1) {
+        const q = P(run.c, path[rpi]);
+        if (Math.hypot(sp.x - q.x, sp.y - q.y) > 32) break;
+        rpi++;
+      }
+      // firul se leagă cu câteva puncte în urma țintei: în colțuri păianjenul taie drumul
+      const end = P(run.c, path[path.length - 1]);
+      const atEnd = rpi >= path.length - 1 && Math.hypot(sp.x - end.x, sp.y - end.y) < 10;
+      const upTo = atEnd ? path.length - 1 : Math.max(0, rpi - 4);
+      for (; rj < upTo; rj++) {
+        const k = Math.min(path[rj], path[rj + 1]);
+        if (seg[run.c][k] !== 1) {
+          seg[run.c][k] = 1;
+          born[run.c][k] = clock;
+        }
+      }
+      Object.assign(target, P(run.c, path[rpi]));
+      if (atEnd) run = null;
+      return false;
+    };
 
-      // ——— elasticitate ———
-      const hanging = !!anchor && (phase === "drop" || phase === "hang");
-      // punctul de prindere, cu tot cu cât s-a întins conturul acolo
-      const A = anchor ? { x: anchor.x + D[ak][ai].x, y: anchor.y + D[ak][ai].y } : null;
-      if (hanging && A) {
-        // firul ca un elastic: lungimea de echilibru crește jos, unde leagănul e mai rapid (forța centrifugă)
-        const eq = HANG * (1 + 0.07 * om * om);
-        lenV += (-55 * (len - eq) - 4.5 * lenV) * dt;
-        len += lenV * dt;
-        Object.assign(target, { x: A.x + Math.sin(th) * len, y: A.y + Math.cos(th) * len });
-        ctl.heading = Math.atan2(A.y - sp.y, A.x - sp.x); // capul spre fir, se ține de el
+    const crosses = (p1: Pt, p2: Pt, p3: Pt, p4: Pt) => {
+      const d = (p2.x - p1.x) * (p4.y - p3.y) - (p2.y - p1.y) * (p4.x - p3.x);
+      if (!d) return false;
+      const u = ((p3.x - p1.x) * (p4.y - p3.y) - (p3.y - p1.y) * (p4.x - p3.x)) / d;
+      const v = ((p3.x - p1.x) * (p2.y - p1.y) - (p3.y - p1.y) * (p2.x - p1.x)) / d;
+      return u >= 0 && u <= 1 && v >= 0 && v <= 1;
+    };
+
+    /** Cursorul: repede rupe firele pe care le taie, încet le împinge din cale. */
+    const cursor = (dt: number) => {
+      if (!present()) return;
+      const a = { x: mouse.px, y: mouse.py };
+      const b = { x: mouse.x, y: mouse.y };
+      const moved = Math.hypot(b.x - a.x, b.y - a.y);
+      mouse.speed = moved / Math.max(dt, 1e-3);
+      if (mouse.speed > CUT_SPEED && moved > 1) {
+        seg.forEach((s, c) => {
+          for (let k = 0; k < s.length; k++) {
+            if (s[k] !== 1) continue;
+            const p = P(c, k);
+            const q = P(c, k + 1);
+            if (!crosses(a, b, p, q)) continue;
+            s[k] = 2;
+            for (const i of [k, k + 1]) {
+              D[c][i].vx += ((b.x - a.x) / moved) * 140;
+              D[c][i].vy += ((b.y - a.y) / moved) * 140;
+            }
+            burst((p.x + q.x) / 2, (p.y + q.y) / 2, 4, ["#c8fff4", CYAN], 90);
+          }
+        });
+      } else {
+        D.forEach((dd, c) =>
+          dd.forEach((d, i) => {
+            const p = P(c, i);
+            const dist = Math.hypot(p.x - b.x, p.y - b.y);
+            if (dist > 34 || dist < 0.1) return;
+            const w = (1 - dist / 34) ** 2 * 5200 * dt;
+            d.vx += ((p.x - b.x) / dist) * w;
+            d.vy += ((p.y - b.y) / dist) * w;
+          }),
+        );
       }
-      // tensiunea firului trage logoul spre păianjen
-      const pull = hanging && A ? { x: sp.x - A.x, y: sp.y - A.y } : null;
+      mouse.px = b.x;
+      mouse.py = b.y;
+    };
+
+    /** Vânătoarea: se apropie la ~110 px cu picioarele din față ridicate, apoi sare spre unde era cursorul. */
+    const hunt = (dt: number) => {
+      const sp = ctl.pos;
+      const dx = mouse.x - sp.x;
+      const dy = mouse.y - sp.y;
+      const d = Math.hypot(dx, dy) || 1;
+      atk.t += dt;
+      if (atk.phase === "stalk") {
+        Object.assign(ctl, { speed: 520, raised: [0, 4], heading: Math.atan2(dy, dx) });
+        Object.assign(target, d > 120 ? { x: mouse.x - (dx / d) * 110, y: mouse.y - (dy / d) * 110 } : sp);
+        if (atk.t > atk.wait && d < 190) {
+          atk = { ...atk, phase: "lunge", t: 0, tx: mouse.x, ty: mouse.y };
+          Object.assign(ctl, { raised: [], speed: 3200 });
+          Object.assign(target, { x: mouse.x, y: mouse.y });
+        }
+      } else if (atk.phase === "lunge") {
+        ctl.heading = Math.atan2(atk.ty - sp.y, atk.tx - sp.x);
+        const reached = Math.hypot(atk.tx - sp.x, atk.ty - sp.y) < 6;
+        if (d < 24 && clock < mouse.safeUntil) {
+          say(mouse.x, mouse.y - 22, "scut", CYAN);
+          atk = { ...atk, phase: "recoil", t: 0, rx: sp.x - (dx / d) * 90, ry: sp.y - (dy / d) * 90 };
+        } else if (d < 24) {
+          const dmg = Math.round(rnd(BITE[0], BITE[1]));
+          mouse.hp = Math.max(0, mouse.hp - dmg);
+          mouse.hitAt = clock;
+          shake = 0.45;
+          burst(mouse.x, mouse.y, 16, [PINK, YELLOW], 200);
+          say(mouse.x, mouse.y - 22, `-${dmg}`, PINK);
+          if (mouse.hp <= 0) die();
+          atk = { ...atk, phase: "recoil", t: 0, rx: sp.x - (dx / d) * 90, ry: sp.y - (dy / d) * 90 };
+        } else if (reached || atk.t > 0.5) {
+          say(sp.x, sp.y - 26, "ratat", "#7c8794");
+          atk = { ...atk, phase: "recoil", t: 0, rx: sp.x - (dx / d) * 60, ry: sp.y - (dy / d) * 60 };
+        }
+      } else {
+        Object.assign(ctl, { speed: 900, heading: Math.atan2(dy, dx) });
+        Object.assign(target, { x: atk.rx, y: atk.ry });
+        if (atk.t > 0.45) atk = { ...atk, phase: "stalk", t: 0, wait: rnd(0.5, 1.2) };
+      }
+    };
+
+    /** Elasticitatea firelor: arc spre locul lui + legătura cu vecinii, doar pe firele întregi. */
+    const physics = (dt: number) => {
+      const sp = ctl.pos;
+      const onThread = mode === "hang" || mode === "hunt" || mode === "toHang";
+      const A = P(ak, ai);
+      const pull = onThread ? { x: sp.x - A.x, y: sp.y - A.y } : null;
       const pullN = pull ? Math.hypot(pull.x, pull.y) || 1 : 1;
-      const tension = hanging ? 650 + 300 * om * om + Math.max(0, len - HANG) * 14 : 0;
-      for (let k = 0; k < L.length; k++) {
-        const c = L[k];
-        const d = D[k];
-        const n = c.length;
+      const tension = mode === "hang" ? 650 + 300 * om * om + Math.max(0, len - HANG) * 14 : onThread ? 500 : 0;
+      for (let c = 0; c < L.length; c++) {
+        const d = D[c];
+        const s = seg[c];
+        const n = d.length;
         for (let i = 0; i < n; i++) {
           const p = d[i];
-          const a = d[(i - 1 + n) % n];
-          const b = d[(i + 1) % n];
-          // arc spre locul lui + legătura cu vecinii (unda merge pe fir) + frecare mică: revine tremurând
-          let fx = -120 * p.x + 45 * (a.x + b.x - 2 * p.x) - 5 * p.vx;
-          let fy = -120 * p.y + 45 * (a.y + b.y - 2 * p.y) - 5 * p.vy;
-          const bx = c[i].x;
-          const by = c[i].y;
-          // greutatea păianjenului: firul din jurul lui se lasă spre el
-          if (phase === "trace" || phase === "jump" || phase === "fill") {
+          const left = i > 0 && s[i - 1] === 1;
+          const right = i < n - 1 && s[i] === 1;
+          // capăt rupt, fără niciun fir întreg: atârnă
+          const loose = !left && !right && ((i > 0 && s[i - 1] === 2) || (i < n - 1 && s[i] === 2));
+          const k = loose ? 14 : 120;
+          let fx = -k * p.x - 5 * p.vx;
+          let fy = -k * p.y - 5 * p.vy + (loose ? 260 : 0);
+          if (left) {
+            fx += 45 * (d[i - 1].x - p.x);
+            fy += 45 * (d[i - 1].y - p.y);
+          }
+          if (right) {
+            fx += 45 * (d[i + 1].x - p.x);
+            fy += 45 * (d[i + 1].y - p.y);
+          }
+          const bx = L[c][i].x;
+          const by = L[c][i].y;
+          if (mode === "weave" || mode === "repair") {
+            // greutatea păianjenului: firul din jurul lui se lasă spre el
             const dist = Math.hypot(sp.x - bx, sp.y - by);
             if (dist < 50) {
               const w = (1 - dist / 50) ** 2;
@@ -813,7 +1061,8 @@ function LogoWeave({ onDone }: { onDone: () => void }) {
               fy += (sp.y - by) * 9 * w + 600 * w;
             }
           }
-          if (pull && anchor) {
+          if (pull) {
+            // tensiunea firului trage logoul spre păianjen
             const dist = Math.hypot(bx - anchor.x, by - anchor.y);
             if (dist < 70) {
               const w = (1 - dist / 70) ** 2;
@@ -829,40 +1078,215 @@ function LogoWeave({ onDone }: { onDone: () => void }) {
           p.y += p.vy * dt;
         }
       }
+    };
 
-      // firele
-      const P = (p: Pt) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
-      let lines = "";
-      if (phase === "descend") lines += `<line x1="${sp.x}" y1="0" x2="${sp.x}" y2="${sp.y}" stroke-width="1" opacity=".6"/>`;
-      L.forEach((c, k) => {
-        const live = k === ci && phase === "trace";
-        if (doneTrace[k] <= 0 && !live) return;
-        const pts = c.slice(0, Math.max(1, doneTrace[k] + 1)).map((p, i) => P({ x: p.x + D[k][i].x, y: p.y + D[k][i].y }));
-        if (live) pts.push(P(sp));
-        lines += `<polyline points="${pts.join(" ")}" stroke-width="1.3"/>`;
+    const update = (dt: number) => {
+      const sp = ctl.pos;
+      if (present() && mode !== "weave" && mode !== "hunt" && mode !== "down") setMode("hunt");
+      if (!present() && mode === "hunt" && clock - mouse.left > 0.5) afterWeave();
+
+      footholds.length = 0;
+      if (mode === "weave" || mode === "repair") {
+        // picioarele se prind de firele întregi
+        seg.forEach((s, c) => {
+          for (let k = 0; k < s.length; k += 2) if (s[k] === 1) footholds.push({ ...P(c, k), w: 0, h: 0 });
+        });
+        if (follow()) {
+          if (mode === "repair") {
+            burst(lb.x + lb.w / 2, lb.y + lb.h / 2, 30, [GREEN, CYAN, "#c8fff4"], 220);
+            say(lb.x + lb.w / 2, lb.y - 14, "pânză nouă ✓", GREEN);
+            setMode("toHang");
+          } else afterWeave();
+        }
+      } else if (mode === "toHang") {
+        const A = P(ak, ai);
+        Object.assign(target, { x: A.x, y: A.y + HANG });
+        ctl.heading = Math.atan2(A.y - sp.y, A.x - sp.x);
+        if (Math.hypot(sp.x - target.x, sp.y - target.y) < 8) setMode("hang");
+      } else if (mode === "hang") {
+        // pendul: θ'' = −(g/L)·sin θ − frecare·θ'
+        const k = GRAV / HANG;
+        const before = om;
+        om += (-k * Math.sin(th) - 0.12 * om) * dt;
+        if (Math.sign(before) !== Math.sign(om) && before !== 0) turns++;
+        th += om * dt;
+        // când leagănul scade sub ~17°, păianjenul se mai împinge puțin în sensul mișcării
+        const amp = Math.acos(Math.max(-1, 1 - (0.5 * om * om) / k - (1 - Math.cos(th))));
+        if (amp < 0.3) om += Math.sign(om || 1) * 0.9 * dt;
+        // firul ca un elastic: se lungește jos, unde leagănul e mai rapid
+        const eq = HANG * (1 + 0.07 * om * om);
+        lenV += (-55 * (len - eq) - 4.5 * lenV) * dt;
+        len += lenV * dt;
+        const A = P(ak, ai);
+        Object.assign(target, { x: A.x + Math.sin(th) * len, y: A.y + Math.cos(th) * len });
+        ctl.heading = Math.atan2(A.y - sp.y, A.x - sp.x); // capul spre fir, se ține de el
+        // un leagăn complet (dreapta, apoi stânga), logoul întreg: redarea poate începe
+        if (turns >= 2 && !signaled) {
+          signaled = true;
+          doneRef.current();
+        }
+      } else if (mode === "down") {
+        // K.O.: stă jos cu picioarele strânse, apoi se ridică cu viața plină
+        if (clock - foe.downAt > KO_TIME) {
+          foe.hp = SPIDER_HP;
+          burst(sp.x, sp.y, 24, [PINK, YELLOW], 200);
+          say(sp.x, sp.y - 30, "s-a ridicat!", PINK);
+          if (foe.wasWeaving) setMode("weave");
+          else afterWeave();
+        }
+      } else hunt(dt);
+    };
+
+    const P2 = (p: Pt) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+    const draw = (now: number) => {
+      const sp = ctl.pos;
+      // firele întregi: cele proaspete verzi, cele vechi la culoarea mătăsii
+      const paths = ["", "", ""];
+      seg.forEach((s, c) => {
+        for (let k = 0; k < s.length; k++) {
+          if (s[k] !== 1) continue;
+          const age = clock - born[c][k];
+          paths[age < 0.7 ? 0 : age < 1.6 ? 1 : 2] += `M${P2(P(c, k))}L${P2(P(c, k + 1))}`;
+        }
       });
-      if (hanging && A) {
-        // firul se curbează puțin în sens opus mișcării, ca un elastic tras
-        const mx = (A.x + sp.x) / 2;
-        const my = (A.y + sp.y) / 2;
-        const nx = -(sp.y - A.y) / pullN;
-        const ny = (sp.x - A.x) / pullN;
-        const bend = -om * 9 - lenV * 0.02;
-        lines += `<path d="M${P(A)} Q${P({ x: mx + nx * bend, y: my + ny * bend })} ${P(sp)}" stroke-width="1.2"/>`;
+      // firele rupte: două capete care atârnă
+      let loose = "";
+      seg.forEach((s, c) => {
+        for (let k = 0; k < s.length; k++) {
+          if (s[k] !== 2) continue;
+          const p = P(c, k);
+          const q = P(c, k + 1);
+          const sw = Math.sin(now * 0.004 + k) * 3;
+          loose += `M${P2(p)}Q${P2({ x: p.x + (q.x - p.x) * 0.3, y: p.y + 4 })} ${P2({ x: p.x + (q.x - p.x) * 0.25 + sw, y: p.y + 9 })}`;
+          loose += `M${P2(q)}Q${P2({ x: q.x + (p.x - q.x) * 0.3, y: q.y + 4 })} ${P2({ x: q.x + (p.x - q.x) * 0.25 - sw, y: q.y + 9 })}`;
+        }
+      });
+      let threads = "";
+      if (descending) threads += `M${sp.x.toFixed(1)},0L${P2(sp)}`;
+      if (run && !approach) threads += `M${P2(P(run.c, run.path[rj]))}L${P2(sp)}`;
+      if (mode === "hang" || mode === "hunt" || mode === "toHang") {
+        // firul de care atârnă se curbează puțin în sens opus mișcării, ca un elastic tras
+        const A = P(ak, ai);
+        const n = Math.hypot(sp.x - A.x, sp.y - A.y) || 1;
+        const bend = mode === "hang" ? -om * 9 - lenV * 0.02 : 0;
+        const m = { x: (A.x + sp.x) / 2 - ((sp.y - A.y) / n) * bend, y: (A.y + sp.y) / 2 + ((sp.x - A.x) / n) * bend };
+        threads += `M${P2(A)}Q${P2(m)} ${P2(sp)}`;
       }
+      let fx = "";
+      for (const s of sparks) fx += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="1.8" fill="${s.c}" opacity="${Math.max(0, s.life / 0.9).toFixed(2)}"/>`;
+      for (const t of texts)
+        fx += `<text x="${t.x.toFixed(1)}" y="${(t.y - t.t * 30).toFixed(1)}" fill="${t.c}" opacity="${Math.max(0, 1 - t.t / 1.1).toFixed(2)}" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="14" font-weight="700" style="filter:drop-shadow(0 0 6px ${t.c})">${t.text}</text>`;
+      if (mouse.inside) {
+        // cursorul nostru (cel al sistemului e ascuns); tremură și se înroșește când e mușcat
+        const j = shake > 0 ? 5 : 0;
+        const x = mouse.x + rnd(-j, j);
+        const y = mouse.y + rnd(-j, j);
+        const hit = shake > 0;
+        const arrow = "M0 0L0 17L4.5 13L8 20L10.5 19L7 12L12.5 12Z";
+        const mono = `font-family="ui-monospace,Consolas,monospace" text-anchor="middle"`;
+        if (mouse.dead) {
+          // mort: cursor gri, culcat, cu numărătoarea până revine
+          const left = Math.max(1, Math.ceil(RESPAWN_TIME - (clock - mouse.diedAt)));
+          fx += `<path transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(115 6 10)" d="${arrow}" fill="#3b4450" stroke="#07090d" stroke-width="1.5"/>`;
+          fx += `<text x="${mouse.x.toFixed(1)}" y="${(mouse.y + 38).toFixed(1)}" fill="${PINK}" ${mono} font-size="11" font-weight="700">click ca să revii · ${left}</text>`;
+        } else {
+          // după ce revine clipește cât e ferit de mușcături
+          const safe = clock < mouse.safeUntil;
+          const blink = safe && Math.floor(clock * 10) % 2 === 0 ? 0.35 : 1;
+          fx += `<path transform="translate(${x.toFixed(1)},${y.toFixed(1)})" d="${arrow}" opacity="${blink}" fill="${hit ? PINK : "#e7ecf2"}" stroke="#07090d" stroke-width="1.5" style="filter:drop-shadow(0 0 ${hit ? 7 : 2}px ${hit ? PINK : safe ? CYAN : "#000"})"/>`;
+          if (mouse.speed > CUT_SPEED) fx += `<circle cx="${mouse.x}" cy="${mouse.y}" r="10" fill="none" stroke="${PINK}" opacity=".35"/>`;
+        }
+        // bara de viață, sub cursor
+        const k = mouse.hp / MAX_HP;
+        const hc = k > 0.6 ? GREEN : k > 0.3 ? YELLOW : PINK;
+        const bx = mouse.x - 12;
+        const by = mouse.y + 24;
+        fx += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="40" height="5" rx="2.5" fill="#1d2530" stroke="#07090d"/>`;
+        if (k > 0) fx += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${(40 * k).toFixed(1)}" height="5" rx="2.5" fill="${hc}" style="filter:drop-shadow(0 0 3px ${hc})"/>`;
+        fx += `<text x="${(bx + 46).toFixed(1)}" y="${(by + 5).toFixed(1)}" fill="${hc}" font-family="ui-monospace,Consolas,monospace" font-size="9">${Math.ceil(mouse.hp)}</text>`;
+      }
+      // bara de viață a păianjenului, deasupra lui (când a fost lovit, când vânează sau e K.O.)
+      if (foe.hp < SPIDER_HP || mode === "hunt" || mode === "down") {
+        const k = foe.hp / SPIDER_HP;
+        const fc = mode === "down" ? "#5b6673" : k > 0.6 ? CYAN : k > 0.3 ? YELLOW : PINK;
+        const bx = sp.x - 22;
+        const by = sp.y - 34;
+        fx += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="44" height="5" rx="2.5" fill="#1d2530" stroke="#07090d"/>`;
+        if (k > 0) fx += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${(44 * k).toFixed(1)}" height="5" rx="2.5" fill="${fc}" style="filter:drop-shadow(0 0 3px ${fc})"/>`;
+        if (mode === "down") {
+          const left = Math.max(1, Math.ceil(KO_TIME - (clock - foe.downAt)));
+          fx += `<text x="${sp.x.toFixed(1)}" y="${(by - 6).toFixed(1)}" fill="${YELLOW}" font-family="ui-monospace,Consolas,monospace" font-size="11" font-weight="700" text-anchor="middle">K.O. · ${left}</text>`;
+        }
+      }
+      const hint =
+        mouse.dead && mouse.inside ? "păianjenul a câștigat runda" :
+        mode === "down" ? "l-ai pus la pământ! rupe pânza cât stă jos" :
+        mode === "hunt" ? "click pe păianjen: îl lovești (dublu după ce sare) · repede: rupi firele" :
+        mode === "repair" ? "repară pânza…" :
+        mode === "hang" ? "rupe pânza cu mouse-ul, dacă îndrăznești" : "";
+      if (hint)
+        fx += `<text x="${(lb.x + lb.w / 2).toFixed(1)}" y="${(lb.y - 18).toFixed(1)}" fill="#7c8794" opacity=".75" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11">${hint}</text>`;
       if (web.current)
-        web.current.innerHTML = `<g fill="none" stroke="#c8fff4" stroke-linecap="round" stroke-linejoin="round" opacity="0.85" style="filter:drop-shadow(0 0 3px ${CYAN})">${lines}</g>`;
+        web.current.innerHTML =
+          `<g fill="none" stroke-linecap="round" stroke-linejoin="round">` +
+          `<path d="${paths[2]}" stroke="#c8fff4" stroke-width="1.3" opacity=".85" style="filter:drop-shadow(0 0 3px ${CYAN})"/>` +
+          `<path d="${paths[1]}" stroke="#9dffd6" stroke-width="1.4" opacity=".9" style="filter:drop-shadow(0 0 3px ${GREEN})"/>` +
+          `<path d="${paths[0]}" stroke="${GREEN}" stroke-width="1.6" style="filter:drop-shadow(0 0 4px ${GREEN})"/>` +
+          `<path d="${loose}" stroke="#c8fff4" stroke-width="1" opacity=".4"/>` +
+          `<path d="${threads}" stroke="#c8fff4" stroke-width="1.2" opacity=".85" style="filter:drop-shadow(0 0 3px ${CYAN})"/>` +
+          `</g>${fx}`;
+    };
+
+    // păianjenul apare deasupra primei litere și coboară pe fir
+    Object.assign(ctl, { speed: SPEED, heading: Math.PI / 2, pos: { x: L[0][0].x, y: -60 } });
+    Object.assign(target, { x: L[0][0].x, y: 0 });
+    footholds.length = 0;
+    setSpawned(true);
+
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      clock += dt;
+      update(dt);
+      cursor(dt);
+      physics(dt);
+      for (const s of sparks) {
+        s.life -= dt;
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.vy += 200 * dt;
+      }
+      for (let i = sparks.length - 1; i >= 0; i--) if (sparks[i].life <= 0) sparks.splice(i, 1);
+      for (const t of texts) t.t += dt;
+      for (let i = texts.length - 1; i >= 0; i--) if (texts[i].t > 1.1) texts.splice(i, 1);
+      shake = Math.max(0, shake - dt);
+      // viața: revine singur după câteva secunde; altfel se reface încet dacă n-a mai fost mușcat de 3 s
+      if (mouse.dead && clock - mouse.diedAt > RESPAWN_TIME) respawn();
+      if (!mouse.dead && clock - mouse.hitAt > 3) mouse.hp = Math.min(MAX_HP, mouse.hp + REGEN * dt);
+      // și păianjenul se reface încet dacă n-a mai fost lovit de 3 s; clipește alb scurt când e lovit
+      if (mode !== "down" && clock - foe.hitAt > 3) foe.hp = Math.min(SPIDER_HP, foe.hp + SPIDER_REGEN * dt);
+      if (ctl.hurt && clock - foe.hitAt > 0.12) ctl.hurt = false;
+      draw(now);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerleave", onLeave);
+      el.removeEventListener("pointercancel", onLeave);
+      el.removeEventListener("pointerdown", onDown);
+    };
   }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div ref={box} className="pointer-events-none absolute inset-0" aria-hidden>
+    // primește mouse-ul (pentru jocul cu pânza); cursorul sistemului e ascuns, îl desenăm noi
+    <div ref={box} className="absolute inset-0 cursor-none" aria-hidden>
       {/* imaginea doar dă conturul literelor; nu se afișează */}
-      <img ref={logo} src="/saveity-logo.png" alt="" className="absolute opacity-0" />
-      <svg ref={web} className="absolute inset-0 h-full w-full overflow-visible" />
+      <img ref={logo} src="/saveity-logo.png" alt="" className="pointer-events-none absolute opacity-0" />
+      <svg ref={web} className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" />
       {spawned && <Spider target={target} color={CYAN} words={footholds} onLand={() => {}} ctl={ctl} />}
     </div>
   );
@@ -1081,6 +1505,19 @@ function SpiderIcon() {
 const LEG_ANGLES = [-28, -62, -112, -150, 28, 62, 112, 150].map((d) => (d * Math.PI) / 180);
 const REACH = 64;
 const SPEED = 900; // px/s
+/**
+ * Mersul „mecanic”: picioarele pășesc pe rând, câte o pereche în diagonală (stânga-față cu dreapta-spate etc.),
+ * fiecare pereche în fereastra ei de GAIT_SLOT ms. Pasul e scurt și sec (STEP_TIME), cu ridicare joasă și oprire bruscă;
+ * la aterizare piciorul „prinde” rândul (o clemă care se strânge). Un picior întins prea mult pășește oricând.
+ */
+const GAIT = [
+  [0, 6],
+  [4, 2],
+  [1, 7],
+  [5, 3],
+];
+const GAIT_SLOT = 55;
+const STEP_TIME = 0.07;
 
 interface Foot {
   x: number;
@@ -1091,16 +1528,27 @@ interface Foot {
   ty: number;
   t: number;
   moving: boolean;
+  /** piciorul e ridicat (amenințare) și nu pășește */
+  up: boolean;
+  /** clema de la aterizare: 1 imediat după ce a prins rândul, scade spre 0 */
+  grip: number;
 }
 
 /**
  * Comenzi opționale, citite la fiecare cadru (obiectul se modifică pe loc, fără re-randare):
  * viteza, direcția capului (de ex. spre firul de care atârnă) și poziția curentă, scrisă de păianjen.
+ * `raised`: picioarele ridicate (indici în LEG_ANGLES); `tuck`: cât de strânse sunt picioarele (1 = normal);
+ * `angry`: strălucire roz și colți (când vânează cursorul); `hurt`: alb, cât e lovit; `out`: K.O. (gri, ochi în X).
  */
 interface SpiderCtl {
   speed: number;
   heading: number | null;
   pos: Pt;
+  raised?: number[];
+  tuck?: number;
+  angry?: boolean;
+  hurt?: boolean;
+  out?: boolean;
 }
 
 function Spider({ target, color, words, onLand, ctl }: { target: Pt; color: string; words: Rect[]; onLand: (r: Rect) => void; ctl?: SpiderCtl }) {
@@ -1117,7 +1565,7 @@ function Spider({ target, color, words, onLand, ctl }: { target: Pt; color: stri
       s.feet = LEG_ANGLES.map((a) => {
         const x = s.x + Math.cos(s.heading + a) * REACH;
         const y = s.y + Math.sin(s.heading + a) * REACH;
-        return { x, y, fx: x, fy: y, tx: x, ty: y, t: 1, moving: false };
+        return { x, y, fx: x, fy: y, tx: x, ty: y, t: 1, moving: false, up: false, grip: 0 };
       });
     }
     const nearestWord = (p: Pt): Rect | undefined => {
@@ -1159,29 +1607,46 @@ function Spider({ target, color, words, onLand, ctl }: { target: Pt; color: stri
       }
       const vx = dist > 0.5 ? (dx / dist) * Math.min(dist, 120) : 0;
       const vy = dist > 0.5 ? (dy / dist) * Math.min(dist, 120) : 0;
-      const movingCount = s.feet.filter((f) => f.moving).length;
+      const R = REACH * (ctl?.tuck ?? 1);
+      // perechea de picioare care are voie să pășească acum
+      const turnLegs = GAIT[Math.floor(now / GAIT_SLOT) % GAIT.length];
       s.feet.forEach((f, i) => {
+        if (ctl?.raised?.includes(i)) {
+          // piciorul ridicat: întins în față, tremură puțin
+          const side = LEG_ANGLES[i] > 0 ? 1 : -1;
+          const w = s.heading + side * (0.38 + 0.22 * Math.sin(now * 0.02 + (side > 0 ? 0 : 2)));
+          const k = Math.min(1, dt * 16);
+          f.x += (s.x + Math.cos(w) * REACH * 1.15 - f.x) * k;
+          f.y += (s.y + Math.sin(w) * REACH * 1.15 - f.y) * k;
+          Object.assign(f, { moving: false, t: 1, up: true });
+          return;
+        }
+        f.up = false;
+        f.grip = Math.max(0, f.grip - dt / 0.18);
         const a = s.heading + LEG_ANGLES[i];
-        const ix = s.x + Math.cos(a) * REACH;
-        const iy = s.y + Math.sin(a) * REACH;
+        const ix = s.x + Math.cos(a) * R;
+        const iy = s.y + Math.sin(a) * R;
         if (f.moving) {
-          f.t = Math.min(1, f.t + dt / 0.11);
+          f.t = Math.min(1, f.t + dt / STEP_TIME);
           // ținta piciorului merge odată cu corpul, ca să nu rămână în urmă la viteză mare
-          if (Math.hypot(f.tx - ix, f.ty - iy) > REACH * 0.9) {
+          if (Math.hypot(f.tx - ix, f.ty - iy) > R * 0.9) {
             f.tx = ix;
             f.ty = iy;
           }
-          const e = f.t * f.t * (3 - 2 * f.t);
+          // sec: pleacă repede și se oprește brusc; ridicare joasă, în unghi (urcă repede, coboară drept pe rând)
+          const e = 1 - (1 - f.t) ** 3;
+          const lift = f.t < 0.35 ? f.t / 0.35 : (1 - f.t) / 0.65;
           f.x = f.fx + (f.tx - f.fx) * e;
-          f.y = f.fy + (f.ty - f.fy) * e - Math.sin(Math.PI * f.t) * 10;
+          f.y = f.fy + (f.ty - f.fy) * e - lift * 7;
           if (f.t >= 1) {
             f.moving = false;
+            f.grip = 1;
             const w = nearestWord({ x: f.tx, y: f.ty });
             if (w) props.current.onLand(w);
           }
         } else if (
-          Math.hypot(f.x - ix, f.y - iy) > REACH * 1.1 ||
-          (Math.hypot(f.x - ix, f.y - iy) > REACH * 0.5 && movingCount < 4 && i % 2 === Math.floor(now / 110) % 2)
+          Math.hypot(f.x - ix, f.y - iy) > R * 1.25 ||
+          (turnLegs.includes(i) && Math.hypot(f.x - ix, f.y - iy) > R * 0.3)
         ) {
           const p = { x: ix + vx * 0.35, y: iy + vy * 0.35 };
           const w = nearestWord(p);
@@ -1195,7 +1660,12 @@ function Spider({ target, color, words, onLand, ctl }: { target: Pt; color: stri
     const draw = () => {
       const el = svg.current;
       if (!el) return;
-      const col = props.current.color;
+      const c = props.current.ctl;
+      const out = !!c?.out;
+      const hurt = !!c?.hurt;
+      const col = hurt ? "#ffffff" : out ? "#5b6673" : props.current.color;
+      const angry = !!c?.angry;
+      const glow = hurt ? "#ffffff" : angry ? PINK : col;
       const legs = s.feet
         .map((f, i) => {
           const a = s.heading + LEG_ANGLES[i];
@@ -1210,18 +1680,30 @@ function Spider({ target, color, words, onLand, ctl }: { target: Pt; color: stri
           const ny = ((f.x - hx) / (d || 1)) * side;
           const kx = mx + nx * lift * 0.6 - Math.cos(s.heading) * 6;
           const ky = my + ny * lift * 0.6 - Math.sin(s.heading) * 6;
-          return `<polyline points="${hx},${hy} ${kx},${ky} ${f.x},${f.y}" fill="none" stroke="${col}" stroke-width="1.7" stroke-linejoin="round"/>` +
-            `<circle cx="${kx}" cy="${ky}" r="2.2" fill="${PINK}"/><circle cx="${f.x}" cy="${f.y}" r="1.8" fill="${col}"/>`;
+          const lc = f.up ? YELLOW : col;
+          // articulații pătrate (mecanic); piciorul pus pe rând: o clemă [ ] care se strânge la aterizare
+          let foot = f.up || f.moving ? `<circle cx="${f.x}" cy="${f.y}" r="${f.up ? 2.8 : 1.6}" fill="${lc}"/>` : `<rect x="${f.x - 1.6}" y="${f.y - 1.6}" width="3.2" height="3.2" fill="${lc}"/>`;
+          if (!f.moving && !f.up && f.grip > 0) {
+            const w = 3 + 3 * f.grip;
+            foot +=
+              `<path d="M${f.x - w + 1.5},${f.y - 3}h-1.5v6h1.5M${f.x + w - 1.5},${f.y - 3}h1.5v6h-1.5" fill="none" stroke="${lc}" stroke-width="1.1" opacity="${(0.4 + 0.6 * f.grip).toFixed(2)}"/>`;
+          }
+          return `<polyline points="${hx},${hy} ${kx},${ky} ${f.x},${f.y}" fill="none" stroke="${lc}" stroke-width="1.7" stroke-linejoin="miter"/>` +
+            `<rect x="${kx - 2}" y="${ky - 2}" width="4" height="4" fill="${PINK}"/>${foot}`;
         })
         .join("");
       const deg = (s.heading * 180) / Math.PI;
+      const eye = angry ? 1.6 : 1;
       const body =
         `<g transform="translate(${s.x},${s.y}) rotate(${deg})">` +
         `<rect x="-15" y="-5.5" width="26" height="11" rx="5.5" fill="#07090d" stroke="${col}" stroke-width="1.8"/>` +
         `<circle cx="15" cy="0" r="4.5" fill="#07090d" stroke="${col}" stroke-width="1.6"/>` +
-        `<circle cx="17" cy="-1.6" r="1" fill="${PINK}"/><circle cx="17" cy="1.6" r="1" fill="${PINK}"/>` +
+        (out
+          ? `<path d="M15.6 -3.2 18.2 -0.6M18.2 -3.2 15.6 -0.6M15.6 0.6 18.2 3.2M18.2 0.6 15.6 3.2" stroke="${PINK}" stroke-width="1.1"/>`
+          : `<circle cx="17" cy="-1.6" r="${eye}" fill="${PINK}"/><circle cx="17" cy="1.6" r="${eye}" fill="${PINK}"/>`) +
+        (angry ? `<path d="M19 -2.5 23 -1M19 2.5 23 1" stroke="${PINK}" stroke-width="1.4" fill="none"/>` : "") +
         `<line x1="-11" y1="0" x2="7" y2="0" stroke="${col}" stroke-width="1" opacity=".5"/></g>`;
-      el.innerHTML = `<g style="filter:drop-shadow(0 0 3px ${col})">${legs}${body}</g>`;
+      el.innerHTML = `<g style="filter:drop-shadow(0 0 3px ${glow})">${legs}${body}</g>`;
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);

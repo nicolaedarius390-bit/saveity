@@ -1,4 +1,4 @@
-# Royalty Radar / Saveity: predare (13 dec 2026)
+# Royalty Radar / Saveity: predare (actualizat 15 dec 2026)
 
 Termen livrabil: **13 dec, ora 10:00**. După **ora 03:00 nu mai adăugăm funcții**. Planul complet e în `PLAN.md`.
 
@@ -10,7 +10,9 @@ Termen livrabil: **13 dec, ora 10:00**. După **ora 03:00 nu mai adăugăm func�
 3. `npm run reset`, apoi `npm run dev`. Terminalul rămâne deschis.
 4. Deschide http://localhost:5173 și apasă „Scanează”.
 
-Teste: `npm test` (**86 trec**, verificat după pull-ul din 13 dec). Tipuri: `npm run typecheck`. Alte comenzi: `npm run warm` (pregătește starea de demo),
+Teste: `npm test` (**111 din 112 trec**, 14 dec). Singurul care pică, „UPFR: coproducția”, ține de `data/profile.json` local:
+„Global Records” are `confirmare_bancara_noua: true`, așa că în dosar intră și `upfr-a-actualizare-date.html`. Nu e o eroare în cod;
+ori scoți bifa din profil, ori ajustezi testul. Tipuri: `npm run typecheck`. Alte comenzi: `npm run warm` (pregătește starea de demo),
 `npm run lists:demo`, `npm run catalog:import`.
 
 ## Ce merge
@@ -30,12 +32,26 @@ Teste: `npm test` (**86 trec**, verificat după pull-ul din 13 dec). Tipuri: `np
   identificare, UPFR cerere de repartiție + declarație pe proprie răspundere, CREDIDAM declarație de verificare
   (`server/src/requests.ts`). PDF-ul îl tipărește Chromium (`CHROME_PATH` sau cel din `~/.cache/ms-playwright`).
   Profilul titularului: `data/profile.json` (nu e în git; CNP, IBAN, domiciliu nu se salvează). Câmpurile goale rămân linii de completat de mână.
-- **Păianjenul (F13)**: cu bifa „crawl live”, Panoul arată un păianjen neon care citește pagina reală a listei și duce potrivirile
+- **Păianjenul (F13)**: la fiecare scanare (bifa „crawl live” a fost scoasă: scanarea trece mereu prin crawler), Panoul arată un păianjen neon care citește pagina reală a listei și duce potrivirile
   în sertarele Auto / La confirmare (`web/src/components/Crawler.tsx`). E o reluare din date reale
   (`GET /api/sources/:id/replay`); listele de pe crawl se păstrează în `data/downloads/`.
+  Cât se citesc listele, păianjenul țese logoul din pânză și e un mini-joc (`LogoWeave` în `Crawler.tsx`, PLAN F13.E și F13.H):
+  mouse-ul mișcat repede rupe firele, păianjenul îl vânează și îl mușcă (cursorul are 100 de viață, revine la click sau după 3 s);
+  click pe păianjen îl lovește (120 de viață, dublu imediat după ce a sărit), la 0 stă K.O. 4 s, apoi repară logoul.
+  Redarea potrivirilor începe abia după ce logoul e întreg și mouse-ul a ieșit din chenar.
+  Mersul păianjenului e „mecanic” (F13.J): picioarele pășesc pe rând, câte o pereche în diagonală, pas sec, și prind rândul
+  cu o clemă [ ]; ritmul din `GAIT_SLOT` și `STEP_TIME` în `Crawler.tsx`.
 - **Listă încărcată din UI**: „Trage aici lista OGC” pe Panou.
 - **UI Saveity** (după `Saveity_demo.html`): logo, temă luminoasă/întunecată, fundal „Aurora” discret, contrast mărit,
   cardurile din Cereri cu fundal plin. Toate funcțiile vechi au rămas.
+- **Pânze de păianjen în UI** (PLAN F13.F, F13.G): în colțurile ecranului (`WebBackdrop.tsx`; pe ecrane late și câte o jumătate pe margini)
+  și câte una în colțul cardurilor, plus fire între cuvintele titlurilor și între rândurile paragrafelor (`ContentWebs.tsx`).
+  Mouse-ul repede le rupe; se refac singure după 5 s, firele din fundal în neon roz-verde. Colțul dreapta-jos nu primește pânză,
+  iar un card cu `data-no-web` (Jurnal scanare) nu primește deloc. Cu „reduce mișcarea” stau pe loc; pe touch nu reacționează.
+- **Scris „spooky”** (PLAN F13.I): titlurile h1–h3 în Mystery Quest (Google Fonts, are diacritice), cu strălucire neon; restul în Figtree.
+  Fontul se schimbă din `--font-spooky` în `web/src/index.css`. Logoul strălucește verde (`.logo-glow`, mai tare la hover).
+- **„Surse scanate” pe Panou** (F13.K, `components/SilkSources.tsx`): fir de mătase cu un păianjen mic, câte un cocon pentru fiecare
+  organism, bara de sumă e un fir verde cu o picătură de rouă. A înlocuit linia de metrou (`MetroStop`).
 
 ## De făcut, în ordinea priorității
 
@@ -63,4 +79,5 @@ Teste: `npm test` (**86 trec**, verificat după pull-ul din 13 dec). Tipuri: `np
 
 - Commit direct pe `main`, mesaje în română. `PLAN.md`, `README.md`, `CLAUDE.md` și acest fișier se scriu în română.
 - Înainte de push: `git pull --rebase` (cu modificări locale: `git stash`, pull, `git stash pop`).
+- Folderul local nu e un repo git (copie descărcată): modificările din 14–15 dec trebuie puse peste un clone înainte de commit.
 - La Claude nu ajung liste întregi și nici date personale; PDF-urile cu text se citesc din coordonate, fără AI.
