@@ -99,7 +99,22 @@ npm run reset             # starea de pornire din data/
 npm run dev               # API pe :3001, interfața pe http://localhost:5173
 ```
 
-Apoi apasă **Scanează** pe Panou.
+Deschide http://localhost:5173, creează un cont (**Creează unul**) și organizația ta, apoi importă catalogul și apasă
+**Scanează** pe Panou (sau **Resetează la demo**). Emailurile (confirmare, parolă uitată, invitații) nu pleacă încă
+nicăieri: le găsești în `data/outbox/` și în consola serverului, cu linkul de deschis.
+
+### Conturi și roluri
+
+Fiecare organizație (label) are datele ei: catalog, liste, potriviri, cereri, ipoteze. Din meniul contului (dreapta sus):
+**Contul meu** (nume, email, parolă, sesiuni, exportul datelor, ștergerea contului) și **Organizația și membrii**
+(invitații, roluri, transfer, ștergere).
+
+| Rol | Ce poate |
+|---|---|
+| Proprietar | tot, plus transferul și ștergerea organizației |
+| Administrator | membrii și invitațiile (fără alți administratori), resetarea datelor |
+| Membru | scanează, încarcă liste, importă catalogul, confirmă, face cereri |
+| Artist | doar piesele lui, în vederea Artist (numele de artist e fixat la invitație) |
 
 | Comandă | Ce face |
 |---|---|
@@ -124,6 +139,8 @@ Listele dintr-o celulă se despart cu `;`, iar autorii pot avea cotă: `Irina Ri
 
 ```
 server/src/
+  auth/            conturi: înregistrare, logare, sesiuni, email, parolă, organizații, roluri, invitații
+  db.ts            baza de date SQLite (node:sqlite) și migrațiile
   crawler.ts       caută listele pe site-urile OGC
   extract/         rânduri din PDF, Excel, CSV, HTML (pdfTable.ts citește PDF-ul după coordonate)
   normalize.ts     diacritice, feat., versiuni, chirilică

@@ -10,6 +10,7 @@ export default function Background() {
       <div className="aurora-blob aurora-violet" />
       <div className="aurora-blob aurora-blue" />
       <div className="aurora-blob aurora-pink" />
+      <div className="content-scrim" />
     </div>
   );
 }

@@ -5,7 +5,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { PDFDocument } from "pdf-lib";
 import { render } from "./mustache.js";
-import { DATA_DIR, getState } from "./store.js";
+import { currentOrg, DATA_DIR, getState, orgSetting, setOrgSetting } from "./store.js";
 import type { Claim, ClaimDocField, ClaimDocs, HolderProfile, SourceDocument, Track, UnidentifiedRow } from "./types.js";
 import { DECLARATIE_FILE, declaratiiPdf, valideaza, type DeclaratieOpera } from "./ucmrDeclaratie.js";
 import { isTv } from "./value.js";
@@ -91,6 +91,9 @@ function specs(): Record<string, TemplateSpec> {
 // ——— profilul titularului (sursa „cont”): data/profile.json, pe numele titularului ———
 
 export function loadProfiles(): Record<string, HolderProfile> {
+  // în contul unei organizații: profilurile ei (org_settings); în scripturi: data/profile.json
+  const own = orgSetting<Record<string, HolderProfile>>("profiles");
+  if (own || currentOrg()) return own ?? {};
   return fs.existsSync(PROFILE_FILE) ? JSON.parse(fs.readFileSync(PROFILE_FILE, "utf8")) : {};
 }
 
@@ -106,6 +109,7 @@ export function saveProfile(holder: string, values: HolderProfile): HolderProfil
   }
   const all = loadProfiles();
   all[holder] = clean;
+  if (setOrgSetting("profiles", all)) return clean;
   fs.writeFileSync(PROFILE_FILE, JSON.stringify(all, null, 2) + "\n");
   return clean;
 }

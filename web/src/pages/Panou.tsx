@@ -2,11 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, fmtMoney, type Assumptions, type CatalogImport, type ListUploadMeta, type MatchView, type ScanStatus, type SourceSeed, type Summary } from "../api";
 import { useView } from "../App";
+import { hasRole, useAuth } from "../auth";
 import Crawler from "../components/Crawler";
 import { DeadlineAlert, Empty } from "../components/ui";
 
 export default function Panou() {
   const { artist, version, bump } = useView();
+  const { me } = useAuth();
+  /** artiștii doar văd; membrii scanează și încarcă; administratorii pot și reseta datele */
+  const canWork = hasRole(me, "member");
+  const canReset = hasRole(me, "admin");
   const [s, setS] = useState<Summary>();
   const [scan, setScan] = useState<ScanStatus>();
   const [crawl, setCrawl] = useState(false);
@@ -96,6 +101,7 @@ export default function Panou() {
   return (
     <div className="space-y-8">
       {/* Bara de scanare: aceleași acțiuni ca înainte, în stilul butoanelor din design */}
+      {canWork && (
       <div className="flex flex-wrap items-center justify-end gap-3">
         <label className="flex items-center gap-2 whitespace-nowrap text-sm text-muted">
           <input type="checkbox" checked={crawl} onChange={(e) => setCrawl(e.target.checked)} />
@@ -109,12 +115,22 @@ export default function Panou() {
           <input type="checkbox" checked={mainDemo} onChange={(e) => setMainDemo(e.target.checked)} />
           demo principal
         </label>
-        <button className="btn-ghost" onClick={reset}>Resetează</button>
-        <button className="btn-ghost" onClick={resetDemo} title="Încarcă starea pregătită cu npm run warm (potriviri și cereri gata)">Resetează la demo</button>
+        {canReset && (
+          <>
+            <button
+              className="btn-ghost"
+              onClick={() => window.confirm("Ștergi listele, potrivirile și cererile organizației? Catalogul rămâne.") && void reset()}
+            >
+              Resetează
+            </button>
+            <button className="btn-ghost" onClick={resetDemo} title="Încarcă starea pregătită cu npm run warm (potriviri și cereri gata)">Resetează la demo</button>
+          </>
+        )}
         <button className="btn-primary" onClick={startScan} disabled={scan?.running}>
           {scan?.running ? "Scanez…" : "Scanează"}
         </button>
       </div>
+      )}
 
       {scan?.running && <ScanBar scan={scan} />}
 
@@ -175,7 +191,7 @@ export default function Panou() {
             <button className="underline" onClick={() => setShowAssumptions((x) => !x)}>Ipoteze de calcul</button> · sume estimate din
             difuzările raportate; suma finală o stabilește organismul la repartizare.
           </p>
-          {showAssumptions && <AssumptionsPanel onSaved={bump} />}
+          {showAssumptions && <AssumptionsPanel onSaved={bump} readOnly={!canWork} />}
         </div>
       </div>
 
@@ -193,6 +209,7 @@ export default function Panou() {
       </section>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        {canWork && (
         <section>
           <h2 className="mb-1 mt-0 text-2xl font-extrabold">Liste și catalog</h2>
           <CatalogPanel onImported={bump} />
@@ -204,6 +221,7 @@ export default function Panou() {
             }}
           />
         </section>
+        )}
 
         <section className={`flex flex-col rounded-2xl bg-panel p-5 ${spider && !showJournal ? "" : "max-h-[460px]"}`}>
           <div className="mb-3 flex items-baseline justify-between gap-3">
@@ -306,7 +324,7 @@ function Counter({ value, ms = 700 }: { value: number; ms?: number }) {
 }
 
 
-function AssumptionsPanel({ onSaved }: { onSaved: () => void }) {
+function AssumptionsPanel({ onSaved, readOnly }: { onSaved: () => void; readOnly?: boolean }) {
   const [a, setA] = useState<Assumptions>();
   useEffect(() => {
     api.assumptions().then(setA);
@@ -352,7 +370,7 @@ function AssumptionsPanel({ onSaved }: { onSaved: () => void }) {
         ))}
       </div>
       <p className="mt-2 text-[11px] text-muted">Rândurile de pe posturi TV sau cablu („Pro Tv International”, listele CREDIDAM „TV”) folosesc tariful TV. Gol = tariful de radio.</p>
-      <button className="btn-ghost mt-3" onClick={() => api.saveAssumptions(a).then(onSaved)}>Salvează ipotezele</button>
+      {!readOnly && <button className="btn-ghost mt-3" onClick={() => api.saveAssumptions(a).then(onSaved)}>Salvează ipotezele</button>}
     </div>
   );
 }
@@ -470,7 +488,7 @@ function CatalogPanel({ onImported }: { onImported: () => void }) {
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    fetch("/api/catalog").then((r) => r.json()).then((c: unknown[]) => setCount(c.length)).catch(() => {});
+    api.catalog().then((c) => setCount(c.length)).catch(() => {});
   }, [version]);
 
   async function upload(file?: File) {

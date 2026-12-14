@@ -22,7 +22,7 @@
   --bg: light-dark(#ffffff, #0e1116);
   --fg: light-dark(#111111, #eef0f3);
   --fg-soft: light-dark(#2a2e35, #d6dbe2);
-  --mut: light-dark(#454b54, #b4bcc6);
+  --mut: light-dark(#3a4048, #c2c9d2);
   --line-c: light-dark(#cfd4db, #3a414d);
   --card-c: light-dark(#f0f2f5, #1b2029);
   --pink: #ff1468;
@@ -42,6 +42,8 @@
   --color-pink: var(--pink);
   --color-fg: var(--fg);
   --color-warn: light-dark(#b45309, #ffb547);
+  /* fundalul pastilei „de confirmat” (60–90%): chihlimbar deschis în ambele teme, cu text închis */
+  --color-amber: #ffc46b;
   --color-danger: var(--red);
   --color-ai: light-dark(#6d28d9, #a78bfa);
   /* textul „deschis” din tema veche urmează acum tema (închis pe alb, deschis pe negru) */
@@ -72,6 +74,17 @@ body {
 :focus-visible {
   outline: 3px solid var(--pink);
   outline-offset: 2px;
+}
+
+/*
+ * Câmpurile în care scrii sau alegi (input, select, textarea): conturul roz stă exact peste chenarul lor
+ * (1,5 px), nu în afara lui, și urmează colțurile rotunjite.
+ */
+input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]):focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: -1.5px;
 }
 
 @utility card {
@@ -167,6 +180,24 @@ textarea {
 }
 [data-theme="dark"] .aurora-blob {
   opacity: 0.13;
+}
+
+/*
+ * Sub coloana de conținut (max. 1240 px), fundalul trece lin într-o variantă mai închisă și mai neutră a lui,
+ * ca textul să nu stea direct pe petele colorate. Pe margini se estompează înapoi în aurora.
+ * Pe ecrane înguste acoperă toată lățimea.
+ */
+.content-scrim {
+  --scrim: light-dark(rgba(226, 229, 235, 0.78), rgba(5, 7, 10, 0.62));
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    transparent 0,
+    var(--scrim) max(48px, calc(50% - 600px)),
+    var(--scrim) min(calc(100% - 48px), calc(50% + 600px)),
+    transparent 100%
+  );
 }
 
 /* meniul temei coboară din buton */

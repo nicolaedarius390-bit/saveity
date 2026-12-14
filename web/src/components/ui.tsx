@@ -13,7 +13,7 @@ export function AiTag() {
 /** Scorul ca pastilă plină, ca în design: verde = sigur, chihlimbar = de confirmat, roz = slab. */
 export function Score({ m }: { m: MatchView }) {
   const pct = Math.round(m.score * 100);
-  const bg = m.score >= 0.9 ? "bg-neon text-[#111]" : m.score >= 0.6 ? "bg-warn text-[#111]" : "bg-pink text-[#fff]";
+  const bg = m.score >= 0.9 ? "bg-neon text-[#111]" : m.score >= 0.6 ? "bg-amber text-[#111]" : "bg-pink text-[#fff]";
   const layer = m.layer === "llm" ? "AI" : m.layer === "isrc" ? "ISRC" : "fuzzy";
   return (
     <div className="flex items-center gap-2 whitespace-nowrap">
@@ -56,15 +56,16 @@ export function TrackCell({ m }: { m: MatchView }) {
 }
 
 /** Rândul brut din lista organismului, în font monospațiat pe fond gri, ca în design. */
-export function RowCell({ m }: { m: MatchView }) {
+/** `large`: varianta mare, pentru cartea din Confirmare. */
+export function RowCell({ m, large }: { m: MatchView; large?: boolean }) {
   const r = m.row;
   return (
     <div>
-      <span className="inline-block rounded-md bg-panel px-1.5 py-0.5 font-mono text-[13px]">
+      <span className={`inline-block rounded-md font-mono ${large ? "bg-ink px-2.5 py-1 text-lg font-semibold" : "bg-panel px-1.5 py-0.5 text-[13px]"}`}>
         {r.rawTitle}
         {r.rawArtist && ` / ${r.rawArtist}`}
       </span>
-      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[13px] text-muted">
+      <div className={`flex flex-wrap items-center gap-1.5 text-muted ${large ? "mt-2 text-base" : "mt-1 text-[13px]"}`}>
         {r.ogc} {r.country} · {r.broadcaster ?? "—"} {r.period && `· ${r.period}`} <RowId m={m} /> <Simulat show={r.simulated} />
       </div>
     </div>

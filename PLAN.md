@@ -42,7 +42,8 @@ data/catalog.json ◄── Spotify / import CSV                                
 ```
 
 - **Monorepo npm**: `server/` (Node 26, TypeScript, Hono, rulat cu tsx) și `web/` (React 19, Vite 7, Tailwind 4, react-router 7).
-- **Starea** e un singur fișier JSON: `data/state.json` (ignorat de git). `npm run reset` îl reface din `data/`.
+- **Starea**: baza de date SQLite `data/app.db` (ignorată de git, `node:sqlite`), cu conturile și datele fiecărei organizații (F14).
+  Scripturile npm (`reset`, `warm`) lucrează în continuare pe `data/state.json`.
 - **Contractul de date** e `server/src/types.ts`; web-ul îl importă direct (`web/src/api.ts`).
 - **AI**: `server/src/ai.ts` pornește `claude -p --json-schema` (Claude Code, abonamentul contului logat), model
   `claude-opus-5-5`. Fiecare răspuns e validat cu zod și salvat în `data/cache/ai/<task>-<hash>.json`.
@@ -351,6 +352,44 @@ Cum merge: serverul citește lista în câteva secunde, așa că animația e o r
 pagină (`pdfTable` păstrează chenarul fiecărui rând) și potrivirile; `GET /api/sources/:id/file` dă fișierul. Listele de pe crawl
 se păstrează în `data/downloads/` ca să poată fi redate. Nimic nou nu pleacă la Claude.
 
+### F14. Conturi și baza de date ✅ (14 dec)
+
+Pasul spre produs: fiecare label are contul și datele lui, în loc de o stare comună pentru toți.
+
+- **Baza de date:** SQLite prin `node:sqlite` (inclus în Node, fără dependențe), `server/src/db.ts`. Fișierul `data/app.db`
+  (`DB_FILE` îl schimbă; testele folosesc `:memory:`). Migrațiile sunt numerotate cu `PRAGMA user_version`.
+  Tabele: `users`, `organizations`, `memberships`, `sessions`, `tokens`, `invites`, `org_settings`, `org_state`, `audit_log`.
+- **Datele organizației:** catalogul, listele, rândurile, potrivirile și cererile sunt deocamdată un document JSON în `org_state`
+  (același `State` ca înainte, păstrat în memorie și salvat la `saveState`). Ipotezele de calcul și profilurile titularilor sunt în
+  `org_settings`. Listele încărcate din UI merg în `data/uploads/<org>/`, nu în listele comune. Înlocuiește sesiunile pentru juriu
+  (cookie-ul `saveity_session`, `data/sessions/`).
+- **Conturi** (`server/src/auth/`): înregistrare (contul + organizația, cu rolul de proprietar), logare, delogare, confirmarea
+  emailului, retrimiterea linkului, parolă uitată / resetare (închide toate sesiunile), schimbarea parolei (închide celelalte
+  sesiuni), schimbarea emailului (confirmată din noua adresă, vechea adresă e anunțată), numele, sesiunile deschise (închise una
+  câte una sau toate), exportul datelor contului (JSON), ștergerea contului.
+- **Organizații:** mai multe per cont, comutator în meniul contului; redenumire, invitații pe email (7 zile; fără cont, contul se
+  face din link), retrimitere / anulare, schimbarea rolului, scoaterea unui membru, plecarea din organizație, transferul
+  proprietății, ștergerea organizației (numele exact + parola), jurnalul de activitate.
+- **Roluri:** proprietar > administrator > membru > artist. Administratorul nu dă și nu ia rolul de administrator. Artistul are
+  numele de artist fixat la invitație: serverul îi arată doar piesele, potrivirile și cererile lui, oricare ar fi `?artist=`.
+  Scanarea, încărcarea, importul catalogului și ipotezele cer membru; resetarea cere administrator.
+- **Securitate:** parole cu scrypt (min. 10 caractere); în baza de date doar hash-urile tokenurilor (sesiune, email, invitație);
+  cookie `rr_session` httpOnly, SameSite=Lax, Secure pe https, 30 de zile, prelungit la folosire; cererile care schimbă ceva
+  trebuie să vină din aceeași origine (`Origin`); limite de încercări la logare, înregistrare, parolă uitată, linkuri;
+  „parolă uitată” răspunde la fel pentru orice adresă.
+- **Emailuri:** `server/src/auth/mailer.ts` le scrie în `data/outbox/` și în consolă; linkurile pornesc de la `APP_URL`.
+- **Web:** ecranele `/autentificare`, `/inregistrare`, `/parola-uitata`, `/resetare-parola`, `/confirmare-email`, `/invitatie`,
+  `/cont`, `/organizatie`; meniul contului în antet; banda „Confirmă adresa”; artistul nu mai are comutatorul Label / Artist,
+  iar butoanele pe care rolul nu le permite nu apar.
+
+Teste: 13 în `server/test/auth.test.ts` (prin `app.request`, pe baza de date în memorie).
+
+**Rămas:**
+- ⬜ Furnizor real de email (SMTP / Postmark) în `deliver` din `mailer.ts`.
+- ⬜ Datele organizației în tabele (potriviri, cereri, rânduri), nu ca un document JSON: acum fiecare salvare rescrie tot documentul.
+- ⬜ Limitele de încercări sunt în memorie: la mai multe procese trebuie mutate în baza de date sau Redis.
+- ⬜ Opțional: autentificare în doi pași (TOTP), logare cu Google.
+
 ---
 
 ## 4. Program până la predare
@@ -521,6 +560,17 @@ numi scurt: „F2.B” = al doilea pas din F2. Un pas nou se adaugă la final, c
 - [x] **B.** Web: componenta păianjenului (pagina PDF cu pdf.js, tabel desenat pentru XLSX/CSV/HTML, marcaje, cele două fire, catalog, sertare) (12 dec)
 - [x] **C.** Panou: înlocuiește jurnalul cât rulează scanarea / încărcarea; file per listă, contor + LIVE, „Sari la rezultate”, „Reia animația” (12 dec)
 - [x] **D.** Teste: chenarul rândurilor din PDF-ul UCMR-ADA, replay-ul unei liste (12 dec)
+
+### F14. Conturi și baza de date
+- [x] **A.** SQLite (`node:sqlite`), migrații, datele fiecărei organizații în `org_state` / `org_settings`; listele încărcate în `data/uploads/<org>/` (14 dec)
+- [x] **B.** Înregistrare, logare, delogare, sesiuni (cookie httpOnly), confirmarea emailului, parolă uitată / resetare (14 dec)
+- [x] **C.** Contul meu: nume, email, parolă, sesiuni deschise, exportul datelor, ștergerea contului (14 dec)
+- [x] **D.** Organizații: invitații, roluri (proprietar, administrator, membru, artist), transfer, plecare, ștergere, jurnal (14 dec)
+- [x] **E.** Rolul artist limitat pe server la piesele lui; acțiunile pe date cer rolul potrivit; protecție CSRF și limite de încercări (14 dec)
+- [x] **F.** Ecranele web pentru toate cele de mai sus și 13 teste (`server/test/auth.test.ts`) (14 dec)
+- [ ] **G.** Furnizor real de email
+- [ ] **H.** Potrivirile, cererile și rândurile în tabele proprii, nu în documentul JSON
+- [ ] **I.** Limitele de încercări în baza de date (pentru mai multe procese)
 
 ### Predare
 - [x] **A.** Declarația de librării actualizată (`@pdf-lib/fontkit`, fontul) (12 dec, Darius)

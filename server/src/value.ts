@@ -1,4 +1,4 @@
-import { readJson } from "./store.js";
+import { orgSetting, readJson } from "./store.js";
 import type { Deadline, DeadlineRule, Estimate, Track, UnidentifiedRow } from "./types.js";
 
 export interface Assumptions {
@@ -18,7 +18,8 @@ export interface Assumptions {
 }
 
 export function loadAssumptions(): Assumptions {
-  return readJson<Assumptions>("assumptions.json");
+  // ipotezele organizației (editate pe Panou), altfel cele implicite din data/assumptions.json
+  return orgSetting<Assumptions>("assumptions") ?? readJson<Assumptions>("assumptions.json");
 }
 
 /** Rând de televiziune sau cablu (după post, emisiune, perioadă sau fișierul listei): „Pro Tv International”, „…-TV.xlsx”. */

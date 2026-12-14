@@ -287,3 +287,90 @@ export interface Summary {
   sources: number;
   rows: number;
 }
+
+// ——— Conturi (server/src/auth/) ———
+
+/**
+ * Rolul în organizație: `owner` (proprietarul: tot, plus ștergerea organizației și transferul),
+ * `admin` (și membrii, invitațiile), `member` (lucrează pe date), `artist` (vede doar piesele lui, în vederea Artist).
+ */
+export type Role = "owner" | "admin" | "member" | "artist";
+
+export interface AccountUser {
+  id: string;
+  email: string;
+  name: string;
+  emailVerified: boolean;
+  createdAt: string;
+}
+
+export interface OrgMembership {
+  orgId: string;
+  orgName: string;
+  role: Role;
+  /** pentru rolul `artist`: numele de artist din catalog, singurul pe care îl vede */
+  artistName?: string;
+}
+
+/** GET /api/auth/me */
+export interface Me {
+  user: AccountUser;
+  /** organizația activă (lipsă = contul nu e în nicio organizație) */
+  org?: OrgMembership;
+  orgs: OrgMembership[];
+}
+
+export interface OrgMember {
+  userId: string;
+  name: string;
+  email: string;
+  role: Role;
+  artistName?: string;
+  joinedAt: string;
+}
+
+export interface OrgInvite {
+  id: string;
+  email: string;
+  role: Exclude<Role, "owner">;
+  artistName?: string;
+  invitedBy?: string;
+  createdAt: string;
+  expiresAt: string;
+}
+
+export interface OrgDetails {
+  id: string;
+  name: string;
+  createdAt: string;
+  members: OrgMember[];
+  invites: OrgInvite[];
+}
+
+/** O sesiune deschisă (un browser logat). */
+export interface SessionInfo {
+  id: string;
+  current: boolean;
+  createdAt: string;
+  lastSeenAt: string;
+  userAgent?: string;
+  ip?: string;
+}
+
+/** Ce vede cine deschide linkul unei invitații. */
+export interface InviteInfo {
+  orgName: string;
+  email: string;
+  role: Exclude<Role, "owner">;
+  artistName?: string;
+  invitedBy?: string;
+  /** există deja un cont cu acest email (trebuie doar să se logheze) */
+  hasAccount: boolean;
+}
+
+export interface AuditEntry {
+  at: string;
+  action: string;
+  user?: string;
+  detail?: string;
+}

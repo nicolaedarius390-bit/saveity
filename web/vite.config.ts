@@ -6,5 +6,11 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   // host: true = ascultă și pe rețea, ca alții din același Wi-Fi să deschidă http://<IP-ul laptopului>:5173.
   // API-ul trece tot prin acest proxy, deci doar portul 5173 trebuie să fie accesibil.
-  server: { port: 5173, host: true, allowedHosts: [".trycloudflare.com"], proxy: { "/api": "http://localhost:3001" } },
+  // changeOrigin: false păstrează gazda din browser, pe care serverul o compară cu `Origin` (protecția CSRF).
+  server: {
+    port: 5173,
+    host: true,
+    allowedHosts: [".trycloudflare.com"],
+    proxy: { "/api": { target: process.env.API_URL ?? "http://localhost:3001", changeOrigin: false } },
+  },
 });

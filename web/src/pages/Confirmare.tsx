@@ -113,21 +113,23 @@ export default function Confirmare() {
             onClick={() => setActive(i)}
             className={`grid scroll-mt-4 overflow-hidden rounded-2xl border-[1.5px] md:grid-cols-2 ${i === active ? "border-neon ring-2 ring-neon/40" : "border-line"}`}
           >
-            <div className="space-y-2 bg-panel p-4">
-              <div className="text-[13px] font-semibold text-muted">Rândul de pe listă</div>
-              <RowCell m={m} />
-              {!m.row.simulated && <div className="text-[13px] font-semibold text-fg">din lista publică</div>}
-              <div className="text-[13px] font-semibold text-muted">
-                Suma estimată: <strong className="text-fg">{fmtMoney(m.estimate.low, m.estimate.high, m.estimate.currency)}</strong> · termen{" "}
-                <DaysLeft d={m.deadline} />
+            <div className="space-y-3 bg-panel p-5">
+              <div className="text-[15px] font-semibold text-muted">Rândul de pe listă</div>
+              <RowCell m={m} large />
+              {!m.row.simulated && <div className="text-base font-semibold text-fg">din lista publică</div>}
+              <div className="text-base font-semibold text-muted">
+                Suma estimată: <strong className="text-lg text-fg">{fmtMoney(m.estimate.low, m.estimate.high, m.estimate.currency)}</strong> · termen{" "}
+                <span className="[&>span]:text-base">
+                  <DaysLeft d={m.deadline} />
+                </span>
               </div>
             </div>
-            <div className="p-4">
-              <div className="text-[13px] font-semibold text-muted">Piesa din catalog</div>
+            <div className="border-line bg-panel p-5 md:border-l-[1.5px]">
+              <div className="text-[15px] font-semibold text-muted">Piesa din catalog</div>
               <div className="mt-1 text-lg">
                 <TrackCell m={m} />
               </div>
-              <div className="my-2.5 rounded-lg border-l-4 border-fg bg-panel px-3.5 py-2.5 text-sm">
+              <div className="my-2.5 rounded-lg border-l-4 border-fg bg-ink px-3.5 py-2.5 text-sm">
                 <div className="mb-1.5">
                   <Score m={m} />
                 </div>
@@ -139,7 +141,7 @@ export default function Confirmare() {
                 {m.layer === "llm" && <em className="mt-1 block text-[13px] text-muted">Explicație generată cu AI.</em>}
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-2.5 border-t-[1.5px] border-line p-4 md:col-span-2">
+            <div className="flex flex-wrap items-center gap-2.5 border-t-[1.5px] border-line bg-panel p-4 md:col-span-2">
               <button className="btn-primary" onClick={() => act(m.id, true)} title="Tasta Y">Confirmă potrivirea</button>
               <button className="btn-ghost" onClick={() => act(m.id, false)} title="Tasta N">Nu e piesa noastră</button>
               {sameTrack(m).length > 1 && (

@@ -1,7 +1,10 @@
 import fs from "node:fs";
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
-import { getCookie } from "hono/cookie";
+import type { Context } from "hono";
+import { pathToFileURL } from "node:url";
+import { accountRoutes, authErrors, authRoutes, orgRoutes, orgsRoutes, requireOrg, sameOrigin, type Env } from "./auth/routes.js";
+import { purgeExpired, requireRole } from "./auth/service.js";
 import { exportCatalogCsv, importCatalogCsv, mergeCatalog } from "./catalog.js";
 import { claimCsv, claimPdf, createClaims } from "./claims.js";
 import { runScan, runUpload, scan, type UploadMeta } from "./pipeline.js";
@@ -11,17 +14,67 @@ import { coveringPriorClaim, parsePriorClaim, priorClaimsFor } from "./priorClai
 import { fold } from "./normalize.js";
 import { fetchDeezerCatalog } from "./deezer.js";
 import { fetchCatalog } from "./spotify.js";
-import { getState, readJson, resetState, saveState, withSession, writeJson } from "./store.js";
-import type { HolderProfile, MatchView, SourceSeed, Summary, Track } from "./types.js";
+import { getState, readJson, resetState, saveState, setOrgSetting } from "./store.js";
+import type { Claim, HolderProfile, MatchView, SourceSeed, Summary, Track } from "./types.js";
 import { deadlineFor, estimate, loadAssumptions, loadDeadlineRules, type Assumptions } from "./value.js";
 
-const app = new Hono().basePath("/api");
+export const app = new Hono<Env>().basePath("/api");
 
-// Juriul (prin tunel) trimite cookie-ul saveity_session: fiecare are starea lui; fără cookie, starea comună.
-app.use("*", (c, next) => {
-  const id = getCookie(c, "saveity_session");
-  return withSession(id && /^[\w-]{8,64}$/.test(id) ? id : undefined, () => next());
+app.onError((err, c) => {
+  const handled = authErrors(err, c);
+  if (handled) return handled;
+  console.error(err);
+  return c.json({ error: "eroare internă" }, 500);
 });
+
+// Cererile care schimbă ceva vin doar din aplicație (protecție CSRF, peste cookie-ul SameSite=Lax).
+app.use("*", sameOrigin);
+
+// Conturile: publice (/auth) sau doar cu logare (/account, /orgs, /org).
+app.route("/auth", authRoutes);
+app.route("/account", accountRoutes);
+app.route("/orgs", orgsRoutes);
+app.route("/org", orgRoutes);
+
+// Tot restul: cont logat + organizație activă; datele (catalog, liste, potriviri, cereri) sunt ale organizației.
+app.use("*", async (c, next) => {
+  if (/^\/api\/(auth|account|orgs?)(\/|$)/.test(c.req.path)) return next();
+  return requireOrg(c, next);
+});
+
+/**
+ * Vederea cererii: un cont cu rolul `artist` vede mereu doar artistul lui, orice ar cere;
+ * ceilalți aleg (`?artist=` sau câmpul `artist`), iar lipsa înseamnă vederea Label.
+ */
+function viewArtist(c: Context<Env>, asked?: unknown): string | undefined {
+  const org = c.get("auth").org!;
+  if (org.role === "artist") return org.artistName;
+  const a = asked === undefined ? c.req.query("artist") : asked;
+  return typeof a === "string" && a.trim() ? a.trim() : undefined;
+}
+
+/** Cererea e vizibilă în vederea dată: toate piesele ei sunt ale artistului. */
+function claimVisible(cl: Claim, artist?: string): boolean {
+  if (!artist) return true;
+  const s = getState();
+  return cl.matchIds.every((id) => {
+    const m = s.matches.find((x) => x.id === id);
+    const t = m && s.catalog.find((x) => x.id === m.trackId);
+    return !!t && isArtistOf(t, artist);
+  });
+}
+
+function findClaim(c: Context<Env>): Claim | undefined {
+  const cl = getState().claims.find((x) => x.id === c.req.param("id"));
+  return cl && claimVisible(cl, viewArtist(c)) ? cl : undefined;
+}
+
+/** Piesa potrivirii e a artistului vederii (sau vederea e Label). */
+function matchVisible(trackId: string, artist?: string): boolean {
+  if (!artist) return true;
+  const t = getState().catalog.find((x) => x.id === trackId);
+  return !!t && isArtistOf(t, artist);
+}
 
 /** Același nume indiferent de majuscule, diacritice și ş/ș: „Inna” = „INNA”, „Irina Rimeș” = „Irina Rimes”. */
 const sameName = (a: string, b: string) => fold(a) === fold(b);
@@ -47,7 +100,7 @@ function matchViews(artist?: string): MatchView[] {
 }
 
 app.get("/summary", (c) => {
-  const artist = c.req.query("artist") || undefined;
+  const artist = viewArtist(c);
   const all = matchViews(artist).filter((v) => v.status !== "rejected");
   // Piesele revendicate deja (cerere veche încărcată) nu mai sunt bani de găsit.
   const views = all.filter((v) => !v.priorClaimId);
@@ -88,7 +141,7 @@ app.get("/summary", (c) => {
 
 app.get("/matches", (c) => {
   const status = c.req.query("status");
-  const views = matchViews(c.req.query("artist") || undefined).filter((v) => !status || v.status === status);
+  const views = matchViews(viewArtist(c)).filter((v) => !status || v.status === status);
   return c.json(views.sort((a, b) => b.score - a.score));
 });
 
@@ -99,7 +152,8 @@ app.post("/matches/bulk", async (c) => {
     return c.json({ error: "trimite { ids: [...], action: \"confirm\" | \"reject\" }" }, 400);
   }
   const ids = new Set(body.ids);
-  const changed = getState().matches.filter((m) => ids.has(m.id) && m.status === "pending");
+  const artist = viewArtist(c);
+  const changed = getState().matches.filter((m) => ids.has(m.id) && m.status === "pending" && matchVisible(m.trackId, artist));
   for (const m of changed) m.status = body.action === "confirm" ? "confirmed" : "rejected";
   saveState();
   return c.json({ changed: changed.length });
@@ -107,29 +161,37 @@ app.post("/matches/bulk", async (c) => {
 
 app.post("/matches/:id/:action{confirm|reject}", (c) => {
   const m = getState().matches.find((x) => x.id === c.req.param("id"));
-  if (!m) return c.json({ error: "potrivire inexistentă" }, 404);
+  if (!m || !matchVisible(m.trackId, viewArtist(c))) return c.json({ error: "potrivire inexistentă" }, 404);
   m.status = c.req.param("action") === "confirm" ? "confirmed" : "rejected";
   saveState();
   return c.json(m);
 });
 
 app.get("/deadlines", (c) => {
-  const views = matchViews(c.req.query("artist") || undefined).filter((v) => v.status !== "rejected");
+  const views = matchViews(viewArtist(c)).filter((v) => v.status !== "rejected");
   return c.json(
     views.sort((a, b) => (a.deadline.daysLeft ?? Infinity) - (b.deadline.daysLeft ?? Infinity)),
   );
 });
 
-app.get("/claims", (c) => c.json(getState().claims));
+app.get("/claims", (c) => {
+  const artist = viewArtist(c);
+  return c.json(getState().claims.filter((cl) => claimVisible(cl, artist)));
+});
 
 /** Generează cererile: una per titular (label, interpret cu mandat, autori) + OGC + listă, cu toate piesele ei. */
 app.post("/claims", async (c) => {
   const body = await c.req.json<{ matchIds: string[]; artist?: string }>();
-  return c.json(await createClaims(body.matchIds, body.artist));
+  const artist = viewArtist(c, body.artist ?? "");
+  const ids = Array.isArray(body.matchIds) ? body.matchIds.filter((id) => {
+    const m = getState().matches.find((x) => x.id === id);
+    return !!m && matchVisible(m.trackId, artist);
+  }) : [];
+  return c.json(await createClaims(ids, artist));
 });
 
 app.post("/claims/:id/approve", (c) => {
-  const cl = getState().claims.find((x) => x.id === c.req.param("id"));
+  const cl = findClaim(c);
   if (!cl) return c.json({ error: "cerere inexistentă" }, 404);
   cl.status = "approved";
   saveState();
@@ -137,7 +199,7 @@ app.post("/claims/:id/approve", (c) => {
 });
 
 app.get("/claims/:id/pdf", async (c) => {
-  const cl = getState().claims.find((x) => x.id === c.req.param("id"));
+  const cl = findClaim(c);
   if (!cl) return c.json({ error: "cerere inexistentă" }, 404);
   let bytes: Uint8Array;
   if (TEMPLATES_BY_OGC[cl.ogc]) {
@@ -159,7 +221,7 @@ app.get("/claims/:id/pdf", async (c) => {
 
 /** Previzualizarea HTML a unui document din template (?t=numele fișierului; implicit primul). */
 app.get("/claims/:id/html", (c) => {
-  const cl = getState().claims.find((x) => x.id === c.req.param("id"));
+  const cl = findClaim(c);
   const list = cl && TEMPLATES_BY_OGC[cl.ogc]?.filter(isHtml);
   if (!cl || !list) return c.json({ error: "cerere fără template" }, 404);
   const t = list.find((x) => x === c.req.query("t")) ?? list[0];
@@ -168,22 +230,29 @@ app.get("/claims/:id/html", (c) => {
 
 /** Câmpurile de profil ale titularului pentru documentele cererii și ce lipsește încă. */
 app.get("/claims/:id/docs", (c) => {
-  const cl = getState().claims.find((x) => x.id === c.req.param("id"));
+  const cl = findClaim(c);
   if (!cl) return c.json({ error: "cerere inexistentă" }, 404);
   return c.json(claimDocs(cl));
 });
 
-app.get("/profile", (c) => c.json(loadProfiles()));
+app.get("/profile", (c) => {
+  const all = loadProfiles();
+  if (c.get("auth").org!.role !== "artist") return c.json(all);
+  const own = c.get("auth").org!.artistName!;
+  return c.json(Object.fromEntries(Object.entries(all).filter(([holder]) => sameName(holder, own))));
+});
 /** Profilul unui titular (doar câmpurile „cont”, fără date sensibile). */
 app.put("/profile", async (c) => {
   const body = await c.req.json<{ holder?: string; values?: HolderProfile }>().catch(() => ({}) as { holder?: string; values?: HolderProfile });
   if (!body.holder || !body.values) return c.json({ error: "lipsește titularul sau valorile" }, 400);
+  const org = c.get("auth").org!;
+  if (org.role === "artist" && !sameName(body.holder, org.artistName!)) return c.json({ error: "poți completa doar profilul tău" }, 403);
   return c.json(saveProfile(body.holder, body.values));
 });
 
 /** F8.E: anexa cererii ca tabel CSV (un rând per rând de pe listă), pentru OGC-urile care cer Excel. */
 app.get("/claims/:id/csv", (c) => {
-  const cl = getState().claims.find((x) => x.id === c.req.param("id"));
+  const cl = findClaim(c);
   if (!cl) return c.json({ error: "cerere inexistentă" }, 404);
   const csv = claimCsv(cl, getState(), loadAssumptions(), loadDeadlineRules());
   return c.body(csv, 200, {
@@ -193,7 +262,7 @@ app.get("/claims/:id/csv", (c) => {
 });
 
 /** Cererile depuse deja, în vederea curentă (Label sau artistul ales). */
-app.get("/prior-claims", (c) => c.json(priorClaimsFor(getState().priorClaims, c.req.query("artist") || undefined)));
+app.get("/prior-claims", (c) => c.json(priorClaimsFor(getState().priorClaims, viewArtist(c))));
 
 /** PDF-ul unei cereri depuse deja (multipart: file, ogc opțional, artist opțional). Se citește în cod, nu cu AI. */
 app.post("/prior-claims", async (c) => {
@@ -206,7 +275,7 @@ app.post("/prior-claims", async (c) => {
   const knownOgcs = [...new Set([...readJson<SourceSeed[]>("sources.json").map((x) => x.ogc), ...s.sources.map((x) => x.ogc)])];
   const { claim, error } = await parsePriorClaim(
     Buffer.from(await file.arrayBuffer()),
-    { fileName: file.name, ogc: str("ogc"), artist: str("artist"), knownOgcs },
+    { fileName: file.name, ogc: str("ogc"), artist: viewArtist(c, str("artist") ?? ""), knownOgcs },
     s.catalog,
   );
   if (!claim) return c.json({ error }, 400);
@@ -220,7 +289,8 @@ app.post("/prior-claims", async (c) => {
 app.delete("/prior-claims/:id", (c) => {
   const s = getState();
   const before = s.priorClaims.length;
-  s.priorClaims = s.priorClaims.filter((pc) => pc.id !== c.req.param("id"));
+  const artist = viewArtist(c);
+  s.priorClaims = s.priorClaims.filter((pc) => pc.id !== c.req.param("id") || (!!artist && !(pc.artist && sameName(pc.artist, artist))));
   if (s.priorClaims.length === before) return c.json({ error: "cerere veche inexistentă" }, 404);
   saveState();
   return c.json({ ok: true });
@@ -232,6 +302,7 @@ app.get("/ogcs", (c) => {
 });
 
 app.post("/scan", async (c) => {
+  requireRole(c.get("auth"), "member");
   const body = await c.req.json<{ crawl?: boolean; mini?: boolean; demo?: boolean }>().catch(() => ({ crawl: true, mini: false, demo: false }));
   void runScan({ crawl: body.crawl ?? true, mini: body.mini ?? false, demo: body.demo ?? false });
   return c.json({ started: true });
@@ -246,6 +317,7 @@ const RIGHT_TYPES: UploadMeta["rightType"][] = ["performer", "producer", "author
  * Pornește ca o scanare; progresul se vede pe GET /scan.
  */
 app.post("/lists/upload", async (c) => {
+  requireRole(c.get("auth"), "member");
   if (scan.running) return c.json({ error: "o scanare rulează deja; încearcă după ce se termină" }, 409);
   const body = await c.req.parseBody();
   const file = body["file"];
@@ -269,16 +341,21 @@ app.post("/lists/upload", async (c) => {
   return c.json({ started: true });
 });
 
-app.get("/catalog", (c) => c.json(getState().catalog));
-app.get("/catalog.csv", (c) =>
-  c.body(exportCatalogCsv(getState().catalog), 200, {
+app.get("/catalog", (c) => {
+  const artist = viewArtist(c);
+  return c.json(artist ? getState().catalog.filter((t) => isArtistOf(t, artist)) : getState().catalog);
+});
+app.get("/catalog.csv", (c) => {
+  requireRole(c.get("auth"), "member");
+  return c.body(exportCatalogCsv(getState().catalog), 200, {
     "content-type": "text/csv; charset=utf-8",
     "content-disposition": 'attachment; filename="catalog.csv"',
-  }),
-);
+  });
+});
 
 /** Import CSV. ?mode=merge (implicit) păstrează piesele existente; ?mode=replace le înlocuiește pe toate. */
 app.post("/catalog/import", async (c) => {
+  requireRole(c.get("auth"), "member");
   const ct = c.req.header("content-type") ?? "";
   let text: string;
   if (ct.includes("multipart/form-data")) {
@@ -294,11 +371,12 @@ app.post("/catalog/import", async (c) => {
   // Potrivirile spre piese care nu mai există dispar; deciziile umane pe piesele rămase se păstrează.
   const ids = new Set(s.catalog.map((t) => t.id));
   s.matches = s.matches.filter((m) => ids.has(m.trackId));
-  writeJson("catalog.json", s.catalog);
   saveState();
   return c.json({ imported: tracks.length, total: s.catalog.length, errors });
 });
 app.get("/artists", (c) => {
+  const org = c.get("auth").org!;
+  if (org.role === "artist") return c.json([org.artistName]);
   // Un singur nume per artist: „Inna” și „INNA” din piese diferite apar o dată (prima scriere găsită).
   const names = new Map<string, string>();
   for (const n of getState().catalog.flatMap((t) => [...t.artists, ...t.featured])) {
@@ -312,6 +390,7 @@ app.get("/artists", (c) => {
  * ?label=Global păstrează doar albumele labelului. ?mode=replace înlocuiește catalogul; implicit piesele se adaugă.
  */
 app.post("/catalog/sync", async (c) => {
+  requireRole(c.get("auth"), "member");
   const label = c.req.query("label") || undefined;
   let tracks: Track[];
   try {
@@ -332,7 +411,6 @@ app.post("/catalog/sync", async (c) => {
   s.catalog = c.req.query("mode") === "replace" ? tracks : mergeCatalog(tracks, s.catalog);
   const ids = new Set(s.catalog.map((t) => t.id));
   s.matches = s.matches.filter((m) => ids.has(m.trackId));
-  writeJson("catalog.json", s.catalog);
   saveState();
   return c.json({ imported: tracks.length, total: s.catalog.length });
 });
@@ -354,12 +432,14 @@ app.get("/sources/:id/file", (c) => {
 app.get("/sources", (c) => c.json({ seeds: readJson<SourceSeed[]>("sources.json"), documents: getState().sources }));
 app.get("/assumptions", (c) => c.json(loadAssumptions()));
 app.put("/assumptions", async (c) => {
-  writeJson("assumptions.json", await c.req.json<Assumptions>());
+  requireRole(c.get("auth"), "member");
+  setOrgSetting("assumptions", await c.req.json<Assumptions>());
   return c.json(loadAssumptions());
 });
 app.get("/deadline-rules", (c) => c.json(loadDeadlineRules()));
 /** `?demo=1`: încarcă starea pregătită de `npm run warm` (F11), cu potriviri și cereri gata. */
 app.post("/reset", (c) => {
+  requireRole(c.get("auth"), "admin");
   try {
     const s = resetState({ demo: c.req.query("demo") === "1" });
     return c.json({ ok: true, rows: s.rows.length, matches: s.matches.length, claims: s.claims.length });
@@ -368,6 +448,11 @@ app.post("/reset", (c) => {
   }
 });
 
-const port = Number(process.env.PORT ?? 3001);
-serve({ fetch: app.fetch, port });
-console.log(`Royalty Radar API pe http://localhost:${port}/api`);
+// Pornit direct (npm run dev / start), nu importat din teste.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const port = Number(process.env.PORT ?? 3001);
+  serve({ fetch: app.fetch, port });
+  purgeExpired();
+  setInterval(purgeExpired, 3600_000).unref();
+  console.log(`Royalty Radar API pe http://localhost:${port}/api`);
+}

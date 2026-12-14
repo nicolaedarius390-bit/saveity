@@ -7,18 +7,18 @@ import { extract, type Extracted } from "./extract/index.js";
 import { AUTO_THRESHOLD, bestCandidates, knownArtists, matchRows, REVIEW_THRESHOLD } from "./match.js";
 import { fold } from "./normalize.js";
 import { warmReplays } from "./replay.js";
-import { currentSession, DATA_DIR, getState, readJson, resetState, saveState, writeJson } from "./store.js";
+import { currentOrg, DATA_DIR, getState, readJson, resetState, saveState, writeJson } from "./store.js";
 import type { Match, ScanStatus, SourceDocument, SourceFormat, SourceSeed, Track, UnidentifiedRow } from "./types.js";
 
-// Starea scanării, separată pe sesiune: scanarea unui membru al juriului nu o blochează pe a altuia.
-// `scan` rămâne un obiect obișnuit pentru restul codului; un Proxy trimite fiecare acces la scanarea sesiunii curente.
+// Starea scanării, separată pe organizație: scanarea unui label nu o blochează pe a altuia.
+// `scan` rămâne un obiect obișnuit pentru restul codului; un Proxy trimite fiecare acces la scanarea organizației curente.
 const sharedScan: ScanStatus = { running: false, events: [] };
-const sessionScans = new Map<string, ScanStatus>();
+const orgScans = new Map<string, ScanStatus>();
 function currentScan(): ScanStatus {
-  const id = currentSession();
+  const id = currentOrg();
   if (!id) return sharedScan;
-  let s = sessionScans.get(id);
-  if (!s) sessionScans.set(id, (s = { running: false, events: [] }));
+  let s = orgScans.get(id);
+  if (!s) orgScans.set(id, (s = { running: false, events: [] }));
   return s;
 }
 export const scan: ScanStatus = new Proxy({} as ScanStatus, {
@@ -89,7 +89,7 @@ function addDocument(doc: SourceDocument, ex: Extracted): number {
 }
 
 /** O listă dintr-un fișier (din data/lists sau încărcată din UI): extrage rândurile și o adaugă. Întoarce rândurile noi. */
-async function ingestBuffer(buf: Buffer, l: LocalList, format: SourceFormat, reason: string): Promise<number> {
+async function ingestBuffer(buf: Buffer, l: LocalList, format: SourceFormat, reason: string, file = `lists/${l.file}`): Promise<number> {
   const hash = hashOf(buf);
   const known = getState().sources.find((s) => s.hash === hash);
   if (known) {
@@ -114,7 +114,7 @@ async function ingestBuffer(buf: Buffer, l: LocalList, format: SourceFormat, rea
     fetchedAt: new Date().toISOString(),
     isUnidentifiedList: true,
     aiReason: reason,
-    file: `lists/${l.file}`,
+    file,
     simulated: l.simulated,
   };
   const n = addDocument(doc, ex);
@@ -164,11 +164,11 @@ function sameFileInIndex(hash: string): LocalList | undefined {
 }
 
 /** Un nume de fișier sigur pentru data/lists (fără căi, fără caractere ciudate), unic. */
-function safeListName(original: string, ogc: string): string {
+function safeListName(original: string, ogc: string, dir = "lists"): string {
   const ext = (path.extname(original) || ".pdf").toLowerCase();
   const base = fold(path.basename(original, path.extname(original))).replace(/\s+/g, "-").slice(0, 60) || "lista";
   let name = `${fold(ogc).replace(/\s+/g, "-")}_${base}${ext}`;
-  for (let i = 2; fs.existsSync(path.join(DATA_DIR, "lists", name)); i++) name = `${fold(ogc).replace(/\s+/g, "-")}_${base}-${i}${ext}`;
+  for (let i = 2; fs.existsSync(path.join(DATA_DIR, dir, name)); i++) name = `${fold(ogc).replace(/\s+/g, "-")}_${base}-${i}${ext}`;
   return name;
 }
 
@@ -197,6 +197,24 @@ export async function runUpload(buf: Buffer, originalName: string, meta: UploadM
       const entry = sameFileInIndex(hash)!;
       log("found", `${meta.ogc}: „${originalName}” e deja salvată ca ${entry.file}; o citesc de acolo`);
       await ingestBuffer(buf, entry, format, "listă încărcată din aplicație");
+    } else if (currentOrg()) {
+      // Contul unei organizații: fișierul rămâne al ei (data/uploads/<org>/), nu intră în listele comune.
+      const dir = `uploads/${currentOrg()}`;
+      fs.mkdirSync(path.join(DATA_DIR, dir), { recursive: true });
+      const file = safeListName(originalName, meta.ogc, dir);
+      fs.writeFileSync(path.join(DATA_DIR, dir, file), buf);
+      const entry: LocalList = {
+        file,
+        ogc: meta.ogc,
+        country: meta.country,
+        rightType: meta.rightType,
+        url: meta.url ?? `încărcată manual: ${originalName}`,
+        publishedAt: meta.publishedAt,
+        period: meta.period,
+        simulated: false,
+      };
+      log("found", `${meta.ogc}: listă încărcată: ${originalName} (${format.toUpperCase()}, ${Math.round(buf.length / 1024)} KB)`);
+      await ingestBuffer(buf, entry, format, "listă încărcată din aplicație", `${dir}/${file}`);
     } else {
       const file = safeListName(originalName, meta.ogc);
       fs.writeFileSync(path.join(DATA_DIR, "lists", file), buf);
