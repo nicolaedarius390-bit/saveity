@@ -3,7 +3,9 @@
 Hackathon HackStage 2026. Citește `PLAN.md` la începutul fiecărei sesiuni.
 
 - Monorepo npm: `server/` (Node + TS + Hono) și `web/` (React + Vite + Tailwind).
-- Pornire: `npm install`, apoi `npm run dev` (server pe 3001, web pe 5173, proxy `/api` → 3001).
+- Pornire: `npm install`, apoi `npm run dev` (server pe 3001, worker-ul, web pe 5173, proxy `/api` → 3001; `API_URL` schimbă ținta proxy-ului).
+- Lucrările grele (scanare, listă încărcată, crawl) nu rulează în procesul web: rutele le pun în coada din SQLite (`server/src/jobs.ts`), iar `server/src/worker.ts` (`npm run worker`) le rulează. Panoul citește jurnalul din coadă (`GET /api/scan`). O singură lucrare activă pe organizație; resetarea așteaptă scanarea. Crawl-ul zilnic (`CRAWL_DAILY`, `CRAWL_HOUR`) descarcă listele o singură dată pentru toți (`public_lists`, `data/downloads/`) și pune câte o scanare pe organizație.
+- Web-ul și worker-ul salvează amândoi datele organizației: `saveState` îmbină dacă celălalt a salvat între timp (`mergeStates` în `store.ts`: worker-ul deține listele și rândurile, web-ul catalogul, cererile și deciziile pe potriviri). Nu scrie în `org_state` pe altă cale.
 - Teste: `npm test` (node:test prin tsx). Conturile: `server/test/auth.test.ts`.
 - Contractul de date e în `server/src/types.ts`. Web-ul îl importă de acolo; nu dubla tipurile.
 - Baza de date: SQLite prin `node:sqlite` (`server/src/db.ts`, fișierul `data/app.db`, ignorat de git; `DB_FILE` îl schimbă, testele folosesc `:memory:`). Migrațiile sunt în `MIGRATIONS`: nu modifica una veche, adaugă alta.
@@ -14,7 +16,7 @@ Hackathon HackStage 2026. Citește `PLAN.md` la începutul fiecărei sesiuni.
 - AI prin Claude Code, nu prin API: `server/src/ai.ts` pornește `claude -p --json-schema` pe abonamentul contului logat (fără `ANTHROPIC_API_KEY`, fără SDK).
 - Model: `claude-opus-5-5`. Răspunsuri JSON validate cu zod. Cifrele din cereri le pune codul, nu AI-ul.
 - Listele reale au mii de rânduri: nu trimite liste întregi la Claude. PDF-urile cu text se citesc din coordonate (`extract/pdfTable.ts`).
-- Cererile către UCMR-ADA, UPFR, CREDIDAM: template-uri Mustache în `data/templates/` (câmpurile în `campuri.json`), tipărite în PDF cu Chromium (`CHROME_PATH` sau cel din `~/.cache/ms-playwright`). UCMR-ADA: documentele oficiale 1–4; Declarația operei (2) e formularul oficial 2025 (`ucmr-ada-2-declaratia-operei-2025.pdf`), completat prin text la coordonate în `server/src/ucmrDeclaratie.ts`, fără Chromium. UPFR (pct. 3.2.9 a–e) și CREDIDAM (Procedura, pct. 0–5): documentele „doar când e cazul” le alege `templatesFor` (`requests.ts`). Profilurile titularilor sunt ale organizației (`org_settings`, cheia `profiles`; în scripturi `data/profile.json`, ignorat de git); CNP, IBAN, domiciliu nu se salvează.
+- Cererile către UCMR-ADA, UPFR, CREDIDAM: template-uri Mustache în `data/templates/` (câmpurile în `campuri.json`), tipărite în PDF cu Chromium (`CHROME_PATH` sau cel din `~/.cache/ms-playwright`). UCMR-ADA: documentele oficiale 1–4; Declarația operei (2) e formularul oficial 2025 (`ucmr-ada-2-declaratia-operei-2025.pdf`), completat prin text la coordonate în `server/src/ucmrDeclaratie.ts`, fără Chromium. UPFR (pct. 3.2.9 a–e) și CREDIDAM (Procedura, pct. 0–5): documentele „doar când e cazul” le alege `templatesFor` (`requests.ts`). Profilul titularului e în `data/profile.json` (ignorat de git); CNP, IBAN, domiciliu nu se salvează.
 - Date fictive: câmpul `simulated: true` și eticheta `SIMULAT` în UI.
 - Nu trimite la Claude date personale (CNP, IBAN, adrese). Cheile doar în `.env`.
 - Crawler: doar domeniile din `data/sources.json`, respectă robots.txt, fără login-uri.

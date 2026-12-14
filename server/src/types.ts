@@ -212,6 +212,8 @@ export interface ScanStatus {
   sourceIds?: string[];
   /** Scanarea „demo principal”: rezultatele vin din data/demo-state.json, iar păianjenul le redă în ritm rapid. */
   demo?: boolean;
+  /** Lucrarea așteaptă în coadă un worker (`running` e tot true: Panoul continuă să întrebe). */
+  queued?: boolean;
 }
 
 // Păianjenul de pe Panou (F13): reluarea citirii unei liste, din datele reale ale scanării

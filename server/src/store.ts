@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { one, run } from "./db.js";
+import { one, run, tx } from "./db.js";
 import type { Claim, Match, PriorClaim, SourceDocument, Track, UnidentifiedRow } from "./types.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -38,6 +38,17 @@ let state: State | null = null;
 // organizației contului logat (`withOrg`); fără context (scripturile npm: reset, warm), starea e data/state.json.
 const orgContext = new AsyncLocalStorage<string>();
 const orgStates = new Map<string, State>();
+/** versiunea din baza de date pe care se bazează copia din memorie (org_state.version) */
+const versions = new Map<string, number>();
+
+/**
+ * Cine scrie din acest proces. Web-ul și worker-ul salvează amândoi datele aceleiași organizații; dacă celălalt a
+ * salvat între timp, salvarea îmbină (vezi `mergeStates`) în loc să suprascrie.
+ */
+let writer: "web" | "worker" = "web";
+export function setStateWriter(w: "web" | "worker") {
+  writer = w;
+}
 /** câte stări de organizații stau în memorie; celelalte se recitesc din baza de date la nevoie */
 const MAX_CACHED = 40;
 
@@ -51,21 +62,51 @@ export function withOrg<T>(id: string | undefined, fn: () => T): T {
   return id ? orgContext.run(id, fn) : fn();
 }
 
-function remember(id: string, s: State): State {
+function remember(id: string, s: State, version?: number): State {
+  if (version !== undefined) versions.set(id, version);
   orgStates.delete(id);
   if (orgStates.size >= MAX_CACHED) orgStates.delete(orgStates.keys().next().value!);
   orgStates.set(id, s);
   return s;
 }
 
-function writeOrgState(id: string, s: State): void {
-  run(
-    `INSERT INTO org_state (org_id, data, updated_at) VALUES (?, ?, ?)
-     ON CONFLICT(org_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`,
+/** Scrie starea și întoarce noua versiune. */
+function writeOrgState(id: string, s: State): number {
+  const row = one<{ version: number }>(
+    `INSERT INTO org_state (org_id, data, updated_at, version) VALUES (?, ?, ?, 1)
+     ON CONFLICT(org_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at, version = org_state.version + 1
+     RETURNING version`,
     id,
     JSON.stringify(s),
     new Date().toISOString(),
-  );
+  )!;
+  versions.set(id, row.version);
+  return row.version;
+}
+
+/**
+ * Îmbinarea când web-ul și worker-ul au salvat amândoi. Worker-ul deține listele și rândurile (le adaugă scanarea);
+ * web-ul deține catalogul, cererile, cererile vechi și deciziile omului pe potriviri. Potrivirile: ale celui care
+ * salvează acum, plus cele noi ale celuilalt; deciziile web-ului câștigă. Potrivirile spre piese scoase din catalog dispar.
+ */
+export function mergeStates(db: State, mine: State, who: "web" | "worker"): State {
+  const web = who === "web" ? mine : db;
+  const worker = who === "web" ? db : mine;
+  const ids = new Set(web.matches.map((m) => m.id));
+  const tracks = new Set(web.catalog.map((t) => t.id));
+  return {
+    ...web,
+    sources: worker.sources,
+    rows: worker.rows,
+    matches: [...web.matches, ...worker.matches.filter((m) => !ids.has(m.id))].filter((m) => tracks.has(m.trackId)),
+  };
+}
+
+/** La începutul unei cereri web: dacă worker-ul a salvat între timp, copia din memorie se aruncă și se recitește. */
+export function syncOrgState(id: string): void {
+  if (!orgStates.has(id)) return;
+  const row = one<{ version: number }>("SELECT version FROM org_state WHERE org_id = ?", id);
+  if (row && row.version !== versions.get(id)) orgStates.delete(id);
 }
 
 /** O organizație nouă pornește fără catalog și fără liste: labelul își importă catalogul. */
@@ -76,18 +117,19 @@ export function emptyState(): State {
 function orgState(id: string): State {
   const cached = orgStates.get(id);
   if (cached) return cached;
-  const row = one<{ data: string }>("SELECT data FROM org_state WHERE org_id = ?", id);
+  const row = one<{ data: string; version: number }>("SELECT data, version FROM org_state WHERE org_id = ?", id);
   if (row) {
     const saved = JSON.parse(row.data) as State;
     saved.priorClaims ??= [];
-    return remember(id, saved);
+    return remember(id, saved, row.version);
   }
-  return remember(id, emptyState());
+  return remember(id, emptyState(), 0);
 }
 
 /** Scoate organizația din memorie (după ștergere). */
 export function forgetOrg(id: string): void {
   orgStates.delete(id);
+  versions.delete(id);
 }
 
 export function initialState(): State {
@@ -118,7 +160,17 @@ export function saveState(): void {
   const id = orgContext.getStore();
   if (id) {
     const s = orgStates.get(id);
-    if (s) writeOrgState(id, s);
+    if (!s) return;
+    tx(() => {
+      const cur = one<{ data: string; version: number }>("SELECT data, version FROM org_state WHERE org_id = ?", id);
+      if (cur && cur.version !== (versions.get(id) ?? 0)) {
+        // celălalt proces a salvat între timp: îmbinăm, nu suprascriem
+        const merged = mergeStates(JSON.parse(cur.data) as State, s, writer);
+        merged.priorClaims ??= [];
+        remember(id, merged);
+        writeOrgState(id, merged);
+      } else writeOrgState(id, s);
+    });
     return;
   }
   if (state) fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));

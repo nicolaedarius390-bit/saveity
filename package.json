@@ -6,13 +6,14 @@
     "web"
   ],
   "scripts": {
-    "dev": "concurrently -n server,web -c blue,magenta \"npm run dev -w server\" \"npm run dev -w web\"",
+    "dev": "concurrently -n server,worker,web -c blue,yellow,magenta \"npm run dev -w server\" \"npm run dev:worker -w server\" \"npm run dev -w web\"",
     "test": "npm test -w server",
     "reset": "npm run reset -w server",
     "warm": "npm run warm -w server --",
     "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
     "catalog:import": "npm run catalog:import -w server --",
-    "lists:demo": "npm run lists:demo -w server"
+    "lists:demo": "npm run lists:demo -w server",
+    "worker": "npm run worker -w server"
   },
   "devDependencies": {
     "concurrently": "^9.1.0"

@@ -45,10 +45,24 @@ export function docFile(doc: SourceDocument): string | undefined {
  * Ținem promisiunea, ca două cereri simultane să nu citească documentul de două ori. */
 const tables = new Map<string, Promise<PdfTable | null>>();
 
+/**
+ * Tabelele citite se păstrează și pe disc (data/cache/tables/<hash>.json), comune web-ului și worker-ului:
+ * worker-ul le pregătește după scanare, iar web-ul doar le citește, fără să parcurgă el PDF-ul (secunde de CPU
+ * în care n-ar mai răspunde nimănui).
+ */
+const TABLE_DIR = path.join(DATA_DIR, "cache", "tables");
+
 function tableOf(doc: SourceDocument, file: string): Promise<PdfTable | null> {
   let t = tables.get(doc.id);
   if (!t) {
-    t = pdfTable(fs.readFileSync(file)).then((x) => x.table);
+    const cached = path.join(TABLE_DIR, `${doc.hash}.json`);
+    t = fs.existsSync(cached)
+      ? fs.promises.readFile(cached, "utf8").then((x) => JSON.parse(x) as PdfTable | null)
+      : pdfTable(fs.readFileSync(file)).then((x) => {
+          fs.mkdirSync(TABLE_DIR, { recursive: true });
+          fs.writeFileSync(cached, JSON.stringify(x.table));
+          return x.table;
+        });
     t.catch(() => tables.delete(doc.id));
     tables.set(doc.id, t);
   }

@@ -8,6 +8,7 @@ data/sessions/
 data/app.db*
 data/outbox/
 data/uploads/
+data/cache/tables/
 data/cache/ai/*.tmp
 *.log
 .DS_Store

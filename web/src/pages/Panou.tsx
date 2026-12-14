@@ -47,6 +47,19 @@ export default function Panou() {
 
   useEffect(() => () => window.clearInterval(timer.current), []);
 
+  // O scanare pornită din alt tab, de alt coleg sau de crawl-ul zilnic: o urmărim și pe ea.
+  useEffect(() => {
+    api
+      .scanStatus()
+      .then((st) => {
+        if (!st.running) return;
+        setScan(st);
+        poll();
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Jurnalul derulează singur la ultima linie cât vin evenimente noi.
   const journal = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -55,7 +68,12 @@ export default function Panou() {
 
   async function startScan() {
     setVisual(crawl || mainDemo);
-    await api.scan(crawl && !mainDemo, mini && !mainDemo, mainDemo);
+    try {
+      await api.scan(crawl && !mainDemo, mini && !mainDemo, mainDemo);
+    } catch (e) {
+      // o scanare e deja în coadă sau rulează: o urmărim pe aceea
+      if ((e as { status?: number }).status !== 409) return window.alert((e as Error).message);
+    }
     poll();
   }
 
@@ -78,12 +96,16 @@ export default function Panou() {
       setScan(undefined);
       bump();
     } catch (e) {
-      window.alert(`Starea de demo lipsește: ${(e as Error).message}`);
+      window.alert((e as Error).message);
     }
   }
 
   async function reset() {
-    await api.reset();
+    try {
+      await api.reset();
+    } catch (e) {
+      return window.alert((e as Error).message);
+    }
     setScan(undefined);
     bump();
   }
@@ -127,7 +149,7 @@ export default function Panou() {
           </>
         )}
         <button className="btn-primary" onClick={startScan} disabled={scan?.running}>
-          {scan?.running ? "Scanez…" : "Scanează"}
+          {scan?.running ? (scan.queued ? "În coadă…" : "Scanez…") : "Scanează"}
         </button>
       </div>
       )}

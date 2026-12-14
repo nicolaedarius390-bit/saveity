@@ -7,6 +7,7 @@ import { extract, type Extracted } from "./extract/index.js";
 import { AUTO_THRESHOLD, bestCandidates, knownArtists, matchRows, REVIEW_THRESHOLD } from "./match.js";
 import { fold } from "./normalize.js";
 import { warmReplays } from "./replay.js";
+import { all, one, run } from "./db.js";
 import { currentOrg, DATA_DIR, getState, readJson, resetState, saveState, writeJson } from "./store.js";
 import type { Match, ScanStatus, SourceDocument, SourceFormat, SourceSeed, Track, UnidentifiedRow } from "./types.js";
 
@@ -21,6 +22,20 @@ function currentScan(): ScanStatus {
   if (!s) orgScans.set(id, (s = { running: false, events: [] }));
   return s;
 }
+/** Starea scanării unei organizații (worker-ul o copiază în coadă, ca Panoul s-o vadă). */
+export function scanStatusFor(orgId: string | undefined): ScanStatus {
+  if (!orgId) return sharedScan;
+  let s = orgScans.get(orgId);
+  if (!s) orgScans.set(orgId, (s = { running: false, events: [] }));
+  return s;
+}
+
+/** Înainte de o lucrare nouă: jurnal gol, nimic în curs. */
+export function resetScanStatus(orgId: string | undefined) {
+  if (orgId) orgScans.set(orgId, { running: false, events: [] });
+  else Object.assign(sharedScan, { running: false, events: [], sourceIds: [], progress: undefined });
+}
+
 export const scan: ScanStatus = new Proxy({} as ScanStatus, {
   get: (_, p) => Reflect.get(currentScan(), p),
   set: (_, p, v) => Reflect.set(currentScan(), p, v),
@@ -33,9 +48,16 @@ export const scan: ScanStatus = new Proxy({} as ScanStatus, {
   },
 });
 
+/** Ascultătorul jurnalului (worker-ul): fiecare linie nouă ajunge imediat în coadă, înainte de un pas lung de CPU. */
+let onLog: ((orgId: string | undefined) => void) | undefined;
+export function setScanLogListener(fn: (orgId: string | undefined) => void) {
+  onLog = fn;
+}
+
 function log(kind: ScanStatus["events"][number]["kind"], message: string) {
   scan.events.push({ at: new Date().toISOString(), kind, message });
   console.log(`[scan:${kind}] ${message}`);
+  onLog?.(currentOrg());
 }
 
 /** Liste descărcate dinainte (reale sau SIMULAT), descrise în data/lists/index.json. Plasa de siguranță pentru demo. */
@@ -98,6 +120,7 @@ async function ingestBuffer(buf: Buffer, l: LocalList, format: SourceFormat, rea
     if (!scan.sourceIds?.includes(known.id)) scan.sourceIds = [...(scan.sourceIds ?? []), known.id];
     return 0;
   }
+  log("info", `citesc ${l.file} (${Math.max(1, Math.round(buf.length / 1024))} KB)…`);
   const ex = await extract(format, buf, `${l.ogc} ${l.country}`);
   const doc: SourceDocument = {
     id: `doc_${hash}`,
@@ -245,50 +268,71 @@ export async function runUpload(buf: Buffer, originalName: string, meta: UploadM
   }
 }
 
-/** Un PDF de pe crawl păstrat în data/downloads (ignorat de git), ca păianjenul de pe Panou să-i poată reda paginile. */
-function keepDownload(buf: Buffer, hash: string): string {
-  const rel = `downloads/${hash}.pdf`;
-  fs.mkdirSync(path.join(DATA_DIR, "downloads"), { recursive: true });
-  fs.writeFileSync(path.join(DATA_DIR, rel), buf);
-  return rel;
-}
-
 /** Eroarea vine din limita de timp a descărcării (AbortSignal.timeout), nu din conținut. */
 export function isTimeout(e: unknown): boolean {
   const err = e as { name?: string; message?: string; cause?: { name?: string } };
   return err?.name === "TimeoutError" || err?.cause?.name === "TimeoutError" || /timeout|timed out/i.test(err?.message ?? "");
 }
 
-async function crawlSeeds() {
+interface PublicListRow {
+  hash: string;
+  url: string;
+  seed_id: string;
+  ogc: string;
+  country: string;
+  right_type: SourceDocument["rightType"];
+  format: SourceFormat;
+  title: string | null;
+  period: string | null;
+  published_at: string | null;
+  ai_reason: string | null;
+  file: string;
+}
+
+/** Fișierul unei liste publice, păstrat în data/downloads/ o singură dată pentru toate organizațiile. */
+function keepPublicFile(buf: Buffer, hash: string, format: SourceFormat): string {
+  const rel = `downloads/${hash}.${format}`;
+  fs.mkdirSync(path.join(DATA_DIR, "downloads"), { recursive: true });
+  if (!fs.existsSync(path.join(DATA_DIR, rel))) fs.writeFileSync(path.join(DATA_DIR, rel), buf);
+  return rel;
+}
+
+/**
+ * Crawl-ul: caută listele noi pe site-urile din sources.json și le descarcă în data/downloads/, o singură dată
+ * pentru toate organizațiile (tabelul public_lists). Nu citește rândurile: asta face fiecare organizație
+ * (`ingestPublicLists`), cu catalogul ei. Întoarce câte liste noi a găsit.
+ */
+export async function refreshPublicLists(say: (kind: ScanStatus["events"][number]["kind"], message: string) => void = log): Promise<number> {
   const seeds = readJson<SourceSeed[]>("sources.json").filter((s) => s.enabled);
+  let added = 0;
   for (const seed of seeds) {
-    log("crawl", `${seed.ogc} (${seed.country}): pornesc de la ${seed.startUrls[0]}`);
-    const found = await crawl(seed, (m) => log("crawl", m));
+    say("crawl", `${seed.ogc} (${seed.country}): pornesc de la ${seed.startUrls[0]}`);
+    const found = await crawl(seed, (m) => say("crawl", m));
     // Cele mai recente întâi; ce avem deja (aceeași adresă) nu mai descărcăm.
-    const known = new Set(getState().sources.map((s) => s.url));
+    const known = new Set(all<{ url: string }>("SELECT url FROM public_lists").map((r) => r.url));
     const fresh = found
       .filter((c) => !known.has(c.url))
       .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""));
     const limit = seed.maxDocuments ?? fresh.length;
     const candidates = fresh.slice(0, limit);
     if (found.length > 0) {
-      log("crawl", `${seed.ogc}: ${found.length} liste pe site, ${found.length - fresh.length} deja citite, descarc ${candidates.length} (cele mai recente)`);
+      say("crawl", `${seed.ogc}: ${found.length} liste pe site, ${found.length - fresh.length} deja descărcate, descarc ${candidates.length} (cele mai recente)`);
     }
     // Un site care nu termină o descărcare nici după toate încercările e prea lent acum: nu mai așteptăm
-    // și la celelalte liste ale lui (fiecare ar mai lua ~9 minute), ca să nu blocheze restul scanării.
+    // și la celelalte liste ale lui (fiecare ar mai lua ~9 minute), ca să nu blocheze restul crawl-ului.
     let slow = false;
     for (const [i, c] of candidates.entries()) {
       if (slow) {
-        log("info", `${seed.ogc}: site-ul răspunde prea încet acum; sar peste celelalte ${candidates.length - i} liste (le iau la scanarea următoare)`);
+        say("info", `${seed.ogc}: site-ul răspunde prea încet acum; sar peste celelalte ${candidates.length - i} liste (le iau la crawl-ul următor)`);
         break;
       }
       try {
-        if (c.format !== "html") log("crawl", `${seed.ogc}: descarc „${c.linkText}” (listele mari durează până la un minut)`);
-        const buf: Buffer & { lastModified?: string } = c.format === "html" ? Buffer.from(await (await fetch(c.url)).text()) : await download(c.url, { onRetry: (msg) => log("info", `${seed.ogc}: „${c.linkText}”: ${msg}`) });
+        if (c.format !== "html") say("crawl", `${seed.ogc}: descarc „${c.linkText}” (listele mari durează până la un minut)`);
+        const buf: Buffer & { lastModified?: string } = c.format === "html" ? Buffer.from(await (await fetch(c.url)).text()) : await download(c.url, { onRetry: (msg) => say("info", `${seed.ogc}: „${c.linkText}”: ${msg}`) });
         const format = c.format ?? sniffFormat(buf);
         const hash = hashOf(buf);
-        if (getState().sources.some((s) => s.hash === hash)) {
-          log("info", `${seed.ogc}: „${c.linkText}” e deja în aplicație`);
+        if (one("SELECT 1 FROM public_lists WHERE hash = ?", hash)) {
+          say("info", `${seed.ogc}: „${c.linkText}” e deja descărcată (altă adresă, același conținut)`);
           continue;
         }
         let verdict = { isUnidentifiedList: true, period: null as string | null, publishedAt: null as string | null, reason: "potrivire pe cuvinte-cheie" };
@@ -303,35 +347,75 @@ async function crawlSeeds() {
           }
         }
         if (!verdict.isUnidentifiedList) {
-          log("info", `${seed.ogc}: ignor „${c.linkText}”: ${verdict.reason}`);
+          say("info", `${seed.ogc}: ignor „${c.linkText}”: ${verdict.reason}`);
           continue;
         }
-        log("found", `${seed.ogc}: listă de neidentificate: ${c.linkText || c.url}`);
-        const ex = await extract(format, buf, `${seed.ogc} ${seed.country}`);
-        const doc: SourceDocument = {
-          id: `doc_${hash}`,
-          seedId: seed.id,
-          url: c.url,
-          format,
-          ogc: seed.ogc,
-          country: seed.country,
-          rightType: seed.rightType,
-          title: c.linkText,
-          period: verdict.period ?? undefined,
-          // Luna de pe pagină, apoi data găsită de AI, apoi data fișierului de pe server (Last-Modified).
-          publishedAt: c.publishedAt ?? verdict.publishedAt ?? buf.lastModified,
+        run(
+          `INSERT OR IGNORE INTO public_lists (hash, url, seed_id, ogc, country, right_type, format, title, period, published_at, ai_reason, file, fetched_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           hash,
-          fetchedAt: new Date().toISOString(),
-          isUnidentifiedList: true,
-          aiReason: verdict.reason,
-          file: format === "pdf" ? keepDownload(buf, hash) : undefined,
-        };
-        log("extract", `${seed.ogc}: ${addDocument(doc, ex)} rânduri extrase`);
+          c.url,
+          seed.id,
+          seed.ogc,
+          seed.country,
+          seed.rightType,
+          format,
+          c.linkText,
+          verdict.period,
+          // Luna de pe pagină, apoi data găsită de AI, apoi data fișierului de pe server (Last-Modified).
+          c.publishedAt ?? verdict.publishedAt ?? buf.lastModified,
+          verdict.reason,
+          keepPublicFile(buf, hash, format),
+          new Date().toISOString(),
+        );
+        added++;
+        say("found", `${seed.ogc}: listă nouă de neidentificate: ${c.linkText || c.url}`);
       } catch (e) {
-        log("error", `${seed.ogc}: ${c.url}: ${(e as Error).message}`);
+        say("error", `${seed.ogc}: ${c.url}: ${(e as Error).message}`);
         if (isTimeout(e)) slow = true;
       }
       await new Promise((r) => setTimeout(r, 800)); // pauză între descărcări, ca la crawler
+    }
+  }
+  return added;
+}
+
+/** Listele publice descărcate de crawl pe care organizația curentă nu le-a citit încă: le citește cu catalogul ei. */
+async function ingestPublicLists() {
+  const lists = all<PublicListRow>("SELECT * FROM public_lists ORDER BY published_at DESC, fetched_at DESC");
+  const have = new Set(getState().sources.map((s) => s.hash));
+  const todo = lists.filter((l) => !have.has(l.hash));
+  if (lists.length > 0) log("info", `liste publice descărcate: ${lists.length}, de citit acum: ${todo.length}`);
+  for (const l of todo) {
+    const file = path.join(DATA_DIR, l.file);
+    if (!fs.existsSync(file)) {
+      log("error", `${l.ogc}: fișierul listei „${l.title ?? l.url}” lipsește din data/downloads`);
+      continue;
+    }
+    try {
+      const buf = fs.readFileSync(file);
+      log("info", `citesc „${l.title ?? l.url}” (${Math.max(1, Math.round(buf.length / 1024))} KB)…`);
+      const ex = await extract(l.format, buf, `${l.ogc} ${l.country}`);
+      const doc: SourceDocument = {
+        id: `doc_${l.hash}`,
+        seedId: l.seed_id,
+        url: l.url,
+        format: l.format,
+        ogc: l.ogc,
+        country: l.country,
+        rightType: l.right_type,
+        title: l.title ?? undefined,
+        period: l.period ?? undefined,
+        publishedAt: l.published_at ?? undefined,
+        hash: l.hash,
+        fetchedAt: new Date().toISOString(),
+        isUnidentifiedList: true,
+        aiReason: l.ai_reason ?? undefined,
+        file: l.file,
+      };
+      log("extract", `${l.ogc}: ${addDocument(doc, ex)} rânduri din „${l.title ?? l.url}”`);
+    } catch (e) {
+      log("error", `${l.ogc}: ${l.url}: ${(e as Error).message}`);
     }
   }
 }
@@ -435,7 +519,7 @@ async function runMatching() {
  * `mini`: doar listele locale marcate `demo` (cu piese din catalog), ca scanarea din demo să fie scurtă.
  * `demo`: „demo principal”, vezi runDemoScan.
  */
-export async function runScan(opts: { crawl: boolean; mini?: boolean; demo?: boolean }) {
+export async function runScan(opts: { crawl: boolean; mini?: boolean; demo?: boolean; source?: "all" | "public" }) {
   if (scan.running) return;
   scan.running = true;
   scan.startedAt = new Date().toISOString();
@@ -446,8 +530,10 @@ export async function runScan(opts: { crawl: boolean; mini?: boolean; demo?: boo
   scan.progress = { sources: getState().sources.length, rows: getState().rows.length };
   if (opts.demo) return runDemoScan();
   try {
-    await ingestLocalLists(opts.mini ?? false);
-    if (opts.crawl) await crawlSeeds();
+    // „public” (scanarea zilnică): doar listele publice de pe crawl, nu și listele locale de demo din data/lists
+    if (opts.source !== "public") await ingestLocalLists(opts.mini ?? false);
+    if (opts.crawl) await refreshPublicLists();
+    if (!opts.mini) await ingestPublicLists();
     await runMatching();
     saveState();
     log("done", "scanare terminată");

@@ -96,12 +96,23 @@ AI-ul merge pe abonamentul contului logat, fără cheie API.
 npm install
 cp .env.example .env      # opțional: cheile Spotify pentru sincronizarea catalogului
 npm run reset             # starea de pornire din data/
-npm run dev               # API pe :3001, interfața pe http://localhost:5173
+npm run dev               # API pe :3001, worker-ul, interfața pe http://localhost:5173
 ```
 
 Deschide http://localhost:5173, creează un cont (**Creează unul**) și organizația ta, apoi importă catalogul și apasă
 **Scanează** pe Panou (sau **Resetează la demo**). Emailurile (confirmare, parolă uitată, invitații) nu pleacă încă
 nicăieri: le găsești în `data/outbox/` și în consola serverului, cu linkul de deschis.
+
+### Scanările rulează în worker
+
+Butonul **Scanează** și listele încărcate nu mai rulează în serverul web: intră într-o coadă (în aceeași bază SQLite),
+iar worker-ul le ia una câte una. Cât timp citește o listă PDF de zeci de MB, restul aplicației răspunde normal.
+Fără worker pornit, scanarea rămâne „În coadă…”. Pentru mai multe scanări în paralel pornești mai multe procese
+`npm run worker` (câte o lucrare pe organizație o dată).
+
+Crawl-ul zilnic: după ora `CRAWL_HOUR` (implicit 4), worker-ul caută listele noi pe site-urile OGC din
+`data/sources.json`, le descarcă o singură dată pentru toate organizațiile și pune câte o scanare pentru fiecare
+organizație cu catalog. `CRAWL_DAILY=0` îl oprește.
 
 ### Conturi și roluri
 
@@ -118,7 +129,8 @@ Fiecare organizație (label) are datele ei: catalog, liste, potriviri, cereri, i
 
 | Comandă | Ce face |
 |---|---|
-| `npm test` | Testele de normalizare și potrivire |
+| `npm test` | Testele (normalizare, potrivire, conturi, coada de lucrări) |
+| `npm run worker` | Worker-ul singur: scanările, listele încărcate și crawl-ul zilnic (pornit și de `npm run dev`) |
 | `AI_OFFLINE=1 npm run dev` | Fără internet: răspunsurile AI vin doar din cache (`data/cache/ai/`) |
 | `npm run warm` | Pregătește starea de demo (`data/demo-state.json`), încărcată cu **Resetează la demo** |
 | `npm run catalog:import -- fisier.csv` | Adaugă piese în catalog (`--replace` îl înlocuiește) |
@@ -141,6 +153,8 @@ Listele dintr-o celulă se despart cu `;`, iar autorii pot avea cotă: `Irina Ri
 server/src/
   auth/            conturi: înregistrare, logare, sesiuni, email, parolă, organizații, roluri, invitații
   db.ts            baza de date SQLite (node:sqlite) și migrațiile
+  jobs.ts          coada de lucrări (scanări, liste încărcate, crawl) în SQLite
+  worker.ts        procesul care rulează lucrările din coadă și crawl-ul zilnic
   crawler.ts       caută listele pe site-urile OGC
   extract/         rânduri din PDF, Excel, CSV, HTML (pdfTable.ts citește PDF-ul după coordonate)
   normalize.ts     diacritice, feat., versiuni, chirilică

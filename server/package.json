@@ -10,7 +10,9 @@
     "warm": "tsx --env-file-if-exists=../.env src/warm.ts",
     "typecheck": "tsc --noEmit",
     "catalog:import": "tsx src/catalog-cli.ts",
-    "lists:demo": "tsx src/demo-lists.ts"
+    "lists:demo": "tsx src/demo-lists.ts",
+    "worker": "tsx --env-file-if-exists=../.env src/worker.ts",
+    "dev:worker": "tsx watch --env-file-if-exists=../.env src/worker.ts"
   },
   "dependencies": {
     "@hono/node-server": "^1.13.0",

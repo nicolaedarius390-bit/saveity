@@ -1,7 +1,7 @@
 import type { Context, MiddlewareHandler } from "hono";
 import { Hono } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
-import { withOrg } from "../store.js";
+import { syncOrgState, withOrg } from "../store.js";
 import * as auth from "./service.js";
 import { AuthError, type AuthContext, type RequestMeta } from "./service.js";
 
@@ -115,7 +115,12 @@ export const requireOrg: MiddlewareHandler<Env> = async (c, next) => {
   }
   if (!ctx.org) return c.json({ error: "contul nu e în nicio organizație", code: "no_org" }, 403);
   c.set("auth", ctx);
-  return withOrg(ctx.org.orgId, () => next());
+  const orgId = ctx.org.orgId;
+  return withOrg(orgId, () => {
+    // worker-ul poate fi salvat datele între timp (o scanare terminată): copia din memorie se recitește
+    syncOrgState(orgId);
+    return next();
+  });
 };
 
 // ——— /api/auth ———

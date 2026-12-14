@@ -392,6 +392,40 @@ Teste: 13 în `server/test/auth.test.ts` (prin `app.request`, pe baza de date î
 
 ---
 
+### F15. Lucrări în fundal și crawl zilnic ✅ (14 dec)
+
+Înainte, scanarea, lista încărcată și crawl-ul rulau în procesul web: o listă PDF de 25 MB îl ținea ocupat ~15 s,
+timp în care nu răspundea nimănui.
+
+- **Coada** (`server/src/jobs.ts`, tabelul `jobs` din SQLite, în locul pg-boss, care cere Postgres): lucrări `scan`,
+  `upload`, `crawl`; împrumut (lease) de 5 minute reînnoit la fiecare secundă; lucrările unui worker oprit brusc revin în
+  coadă după un minut, de cel mult `max_attempts` ori, apoi devin `failed`; cheie unică pentru lucrările zilnice;
+  o singură lucrare în curs pe organizație, organizațiile diferite în paralel pe mai mulți workeri.
+- **Worker-ul** (`server/src/worker.ts`, `npm run worker`, pornit și de `npm run dev`): ia lucrările una câte una, scrie
+  jurnalul scanării în coadă la fiecare linie (Panoul îl citește din `GET /api/scan`), iar la SIGTERM pune lucrarea
+  înapoi în coadă.
+- **Web-ul**: `POST /api/scan` și `POST /api/lists/upload` doar pun în coadă (fișierul încărcat așteaptă în
+  `data/uploads/<org>/incoming/`); a doua scanare și resetarea primesc 409 cât una e activă. Panoul arată „În coadă…” și
+  urmărește și scanările pornite din alt tab sau de crawl-ul zilnic.
+- **Crawl zilnic**: după `CRAWL_HOUR` (implicit 4), o dată pe zi. Listele se descarcă o singură dată pentru toate
+  organizațiile (tabelul `public_lists`, fișierele în `data/downloads/`); apoi fiecare organizație cu catalog primește o
+  scanare care citește listele noi cu catalogul ei. „Scanează” (fără mini demo) citește și listele publice descărcate deja.
+- **Două procese, aceleași date**: `org_state.version` crește la fiecare salvare; web-ul își recitește copia la începutul
+  cererii dacă worker-ul a salvat; `saveState` îmbină în loc să suprascrie (`mergeStates`): worker-ul deține listele și
+  rândurile, web-ul catalogul, cererile și deciziile pe potriviri. O potrivire confirmată în timpul scanării nu se pierde.
+- **Păianjenul**: tabelele PDF citite se păstrează pe disc (`data/cache/tables/`); worker-ul le pregătește după scanare,
+  web-ul doar le citește.
+
+Verificat: în timpul scanării mini (o listă de 25 MB, ~15 s de citire în worker), `GET /api/auth/me` a răspuns în ~1 ms.
+Teste: 7 în `server/test/jobs.test.ts`.
+
+**Rămas:**
+- ⬜ Crawl-ul zilnic rulat o dată pe site-urile reale cu worker-ul (testat doar codul, nu descărcarea live).
+- ⬜ Citirea unei liste o face fiecare organizație separat (CPU repetat); se poate păstra extragerea pe hash.
+- ⬜ În producție, worker-ul ca serviciu separat (systemd / container), cu repornire automată.
+
+---
+
 ## 4. Program până la predare
 
 Ore reale, 12–13 dec. Regula: **după 03:00 nu mai intră funcții noi.**
@@ -571,6 +605,15 @@ numi scurt: „F2.B” = al doilea pas din F2. Un pas nou se adaugă la final, c
 - [ ] **G.** Furnizor real de email
 - [ ] **H.** Potrivirile, cererile și rândurile în tabele proprii, nu în documentul JSON
 - [ ] **I.** Limitele de încercări în baza de date (pentru mai multe procese)
+
+### F15. Lucrări în fundal și crawl zilnic
+- [x] **A.** Coada în SQLite (`jobs.ts`): lease, reluare după un worker oprit, cheie unică, o lucrare pe organizație (14 dec)
+- [x] **B.** Worker-ul separat (`npm run worker`, și în `npm run dev`), jurnalul scanării scris în coadă la fiecare linie (14 dec)
+- [x] **C.** `POST /scan` și `POST /lists/upload` pun în coadă; Panoul arată „În coadă…” și urmărește scanările din alt tab (14 dec)
+- [x] **D.** Crawl zilnic: listele descărcate o dată pentru toți (`public_lists`), apoi o scanare pe organizație (14 dec)
+- [x] **E.** Salvările web + worker se îmbină (`org_state.version`, `mergeStates`); tabelele păianjenului pe disc (14 dec)
+- [ ] **F.** Crawl-ul zilnic rulat live pe site-urile OGC cu worker-ul
+- [ ] **G.** Worker-ul ca serviciu separat în producție, cu repornire automată
 
 ### Predare
 - [x] **A.** Declarația de librării actualizată (`@pdf-lib/fontkit`, fontul) (12 dec, Darius)

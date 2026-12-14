@@ -104,6 +104,50 @@ const MIGRATIONS: string[] = [
   );
   CREATE INDEX audit_org ON audit_log(org_id, at);
   `,
+  `
+  -- coada de lucrări: scanări, liste încărcate, crawl-ul zilnic; le rulează procesul worker (server/src/worker.ts)
+  CREATE TABLE jobs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind TEXT NOT NULL CHECK (kind IN ('scan', 'upload', 'crawl')),
+    org_id TEXT REFERENCES organizations(id) ON DELETE CASCADE,
+    payload TEXT NOT NULL DEFAULT '{}',
+    status TEXT NOT NULL DEFAULT 'queued' CHECK (status IN ('queued', 'running', 'done', 'failed')),
+    dedupe_key TEXT UNIQUE,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    max_attempts INTEGER NOT NULL DEFAULT 2,
+    run_at TEXT NOT NULL,
+    locked_by TEXT,
+    locked_until TEXT,
+    progress TEXT,
+    error TEXT,
+    created_at TEXT NOT NULL,
+    started_at TEXT,
+    finished_at TEXT
+  );
+  CREATE INDEX jobs_queue ON jobs(status, run_at);
+  CREATE INDEX jobs_org ON jobs(org_id, id);
+
+  -- listele publice găsite de crawl, descărcate o singură dată pentru toate organizațiile
+  CREATE TABLE public_lists (
+    hash TEXT PRIMARY KEY,
+    url TEXT NOT NULL,
+    seed_id TEXT NOT NULL,
+    ogc TEXT NOT NULL,
+    country TEXT NOT NULL,
+    right_type TEXT NOT NULL,
+    format TEXT NOT NULL,
+    title TEXT,
+    period TEXT,
+    published_at TEXT,
+    ai_reason TEXT,
+    file TEXT NOT NULL,
+    fetched_at TEXT NOT NULL
+  );
+  CREATE INDEX public_lists_url ON public_lists(url);
+
+  -- crește la fiecare salvare: web-ul și worker-ul văd când celălalt a schimbat datele
+  ALTER TABLE org_state ADD COLUMN version INTEGER NOT NULL DEFAULT 0;
+  `,
 ];
 
 function migrate(d: DatabaseSync) {

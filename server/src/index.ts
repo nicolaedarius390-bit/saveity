@@ -1,4 +1,6 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
+import path from "node:path";
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import type { Context } from "hono";
@@ -7,14 +9,15 @@ import { accountRoutes, authErrors, authRoutes, orgRoutes, orgsRoutes, requireOr
 import { purgeExpired, requireRole } from "./auth/service.js";
 import { exportCatalogCsv, importCatalogCsv, mergeCatalog } from "./catalog.js";
 import { claimCsv, claimPdf, createClaims } from "./claims.js";
-import { runScan, runUpload, scan, type UploadMeta } from "./pipeline.js";
+import type { UploadMeta } from "./pipeline.js";
+import { activeJob, enqueue, latestJob, scanStatusOf, type ScanPayload, type UploadPayload } from "./jobs.js";
 import { claimDocs, claimHtml, isHtml, loadProfiles, NoChrome, saveProfile, templatePdf, templatesFor, TEMPLATES_BY_OGC } from "./requests.js";
 import { buildReplay, docFile } from "./replay.js";
 import { coveringPriorClaim, parsePriorClaim, priorClaimsFor } from "./priorClaims.js";
 import { fold } from "./normalize.js";
 import { fetchDeezerCatalog } from "./deezer.js";
 import { fetchCatalog } from "./spotify.js";
-import { getState, readJson, resetState, saveState, setOrgSetting } from "./store.js";
+import { DATA_DIR, getState, readJson, resetState, saveState, setOrgSetting } from "./store.js";
 import type { Claim, HolderProfile, MatchView, SourceSeed, Summary, Track } from "./types.js";
 import { deadlineFor, estimate, loadAssumptions, loadDeadlineRules, type Assumptions } from "./value.js";
 
@@ -301,13 +304,24 @@ app.get("/ogcs", (c) => {
   return c.json([...new Set([...readJson<SourceSeed[]>("sources.json").map((x) => x.ogc), ...s.sources.map((x) => x.ogc)])].sort());
 });
 
+/** O singură lucrare pe organizație în coadă sau în curs (scanare sau listă încărcată). */
+function busy(c: Context<Env>) {
+  const job = activeJob(c.get("auth").org!.orgId);
+  return job ? c.json({ error: job.status === "queued" ? "o scanare așteaptă deja în coadă" : "o scanare rulează deja; încearcă după ce se termină", code: "busy" }, 409) : undefined;
+}
+
+/** Scanarea nu mai rulează în procesul web: intră în coadă, iar worker-ul (npm run worker) o ia. */
 app.post("/scan", async (c) => {
   requireRole(c.get("auth"), "member");
-  const body = await c.req.json<{ crawl?: boolean; mini?: boolean; demo?: boolean }>().catch(() => ({ crawl: true, mini: false, demo: false }));
-  void runScan({ crawl: body.crawl ?? true, mini: body.mini ?? false, demo: body.demo ?? false });
-  return c.json({ started: true });
+  const body = await c.req.json<{ crawl?: boolean; mini?: boolean; demo?: boolean }>().catch(() => ({}) as { crawl?: boolean; mini?: boolean; demo?: boolean });
+  const conflict = busy(c);
+  if (conflict) return conflict;
+  const payload: ScanPayload = { crawl: body.crawl ?? false, mini: body.mini ?? false, demo: body.demo ?? false };
+  const id = enqueue("scan", c.get("auth").org!.orgId, payload);
+  return c.json({ started: true, jobId: id });
 });
-app.get("/scan", (c) => c.json(scan));
+/** Jurnalul ultimei scanări a organizației, din coadă (worker-ul îl scrie la fiecare secundă). */
+app.get("/scan", (c) => c.json(scanStatusOf(latestJob(c.get("auth").org!.orgId))));
 
 const UPLOAD_EXT = [".pdf", ".xlsx", ".xls", ".csv", ".html", ".htm"];
 const RIGHT_TYPES: UploadMeta["rightType"][] = ["performer", "producer", "author", "mechanical"];
@@ -318,7 +332,8 @@ const RIGHT_TYPES: UploadMeta["rightType"][] = ["performer", "producer", "author
  */
 app.post("/lists/upload", async (c) => {
   requireRole(c.get("auth"), "member");
-  if (scan.running) return c.json({ error: "o scanare rulează deja; încearcă după ce se termină" }, 409);
+  const conflict = busy(c);
+  if (conflict) return conflict;
   const body = await c.req.parseBody();
   const file = body["file"];
   if (!(file instanceof File)) return c.json({ error: "lipsește fișierul (câmpul „file”)" }, 400);
@@ -337,8 +352,14 @@ app.post("/lists/upload", async (c) => {
   if (publishedAt && !/^\d{4}-\d{2}-\d{2}$/.test(publishedAt)) return c.json({ error: "data publicării: AAAA-LL-ZZ" }, 400);
   const url = str("url");
   if (url && !/^https?:\/\//.test(url)) return c.json({ error: "adresa listei trebuie să înceapă cu http(s)://" }, 400);
-  void runUpload(Buffer.from(await file.arrayBuffer()), file.name, { ogc, country, rightType, url, publishedAt, period: str("period") });
-  return c.json({ started: true });
+  // fișierul așteaptă worker-ul în data/uploads/<org>/incoming/; worker-ul îl citește și apoi îl șterge
+  const orgId = c.get("auth").org!.orgId;
+  const rel = `uploads/${orgId}/incoming/${crypto.randomUUID()}${ext}`;
+  fs.mkdirSync(path.dirname(path.join(DATA_DIR, rel)), { recursive: true });
+  fs.writeFileSync(path.join(DATA_DIR, rel), Buffer.from(await file.arrayBuffer()));
+  const payload: UploadPayload = { file: rel, originalName: file.name, meta: { ogc, country, rightType, url, publishedAt, period: str("period") } };
+  const id = enqueue("upload", orgId, payload, { maxAttempts: 1 });
+  return c.json({ started: true, jobId: id });
 });
 
 app.get("/catalog", (c) => {
@@ -440,6 +461,9 @@ app.get("/deadline-rules", (c) => c.json(loadDeadlineRules()));
 /** `?demo=1`: încarcă starea pregătită de `npm run warm` (F11), cu potriviri și cereri gata. */
 app.post("/reset", (c) => {
   requireRole(c.get("auth"), "admin");
+  // resetarea în timpul unei scanări ar fi suprascrisă de rezultatul ei
+  const conflict = busy(c);
+  if (conflict) return conflict;
   try {
     const s = resetState({ demo: c.req.query("demo") === "1" });
     return c.json({ ok: true, rows: s.rows.length, matches: s.matches.length, claims: s.claims.length });
