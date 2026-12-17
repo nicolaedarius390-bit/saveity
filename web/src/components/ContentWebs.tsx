@@ -49,6 +49,8 @@ const CUT_SPEED = 320;
 const PANELS =
   '.card, [class*="bg-panel"], [class*="rounded-2xl"], [class*="rounded-xl"], [class*="rounded-lg"], [class*="rounded-[14px]"], [class*="rounded-[10px]"]';
 /** câte elemente de fiecare fel primesc pânze (din cele de pe pagină) */
+/** pânze în colțurile cardurilor: oprite; pornește-le cu true */
+const CARD_WEBS = false;
 const MAX = { panels: 32, headings: 12, paragraphs: 10 };
 
 /** un număr „aleator” stabil pentru un element (aceeași pânză la fiecare reconstruire) */
@@ -240,7 +242,8 @@ export default function ContentWebs() {
         const p = build(seedOf(el, r, salt));
         if (p) next.push(p);
       };
-      panels.forEach((el) => {
+      // pânzele din colțurile cardurilor au fost scoase (17 dec): rămân doar firele dintre cuvinte și dintre rânduri
+      if (CARD_WEBS) panels.forEach((el) => {
         const r = el.getBoundingClientRect();
         for (const c of cornersFor(seedOf(el, r, "colturi"))) make(el, `corner${c}`, (rnd) => cornerWeb(el, rnd, c), String(c));
       });
@@ -271,7 +274,10 @@ export default function ContentWebs() {
       const loose = new Path2D();
       const glow: [Pt, Pt, number][] = [];
       for (const p of pieces) {
+        // elementul a ieșit din pagină (alt ecran): poziția lui ar fi (0,0), adică pânza ar apărea în colțul ecranului
+        if (!p.el.isConnected) continue;
         const r = p.el.getBoundingClientRect();
+        if (!r.width || !r.height) continue;
         if (r.bottom < -60 || r.top > H + 60 || r.right < -60 || r.left > W + 60) continue;
         const P = (i: number): Pt => ({ x: r.left + p.nodes[i].x + p.nodes[i].dx, y: r.top + p.nodes[i].y + p.nodes[i].dy });
         for (const s of p.segs) {
@@ -325,7 +331,9 @@ export default function ContentWebs() {
       const fast = mouse.px > -900 && moved > 0.5 && moved / Math.max(dt, 1e-3) > CUT_SPEED;
       const slow = mouse.px > -900 && moved > 0.5 && !fast;
       for (const p of pieces) {
+        if (!p.el.isConnected) continue;
         const r = p.el.getBoundingClientRect();
+        if (!r.width || !r.height) continue;
         if (r.bottom < -60 || r.top > H + 60) continue;
         const { nodes, segs } = p;
         // cursorul în coordonatele elementului
@@ -415,19 +423,36 @@ export default function ContentWebs() {
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(resize, 150);
     };
-    // pagina se schimbă (alt ecran, date încărcate): alege din nou elementele, cel mult o dată la 400 ms.
-    // Schimbările din crawler (animația lui rescrie SVG-ul la fiecare cadru) nu contează.
-    let scanTimer = 0;
+    // pagina se schimbă (alt ecran, date încărcate): alege din nou elementele. Prima dată imediat, în cadrul următor
+    // (ca pânzele să apară odată cu pagina, fără senzația de lag), apoi încă o dată după ce s-a liniștit pagina
+    // (datele care vin de la server adaugă carduri). Schimbările din crawler (își rescrie SVG-ul la fiecare cadru) nu contează.
+    let lastScan = 0;
+    let scanFrame = 0;
+    let trailTimer = 0;
+    const scanNow = () => {
+      lastScan = performance.now();
+      scan();
+    };
     const dom = new MutationObserver((records) => {
       const relevant = records.some((r) => {
         const el = r.target instanceof Element ? r.target : r.target.parentElement;
         return !el?.closest(".crawler");
       });
-      if (!relevant || scanTimer) return;
-      scanTimer = window.setTimeout(() => {
-        scanTimer = 0;
-        scan();
-      }, 400);
+      if (!relevant) return;
+      // pânzele elementelor scoase din pagină dispar imediat, nu abia la următoarea alegere
+      const gone = pieces.filter((p) => !p.el.isConnected);
+      if (gone.length) {
+        pieces = pieces.filter((p) => p.el.isConnected);
+        wake();
+      }
+      if (!scanFrame && performance.now() - lastScan > 120) {
+        scanFrame = requestAnimationFrame(() => {
+          scanFrame = 0;
+          scanNow();
+        });
+      }
+      window.clearTimeout(trailTimer);
+      trailTimer = window.setTimeout(scanNow, 200);
     });
     const root = document.getElementById("root");
     if (root) dom.observe(root, { childList: true, subtree: true });
@@ -442,7 +467,8 @@ export default function ContentWebs() {
     return () => {
       cancelAnimationFrame(raf);
       window.clearTimeout(resizeTimer);
-      window.clearTimeout(scanTimer);
+      window.clearTimeout(trailTimer);
+      cancelAnimationFrame(scanFrame);
       dom.disconnect();
       theme.disconnect();
       window.removeEventListener("resize", onResize);

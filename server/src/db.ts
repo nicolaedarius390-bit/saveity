@@ -148,6 +148,16 @@ const MIGRATIONS: string[] = [
   -- crește la fiecare salvare: web-ul și worker-ul văd când celălalt a schimbat datele
   ALTER TABLE org_state ADD COLUMN version INTEGER NOT NULL DEFAULT 0;
   `,
+  `
+  -- rândurile listelor, câte un document JSON pe listă (o listă nu se mai schimbă după ce a fost citită):
+  -- org_state rămâne mic (catalog, liste, potriviri, cereri), iar o salvare nu mai rescrie un milion de rânduri
+  CREATE TABLE org_rows (
+    org_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+    source_id TEXT NOT NULL,
+    data TEXT NOT NULL,
+    PRIMARY KEY (org_id, source_id)
+  );
+  `,
 ];
 
 function migrate(d: DatabaseSync) {

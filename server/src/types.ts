@@ -208,6 +208,11 @@ export interface ScanStatus {
   events: ScanEvent[];
   /** Câte liste și rânduri are aplicația acum; crește în timpul scanării (Panou îl arată live). */
   progress?: { sources: number; rows: number };
+  /**
+   * Cât din lucrare s-a terminat (0–100), estimat pe etape: listele locale, crawl-ul, listele publice, potrivirea.
+   * Nu scade niciodată; 100 abia la final. Lipsă = nu se știe (Panoul arată doar bara care alunecă).
+   */
+  percent?: number;
   /** Listele citite de această scanare, în ordine; păianjenul de pe Panou le redă una după alta (F13). */
   sourceIds?: string[];
   /** Scanarea „demo principal”: rezultatele vin din data/demo-state.json, iar păianjenul le redă în ritm rapid. */

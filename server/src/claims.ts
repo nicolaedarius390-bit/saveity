@@ -6,7 +6,7 @@ import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { coverLetter } from "./ai.js";
 import Papa from "papaparse";
 import { coveringPriorClaim } from "./priorClaims.js";
-import { DATA_DIR, getState, saveState, type State } from "./store.js";
+import { DATA_DIR, getState, rowById, saveState, type State } from "./store.js";
 import type { Claim, Deadline, DeadlineRule, Estimate, HolderRole, Match, Track, UnidentifiedRow } from "./types.js";
 import { deadlineFor, estimate, loadAssumptions, loadDeadlineRules, shareFor, type Assumptions } from "./value.js";
 
@@ -94,7 +94,7 @@ export async function createClaims(matchIds: string[], artist?: string): Promise
   for (const id of new Set(matchIds)) {
     const m = s.matches.find((x) => x.id === id);
     if (!m || m.status === "rejected" || m.status === "pending") continue;
-    const row = s.rows.find((r) => r.id === m.rowId);
+    const row = rowById(s, m.rowId);
     const track = s.catalog.find((t) => t.id === m.trackId);
     if (!row || !track) continue;
     // Revendicată deja printr-o cerere veche: nu intră în cererea nouă și nici în scrisoarea AI.
@@ -127,7 +127,7 @@ export async function buildClaimText(claim: Claim): Promise<string | undefined> 
     if (seen.has(m.trackId)) return [];
     seen.add(m.trackId);
     const t = state.catalog.find((x) => x.id === m.trackId)!;
-    const r = state.rows.find((x) => x.id === m.rowId)!;
+    const r = rowById(state, m.rowId)!;
     return [{ title: t.title, artists: [...t.artists, ...t.featured].join(", "), isrc: t.isrc, period: r.period }];
   });
   try {
@@ -194,7 +194,7 @@ export const CLAIM_CSV_COLUMNS = [
 export function claimCsv(claim: Claim, s: Pick<State, "matches" | "rows" | "catalog">, a: Assumptions, rules: DeadlineRule[]): string {
   const data = claim.matchIds.flatMap((id) => {
     const m = s.matches.find((x) => x.id === id);
-    const r = m && s.rows.find((x) => x.id === m.rowId);
+    const r = m && rowById(s, m.rowId);
     const t = m && s.catalog.find((x) => x.id === m.trackId);
     if (!m || !r || !t) return [];
     const e = estimate(r, t, a);
@@ -286,7 +286,7 @@ export async function claimPdf(claim: Claim): Promise<Uint8Array> {
   const byTrack = new Map<string, { m: Match; r: UnidentifiedRow }[]>();
   for (const id of claim.matchIds) {
     const m = state.matches.find((x) => x.id === id)!;
-    const r = state.rows.find((x) => x.id === m.rowId)!;
+    const r = rowById(state, m.rowId)!;
     byTrack.set(m.trackId, [...(byTrack.get(m.trackId) ?? []), { m, r }]);
   }
   const rowsCount = claim.matchIds.length;
@@ -318,7 +318,7 @@ export async function claimPdf(claim: Claim): Promise<Uint8Array> {
   write("Anexă: dovezi", { size: 12, f: bold });
   for (const id of claim.matchIds) {
     const m = state.matches.find((x) => x.id === id)!;
-    const r = state.rows.find((x) => x.id === m.rowId)!;
+    const r = rowById(state, m.rowId)!;
     write(`Sursa: ${r.location.url}${r.location.page ? `, pagina ${r.location.page}` : ""}${r.location.row ? `, rândul ${r.location.row}` : ""}${r.ref ? `, ID ${r.ref}` : ""}`, { size: 8 });
     write(`Potrivire ${Math.round(m.score * 100)}% (${m.layer}): ${m.reasons.join("; ")}`, { size: 8 });
     if (r.simulated) write("[SIMULAT] date fictive pentru demonstrație", { size: 8, color: [0.7, 0.1, 0.1] });

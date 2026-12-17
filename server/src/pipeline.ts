@@ -4,11 +4,11 @@ import path from "node:path";
 import { AiUnavailable, adjudicate, classifyDocument, splitArtistTitle } from "./ai.js";
 import { crawl, download, sniffFormat } from "./crawler.js";
 import { extract, type Extracted } from "./extract/index.js";
-import { AUTO_THRESHOLD, bestCandidates, knownArtists, matchRows, REVIEW_THRESHOLD } from "./match.js";
+import { AUTO_THRESHOLD, bestCandidates, knownArtists, matchRowsAsync, REVIEW_THRESHOLD } from "./match.js";
 import { fold } from "./normalize.js";
 import { warmReplays } from "./replay.js";
 import { all, one, run } from "./db.js";
-import { currentOrg, DATA_DIR, getState, readJson, resetState, saveState, writeJson } from "./store.js";
+import { currentOrg, DATA_DIR, getState, readJson, rowById, resetState, saveState, writeJson } from "./store.js";
 import type { Match, ScanStatus, SourceDocument, SourceFormat, SourceSeed, Track, UnidentifiedRow } from "./types.js";
 
 // Starea scanării, separată pe organizație: scanarea unui label nu o blochează pe a altuia.
@@ -52,6 +52,31 @@ export const scan: ScanStatus = new Proxy({} as ScanStatus, {
 let onLog: ((orgId: string | undefined) => void) | undefined;
 export function setScanLogListener(fn: (orgId: string | undefined) => void) {
   onLog = fn;
+}
+
+/**
+ * Procentul scanării (`scan.percent`): fiecare etapă are un interval din 0–100 (`enterStage`), iar în etapă
+ * `stepPct(frac)` mută procentul proporțional (de ex. lista 3 din 10). Procentul doar crește.
+ */
+let stageSpan: [number, number] = [0, 100];
+function stepPct(frac: number) {
+  const [a, b] = stageSpan;
+  const p = Math.round(a + (b - a) * Math.min(1, Math.max(0, frac)));
+  scan.percent = Math.max(scan.percent ?? 0, p);
+}
+/** Împarte 0–99 între etapele care rulează, după greutatea lor; întoarce intrarea în etapă după nume. */
+function planStages(parts: [string, number][]): (name: string) => void {
+  const total = parts.reduce((t, [, w]) => t + w, 0) || 1;
+  const spans = new Map<string, [number, number]>();
+  let at = 0;
+  for (const [name, w] of parts) {
+    spans.set(name, [at, at + (99 * w) / total]);
+    at += (99 * w) / total;
+  }
+  return (name) => {
+    stageSpan = spans.get(name) ?? stageSpan;
+    stepPct(0);
+  };
 }
 
 function log(kind: ScanStatus["events"][number]["kind"], message: string) {
@@ -104,7 +129,8 @@ function addDocument(doc: SourceDocument, ex: Extracted): number {
     location: { url: doc.url, page: r.page, row: r.row },
     simulated: doc.simulated,
   }));
-  state.rows.push(...rows);
+  // una câte una: o listă are și peste 100.000 de rânduri, prea multe pentru push(...rows)
+  for (const r of rows) state.rows.push(r);
   scan.progress = { sources: state.sources.length, rows: state.rows.length };
   scan.sourceIds = [...(scan.sourceIds ?? []), doc.id];
   return rows.length;
@@ -151,7 +177,8 @@ async function ingestLocalLists(mini: boolean) {
   const all = readJson<LocalList[]>("lists/index.json");
   const lists = mini ? all.filter((l) => l.demo) : all;
   if (mini) log("info", `mini demo: ${lists.length} din ${all.length} liste (doar cele cu piese din catalog)`);
-  for (const l of lists) {
+  for (const [i, l] of lists.entries()) {
+    stepPct(i / lists.length);
     const file = path.join(DATA_DIR, "lists", l.file);
     // Listele mari (zeci de MB) nu sunt în git: cine nu le are local le încarcă din UI.
     if (!fs.existsSync(file)) {
@@ -207,7 +234,13 @@ export async function runUpload(buf: Buffer, originalName: string, meta: UploadM
   scan.events = [];
   scan.sourceIds = [];
   scan.progress = { sources: getState().sources.length, rows: getState().rows.length };
+  scan.percent = 0;
+  const enter = planStages([
+    ["read", 3],
+    ["match", 1],
+  ]);
   try {
+    enter("read");
     const format = sniffFormat(buf);
     const hash = hashOf(buf);
     const existing = getState().sources.find((s) => s.hash === hash);
@@ -256,8 +289,10 @@ export async function runUpload(buf: Buffer, originalName: string, meta: UploadM
       log("found", `${meta.ogc}: listă încărcată: ${originalName} (${format.toUpperCase()}, ${Math.round(buf.length / 1024)} KB)`);
       await ingestBuffer(buf, entry, format, "listă încărcată din aplicație");
     }
+    enter("match");
     await runMatching();
     saveState();
+    scan.percent = 100;
     log("done", "încărcare terminată");
   } catch (e) {
     log("error", `${originalName}: ${(e as Error).message}`);
@@ -305,7 +340,8 @@ function keepPublicFile(buf: Buffer, hash: string, format: SourceFormat): string
 export async function refreshPublicLists(say: (kind: ScanStatus["events"][number]["kind"], message: string) => void = log): Promise<number> {
   const seeds = readJson<SourceSeed[]>("sources.json").filter((s) => s.enabled);
   let added = 0;
-  for (const seed of seeds) {
+  for (const [si, seed] of seeds.entries()) {
+    stepPct(si / seeds.length);
     say("crawl", `${seed.ogc} (${seed.country}): pornesc de la ${seed.startUrls[0]}`);
     const found = await crawl(seed, (m) => say("crawl", m));
     // Cele mai recente întâi; ce avem deja (aceeași adresă) nu mai descărcăm.
@@ -322,6 +358,7 @@ export async function refreshPublicLists(say: (kind: ScanStatus["events"][number
     // și la celelalte liste ale lui (fiecare ar mai lua ~9 minute), ca să nu blocheze restul crawl-ului.
     let slow = false;
     for (const [i, c] of candidates.entries()) {
+      stepPct((si + 0.15 + (0.85 * i) / candidates.length) / seeds.length);
       if (slow) {
         say("info", `${seed.ogc}: site-ul răspunde prea încet acum; sar peste celelalte ${candidates.length - i} liste (le iau la crawl-ul următor)`);
         break;
@@ -386,7 +423,8 @@ async function ingestPublicLists() {
   const have = new Set(getState().sources.map((s) => s.hash));
   const todo = lists.filter((l) => !have.has(l.hash));
   if (lists.length > 0) log("info", `liste publice descărcate: ${lists.length}, de citit acum: ${todo.length}`);
-  for (const l of todo) {
+  for (const [i, l] of todo.entries()) {
+    stepPct(i / todo.length);
     const file = path.join(DATA_DIR, l.file);
     if (!fs.existsSync(file)) {
       log("error", `${l.ogc}: fișierul listei „${l.title ?? l.url}” lipsește din data/downloads`);
@@ -431,22 +469,64 @@ function chunks<T>(xs: T[], n: number): T[][] {
 }
 
 /** Rândul pomenește un titlu sau un artist din catalog? Doar pe acestea merită să le separe Claude. Acele = `catalogNeedles`. */
-function mentionsCatalog(text: string, needles: string[]): boolean {
-  const t = ` ${fold(text)} `;
-  return needles.some((n) => t.includes(` ${n} `));
+/**
+ * Textul pomenește un artist sau un titlu din catalog, ca cuvinte întregi? `fold` lasă doar cuvinte despărțite de câte
+ * un spațiu, deci e același lucru cu a căuta „ ac ” în „ text ”, doar că, în loc să încercăm fiecare din cele ~1.400 de
+ * ace pe fiecare rând (23 s la 400.000 de rânduri), căutăm în set fiecare șir de cuvinte consecutive din rând.
+ */
+function mentionsCatalog(text: string, needles: Needles): boolean {
+  const words = fold(text).split(" ");
+  for (let i = 0; i < words.length; i++) {
+    let phrase = "";
+    for (let k = i; k < words.length && k - i < needles.maxWords; k++) {
+      phrase = k === i ? words[k] : `${phrase} ${words[k]}`;
+      if (needles.set.has(phrase)) return true;
+    }
+  }
+  return false;
+}
+
+interface Needles {
+  set: Set<string>;
+  /** cel mai lung ac, în cuvinte */
+  maxWords: number;
 }
 
 /** Artiștii și titlurile din catalog, normalizate o singură dată (listele mari au zeci de mii de rânduri). */
-function catalogNeedles(catalog: Track[], known: string[]): string[] {
-  return [...new Set([...known, ...catalog.map((x) => x.title)].map(fold).filter((x) => x.length >= 4))];
+function catalogNeedles(catalog: Track[], known: string[]): Needles {
+  const list = [...new Set([...known, ...catalog.map((x) => x.title)].map(fold).filter((x) => x.length >= 4))];
+  return { set: new Set(list), maxWords: Math.max(1, ...list.map((x) => x.split(" ").length)) };
 }
 
+/** Amprenta catalogului: se schimbă când se adaugă, se scot sau se modifică piese. */
+function catalogKey(catalog: Track[]): string {
+  return crypto.createHash("sha256").update(JSON.stringify(catalog)).digest("hex").slice(0, 16);
+}
+
+/**
+ * Potrivirea cu catalogul. Rândurile citite la scanările de dinainte s-au potrivit deja cu același catalog, așa că
+ * se verifică doar rândurile listelor citite acum (`scan.sourceIds`). Dacă între timp s-a schimbat catalogul
+ * (`matchedCatalog`), se verifică din nou toate rândurile nepotrivite (cu un milion de rânduri, ~35 s).
+ */
 async function runMatching() {
   const state = getState();
   const known = knownArtists(state.catalog);
   const already = new Set(state.matches.map((m) => m.rowId));
-  const fresh = state.rows.filter((r) => !already.has(r.id));
-  const { matches, needsSplit } = matchRows(fresh, state.catalog);
+  const key = catalogKey(state.catalog);
+  const full = state.matchedCatalog !== key;
+  const added = new Set(scan.sourceIds ?? []);
+  const fresh = state.rows.filter((r) => !already.has(r.id) && (full || added.has(r.sourceId)));
+  if (full && state.matchedCatalog) log("info", `catalogul s-a schimbat: verific din nou toate cele ${fresh.length.toLocaleString("ro-RO")} rânduri nepotrivite`);
+  // pe bucăți: între ele, Panoul primește procentul și jurnalul (o linie la fiecare ~10%), nu stă „înghețat”
+  if (fresh.length > 0) log("info", `potrivesc ${fresh.length.toLocaleString("ro-RO")} rânduri cu catalogul…`);
+  let shown = 0;
+  const { matches, needsSplit } = await matchRowsAsync(fresh, state.catalog, (done, total) => {
+    stepPct(0.2 * (done / total));
+    if (total >= 50_000 && done < total && done / total >= shown + 0.1) {
+      shown = Math.floor((done / total) * 10) / 10;
+      log("info", `potrivire: ${Math.round((done / total) * 100)}% (${done.toLocaleString("ro-RO")} din ${total.toLocaleString("ro-RO")} rânduri)`);
+    }
+  });
 
   // Rânduri în care artistul și titlul sunt lipite și nu le-am putut separa cu catalogul: Claude le separă.
   const matchedRows = new Set(matches.map((m) => m.rowId));
@@ -455,7 +535,13 @@ async function runMatching() {
     .filter((r) => !matchedRows.has(r.id) && mentionsCatalog(r.rawTitle, needles))
     .slice(0, AI_MAX_ROWS);
   if (needsSplit.length > 0) log("info", `${needsSplit.length} rânduri fără artist; ${unmatchedSplit.length} pomenesc catalogul și merg la Claude`);
-  for (const batch of chunks(unmatchedSplit, AI_BATCH)) {
+  // potrivirea pe cuvinte e gata; restul etapei sunt apelurile la Claude (separare, apoi decizie), lot cu lot
+  const splitBatches = chunks(unmatchedSplit, AI_BATCH);
+  const aiTotal = splitBatches.length + Math.ceil(Math.min(AI_MAX_ROWS, matches.length) / AI_BATCH) || 1;
+  let aiDone = 0;
+  stepPct(0.2);
+  for (const batch of splitBatches) {
+    stepPct(0.2 + (0.8 * aiDone++) / aiTotal);
     try {
       const split = await splitArtistTitle(batch.map((r) => ({ id: r.id, text: r.rawTitle })), known);
       for (const s of split) {
@@ -483,10 +569,11 @@ async function runMatching() {
   // Stratul 3: Claude decide cazurile nesigure.
   const pending = matches.filter((m) => m.status === "pending").slice(0, AI_MAX_ROWS);
   for (const batch of chunks(pending, AI_BATCH)) {
+    stepPct(0.2 + (0.8 * aiDone++) / aiTotal);
     try {
       const verdicts = await adjudicate(
         batch.map((m) => {
-          const row = state.rows.find((r) => r.id === m.rowId)!;
+          const row = rowById(state, m.rowId)!;
           const t = state.catalog.find((x) => x.id === m.trackId)!;
           return {
             id: m.id,
@@ -510,7 +597,8 @@ async function runMatching() {
     }
   }
 
-  state.matches.push(...matches);
+  for (const m of matches) state.matches.push(m);
+  state.matchedCatalog = key;
   const ok = matches.filter((m: Match) => m.status !== "rejected");
   log("match", `${ok.length} potriviri noi (${ok.filter((m) => m.status === "pending").length} de confirmat)`);
 }
@@ -528,14 +616,33 @@ export async function runScan(opts: { crawl: boolean; mini?: boolean; demo?: boo
   scan.sourceIds = [];
   scan.demo = opts.demo ?? false;
   scan.progress = { sources: getState().sources.length, rows: getState().rows.length };
+  scan.percent = 0;
   if (opts.demo) return runDemoScan();
+  // greutățile etapelor: crawl-ul (descărcări) și citirea listelor publice durează cel mai mult
+  const parts: [string, number][] = [];
+  if (opts.source !== "public") parts.push(["local", 1]);
+  if (opts.crawl) parts.push(["crawl", 3]);
+  if (!opts.mini) parts.push(["public", 3]);
+  parts.push(["match", 1]);
+  const enter = planStages(parts);
   try {
     // „public” (scanarea zilnică): doar listele publice de pe crawl, nu și listele locale de demo din data/lists
-    if (opts.source !== "public") await ingestLocalLists(opts.mini ?? false);
-    if (opts.crawl) await refreshPublicLists();
-    if (!opts.mini) await ingestPublicLists();
+    if (opts.source !== "public") {
+      enter("local");
+      await ingestLocalLists(opts.mini ?? false);
+    }
+    if (opts.crawl) {
+      enter("crawl");
+      await refreshPublicLists();
+    }
+    if (!opts.mini) {
+      enter("public");
+      await ingestPublicLists();
+    }
+    enter("match");
     await runMatching();
     saveState();
+    scan.percent = 100;
     log("done", "scanare terminată");
   } catch (e) {
     log("error", (e as Error).message);
@@ -555,13 +662,15 @@ async function runDemoScan() {
   const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
   try {
     const state = resetState({ demo: true });
-    const withMatches = new Set(state.rows.filter((r) => state.matches.some((m) => m.rowId === r.id)).map((r) => r.sourceId));
+    const matchedRows = new Set(state.matches.map((m) => m.rowId));
+    const withMatches = new Set(state.rows.filter((r) => matchedRows.has(r.id)).map((r) => r.sourceId));
     const ordered = [...state.sources].sort((a, b) => Number(withMatches.has(b.id)) - Number(withMatches.has(a.id)));
     // paginile listelor cu potriviri se pregătesc cât rulează anunțurile (un PDF de 1.000 de pagini: ~10 s)
     const warming = warmReplays(ordered.filter((d) => withMatches.has(d.id)).map((d) => d.id));
     log("info", `demo principal: rezultatele scanării complete pregătite cu npm run warm (${state.sources.length} liste)`);
     scan.progress = { sources: 0, rows: 0 };
-    for (const doc of ordered) {
+    for (const [i, doc] of ordered.entries()) {
+      scan.percent = Math.round((95 * i) / Math.max(1, ordered.length));
       const n = state.rows.filter((r) => r.sourceId === doc.id).length;
       const hits = state.matches.filter((m) => state.rows.some((r) => r.id === m.rowId && r.sourceId === doc.id)).length;
       log("found", `${doc.ogc}: ${doc.title ?? doc.url}`);
@@ -571,6 +680,7 @@ async function runDemoScan() {
       await pause(hits ? 350 : 200);
     }
     await warming;
+    scan.percent = 100;
     const pending = state.matches.filter((m) => m.status === "pending").length;
     log("match", `${state.matches.length} potriviri cu catalogul, ${pending} de confirmat`);
     log("done", "scanare terminată");

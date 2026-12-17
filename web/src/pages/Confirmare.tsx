@@ -12,13 +12,22 @@ function typing(e: KeyboardEvent): boolean {
 export default function Confirmare() {
   const { artist, version, bump } = useView();
   const [rows, setRows] = useState<MatchView[]>([]);
+  /** cât se încarcă lista nu spunem „Nimic de confirmat”; la eroare o arătăm, nu o listă goală */
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [active, setActive] = useState(0);
   const busy = useRef(false);
   const cards = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
     // piesele revendicate deja printr-o cerere veche nu mai trebuie confirmate
-    api.matches(artist, "pending").then((r) => setRows(r.filter((m) => !m.priorClaimId)));
+    setLoading(true);
+    setError(null);
+    api
+      .matches(artist, "pending")
+      .then((r) => setRows(r.filter((m) => !m.priorClaimId)))
+      .catch((e: Error) => setError(e.message || "nu am putut încărca lista"))
+      .finally(() => setLoading(false));
   }, [artist, version]);
 
   // După o decizie, rândul următor urcă pe același loc; selecția rămâne în listă.
@@ -98,10 +107,14 @@ export default function Confirmare() {
           )
         }
       >
-        Potrivirile cu scor sub 90% trec pe la un om înainte de orice cerere. {rows.length} în așteptare.
+        Potrivirile cu scor sub 90% trec pe la un om înainte de orice cerere. {loading ? "Se încarcă…" : `${rows.length} în așteptare.`}
       </PageTitle>
 
-      {rows.length === 0 ? (
+      {loading && rows.length === 0 ? (
+        <Empty>Se încarcă potrivirile de confirmat…</Empty>
+      ) : error ? (
+        <Empty>Nu am putut încărca lista: {error}. Reîncarcă pagina.</Empty>
+      ) : rows.length === 0 ? (
         <Empty>Nimic de confirmat. Toate potrivirile au fost verificate.</Empty>
       ) : (
         rows.map((m, i) => (

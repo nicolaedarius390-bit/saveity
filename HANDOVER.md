@@ -1,4 +1,4 @@
-# Royalty Radar / Saveity: predare (actualizat 15 dec 2026)
+# Royalty Radar / Saveity: predare (actualizat 17 dec 2026)
 
 Termen livrabil: **13 dec, ora 10:00**. După **ora 03:00 nu mai adăugăm funcții**. Planul complet e în `PLAN.md`.
 
@@ -10,7 +10,7 @@ Termen livrabil: **13 dec, ora 10:00**. După **ora 03:00 nu mai adăugăm func�
 3. `npm run reset`, apoi `npm run dev`. Terminalul rămâne deschis.
 4. Deschide http://localhost:5173 și apasă „Scanează”.
 
-Teste: `npm test` (**111 din 112 trec**, 14 dec). Singurul care pică, „UPFR: coproducția”, ține de `data/profile.json` local:
+Teste: `npm test` (**112 din 113 trec**, 17 dec). Singurul care pică, „UPFR: coproducția”, ține de `data/profile.json` local:
 „Global Records” are `confirmare_bancara_noua: true`, așa că în dosar intră și `upfr-a-actualizare-date.html`. Nu e o eroare în cod;
 ori scoți bifa din profil, ori ajustezi testul. Tipuri: `npm run typecheck`. Alte comenzi: `npm run warm` (pregătește starea de demo),
 `npm run lists:demo`, `npm run catalog:import`.
@@ -44,12 +44,15 @@ ori scoți bifa din profil, ori ajustezi testul. Tipuri: `npm run typecheck`. Al
 - **Listă încărcată din UI**: „Trage aici lista OGC” pe Panou.
 - **UI Saveity** (după `Saveity_demo.html`): logo, temă luminoasă/întunecată, fundal „Aurora” discret, contrast mărit,
   cardurile din Cereri cu fundal plin. Toate funcțiile vechi au rămas.
-- **Pânze de păianjen în UI** (PLAN F13.F, F13.G): în colțurile ecranului (`WebBackdrop.tsx`; pe ecrane late și câte o jumătate pe margini)
-  și câte una în colțul cardurilor, plus fire între cuvintele titlurilor și între rândurile paragrafelor (`ContentWebs.tsx`).
-  Mouse-ul repede le rupe; se refac singure după 5 s, firele din fundal în neon roz-verde. Colțul dreapta-jos nu primește pânză,
-  iar un card cu `data-no-web` (Jurnal scanare) nu primește deloc. Cu „reduce mișcarea” stau pe loc; pe touch nu reacționează.
-- **Scris „spooky”** (PLAN F13.I): titlurile h1–h3 în Mystery Quest (Google Fonts, are diacritice), cu strălucire neon; restul în Figtree.
-  Fontul se schimbă din `--font-spooky` în `web/src/index.css`. Logoul strălucește verde (`.logo-glow`, mai tare la hover).
+- **Pânze de păianjen în UI** (PLAN F13.F, F13.G): în colțurile ecranului (`WebBackdrop.tsx`; pe ecrane late și pe margini), câte
+  2 pânze mari suprapuse, neregulate (raze scurte, inele strâmbe, fire lipsă, fire rătăcite), alese la întâmplare la fiecare încărcare.
+  Razele pânzelor prinse în colț stau la ~7° de marginea ecranului (pe margine nu le-ar putea tăia cursorul). Plus fire între
+  cuvintele titlurilor și între rândurile paragrafelor (`ContentWebs.tsx`); pânzele din colțul cardurilor sunt oprite (`CARD_WEBS`).
+  La schimbarea paginii firele se aleg imediat (în cadrul următor), iar cele ale elementelor scoase dispar pe loc.
+  Mouse-ul repede le rupe; se refac singure după 5 s, firele din fundal în neon roz-verde, indiferent de pagină.
+  Cu „reduce mișcarea” stau pe loc; pe touch nu reacționează.
+- **Scris „spooky”** (PLAN F13.I): titlurile h1–h3 în Audiowide (Google Fonts, are diacritice), cu strălucire neon; restul în Figtree.
+  Fontul se schimbă din `--font-display` în `web/src/index.css`. Logoul strălucește verde (`.logo-glow`, mai tare la hover).
 - **„Surse scanate” pe Panou** (F13.K, `components/SilkSources.tsx`): fir de mătase cu un păianjen mic, câte un cocon pentru fiecare
   organism, bara de sumă e un fir verde cu o picătură de rouă. A înlocuit linia de metrou (`MetroStop`).
 
@@ -73,6 +76,20 @@ ori scoți bifa din profil, ori ajustezi testul. Tipuri: `npm run typecheck`. Al
 - `data/catalog.json` apare modificat local doar din cauza capetelor de rând (CRLF); se poate ignora.
 - `data/state.json` crește la fiecare scanare (zeci de MB). Nu e în git; `npm run reset` îl golește.
 - GVL și Gramex sunt oprite în `sources.json`.
+- Rândurile listelor (~1 milion la o organizație cu toate listele) stau în tabelul `org_rows`, câte un JSON pe listă, scris o singură
+  dată; `org_state` are doar catalogul, listele, potrivirile și cererile (~0,7 MB în loc de 450 MB). O salvare (de ex. o confirmare)
+  durează ~4 ms. Un document vechi cu rândurile în el se mută singur la prima citire (~4 s, o dată). În memorie, `state.rows`
+  are în continuare toate rândurile; după o salvare a celuilalt proces se citesc din baza de date doar listele noi.
+  Rândurile se caută după id prin `rowById` (`store.ts`); cu `rows.find` pagina Confirmare aștepta ~14 s și părea goală.
+- Potrivirea rulează pe bucăți de 1.000 de rânduri (`matchRowsAsync` în `match.ts`), cu pauză între ele: worker-ul trimite procentul și
+  jurnalul în timp ce lucrează. Un text de rând repetat (aceeași piesă în multe liste) se potrivește o singură dată; ISRC-urile
+  catalogului sunt curățate o dată în `CatalogIndex`; filtrul „pomenește catalogul” caută în set, nu ac cu ac. Rezultate verificate
+  identice cu vechiul mod; re-potrivirea întregului milion de rânduri după o schimbare de catalog: ~2 min → ~32 s.
+- Panoul: „Scanează” arată imediat „Pornesc…”, iar bara de încărcare spune ce face (în coadă / încarcă listele / potrivește),
+  cât timp a trecut de la ultimul pas și că scanarea continuă pe server dacă pleci de pe pagină.
+- Potrivirea e incrementală: o scanare potrivește doar rândurile listelor citite atunci; toate rândurile se reverifică doar
+  dacă s-a schimbat catalogul (`matchedCatalog` în stare, amprenta catalogului). Înainte, fiecare scanare re-potrivea ~1 milion
+  de rânduri (~35 s). Salvarea citește documentul din baza de date doar când trebuie îmbinat.
 - Sumele pe rând sunt mici; argumentul din pitch e volumul și termenul care expiră.
 
 ## Cum lucrăm

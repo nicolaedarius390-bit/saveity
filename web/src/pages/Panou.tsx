@@ -66,17 +66,31 @@ export default function Panou() {
     journal.current?.scrollTo({ top: journal.current.scrollHeight, behavior: "smooth" });
   }, [scan?.events.length]);
 
+  /** între click și primul răspuns de la server: butonul arată imediat că s-a pornit ceva */
+  const [starting, setStarting] = useState(false);
+
   async function startScan() {
     const asDemo = demoTools && mainDemo;
     const asMini = demoTools && mini && !asDemo;
+    setStarting(true);
     try {
       // Scanarea trece mereu prin crawler (listele noi de pe site-urile OGC). Excepție: uneltele de demo,
       // care citesc doar listele locale (mini demo) sau starea pregătită (demo principal).
       await api.scan(!asDemo && !asMini, asMini, asDemo);
     } catch (e) {
       // o scanare e deja în coadă sau rulează: o urmărim pe aceea
-      if ((e as { status?: number }).status !== 409) return window.alert((e as Error).message);
+      if ((e as { status?: number }).status !== 409) {
+        setStarting(false);
+        return window.alert((e as Error).message);
+      }
     }
+    // starea o cerem imediat, nu abia peste 600 ms: păianjenul și bara de încărcare apar odată cu click-ul
+    try {
+      setScan(await api.scanStatus());
+    } catch {
+      // o ia poll-ul
+    }
+    setStarting(false);
     poll();
   }
 
@@ -153,13 +167,13 @@ export default function Panou() {
             )}
           </>
         )}
-        <button className="btn-primary" onClick={startScan} disabled={scan?.running}>
-          {scan?.running ? (scan.queued ? "În coadă…" : "Scanez…") : "Scanează"}
+        <button className="btn-primary inline-flex items-center gap-2" onClick={startScan} disabled={scan?.running || starting}>
+          {(scan?.running || starting) && <span className="load-ring !h-3.5 !w-3.5" aria-hidden />}
+          {starting ? "Pornesc…" : scan?.running ? (scan.queued ? "În coadă…" : "Scanez…") : "Scanează"}
         </button>
       </div>
       )}
 
-      {scan?.running && <ScanBar scan={scan} />}
 
       {spider && (
         <div ref={spiderBox} className="scroll-mt-20">
@@ -280,26 +294,6 @@ const OGC_ROLE: Record<string, string> = {
   UPFR: "producători de fonograme",
   CREDIDAM: "artiști interpreți",
 };
-
-/** Bara de progres a scanării: animată (durata nu se știe dinainte), cu pasul curent și ce s-a citit până acum. */
-function ScanBar({ scan }: { scan: ScanStatus }) {
-  const last = scan.events[scan.events.length - 1]?.message;
-  return (
-    <div role="status" aria-live="polite" className="space-y-1.5">
-      <div className="scan-track">
-        <div className="scan-bar" />
-      </div>
-      <div className="flex items-baseline justify-between gap-3 text-xs text-muted">
-        <span className="truncate">{last ?? "Pornesc scanarea…"}</span>
-        {scan.progress && (
-          <span className="whitespace-nowrap font-mono">
-            {scan.progress.sources} liste · {scan.progress.rows.toLocaleString("ro-RO")} rânduri
-          </span>
-        )}
-      </div>
-    </div>
-  );
-}
 
 function Kpi({ value, label, danger, link }: { value: React.ReactNode; label: string; danger?: boolean; link?: string }) {
   const inner = (

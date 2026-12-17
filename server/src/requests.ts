@@ -5,7 +5,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { PDFDocument } from "pdf-lib";
 import { render } from "./mustache.js";
-import { currentOrg, DATA_DIR, getState, orgSetting, setOrgSetting } from "./store.js";
+import { currentOrg, DATA_DIR, getState, orgSetting, rowById, setOrgSetting } from "./store.js";
 import type { Claim, ClaimDocField, ClaimDocs, HolderProfile, SourceDocument, Track, UnidentifiedRow } from "./types.js";
 import { DECLARATIE_FILE, declaratiiPdf, valideaza, type DeclaratieOpera } from "./ucmrDeclaratie.js";
 import { isTv } from "./value.js";
@@ -155,7 +155,7 @@ function usesOf(claim: Claim): Use[] {
   const s = getState();
   return claim.matchIds.flatMap((id) => {
     const m = s.matches.find((x) => x.id === id);
-    const row = m && s.rows.find((r) => r.id === m.rowId);
+    const row = m && rowById(s, m.rowId);
     const track = m && s.catalog.find((t) => t.id === m.trackId);
     if (!row || !track) return [];
     return [{ row, track, source: s.sources.find((d) => d.id === row.sourceId) }];

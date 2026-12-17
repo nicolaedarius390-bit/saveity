@@ -39,10 +39,19 @@ export function jaroWinkler(a: string, b: string): number {
 
 /** ISRC identic sau cu un singur caracter diferit (greșeală de tipar). */
 export function isrcDistance(a?: string, b?: string): number {
-  if (!a || !b) return Infinity;
-  const x = a.replace(/[^A-Z0-9]/gi, "").toUpperCase();
-  const y = b.replace(/[^A-Z0-9]/gi, "").toUpperCase();
-  if (x.length !== 12 || y.length !== 12) return Infinity;
+  const x = cleanIsrc(a);
+  const y = cleanIsrc(b);
+  return x && y ? isrcDiff(x, y) : Infinity;
+}
+
+/** ISRC-ul fără separatori, cu majuscule; undefined dacă nu are 12 caractere. */
+function cleanIsrc(s?: string): string | undefined {
+  if (!s) return undefined;
+  const x = s.replace(/[^A-Z0-9]/gi, "").toUpperCase();
+  return x.length === 12 ? x : undefined;
+}
+
+function isrcDiff(x: string, y: string): number {
   let d = 0;
   for (let i = 0; i < 12; i++) if (x[i] !== y[i]) d++;
   return d;
@@ -161,7 +170,10 @@ export function tokenKeys(texts: (string | undefined)[]): Set<string> {
 
 export class CatalogIndex {
   private byKey = new Map<string, Track[]>();
+  /** ISRC-urile catalogului curățate o singură dată (`cleanIsrc`), în ordinea catalogului */
+  readonly isrcs: (string | undefined)[];
   constructor(readonly catalog: Track[]) {
+    this.isrcs = catalog.map((t) => cleanIsrc(t.isrc));
     for (const t of catalog) {
       const keys = tokenKeys([t.title, ...t.artists, ...t.featured, ...(t.writers ?? []).map((w) => w.name)]);
       for (const k of keys) {
@@ -275,10 +287,15 @@ export function bestCandidates(
 ): Scored[] {
   // Stratul 1: ISRC. Exact = sigur. Un caracter diferit = acceptat doar dacă și titlul seamănă.
   if (row.isrc) {
-    const exact = catalog.find((t) => isrcDistance(row.isrc, t.isrc) === 0);
+    // distanța față de fiecare piesă; cu indexul, ISRC-urile catalogului sunt deja curățate (același rezultat, fără regex)
+    const mine = cleanIsrc(row.isrc);
+    const dist = index && index.catalog === catalog
+      ? (_t: Track, i: number) => (mine && index.isrcs[i] ? isrcDiff(mine, index.isrcs[i]!) : Infinity)
+      : (t: Track) => isrcDistance(row.isrc, t.isrc);
+    const exact = catalog.find((t, i) => dist(t, i) === 0);
     if (exact) return [{ track: exact, score: 1, layer: "isrc", reasons: [`ISRC identic (${exact.isrc})`] }];
     const typo = catalog
-      .filter((t) => isrcDistance(row.isrc, t.isrc) === 1)
+      .filter((t, i) => dist(t, i) === 1)
       .map((t) => ({ t, sim: titleSimilarity(n.title, t.title) }))
       .filter((x) => x.sim >= 0.9)
       .sort((a, b) => b.sim - a.sim)[0];
@@ -310,27 +327,73 @@ export function knownArtists(catalog: Track[]): string[] {
 
 /** Straturile 1 și 2. Stratul 3 (Claude) rulează după, pe potrivirile „pending” (vezi ai.ts). */
 export function matchRows(rows: UnidentifiedRow[], catalog: Track[]): { matches: Match[]; needsSplit: UnidentifiedRow[] } {
+  const out = { matches: [] as Match[], needsSplit: [] as UnidentifiedRow[] };
+  matchInto(rows, catalog, knownArtists(catalog), new CatalogIndex(catalog), out, new Map());
+  return out;
+}
+
+/** câte rânduri potrivește `matchRowsAsync` între două pauze (~0,1 s de lucru) */
+const ROWS_PER_SLICE = 1000;
+
+/**
+ * Ca `matchRows` (același rezultat, în aceeași ordine), dar pe bucăți, cu o pauză între ele: la un milion de rânduri
+ * potrivirea durează zeci de secunde, iar între bucăți worker-ul apucă să trimită progresul (altfel Panoul pare blocat).
+ */
+export async function matchRowsAsync(
+  rows: UnidentifiedRow[],
+  catalog: Track[],
+  onProgress?: (done: number, total: number) => void,
+): Promise<{ matches: Match[]; needsSplit: UnidentifiedRow[] }> {
+  const out = { matches: [] as Match[], needsSplit: [] as UnidentifiedRow[] };
   const known = knownArtists(catalog);
   const index = new CatalogIndex(catalog);
-  const matches: Match[] = [];
-  const needsSplit: UnidentifiedRow[] = [];
+  const memo: Memo = new Map();
+  for (let i = 0; i < rows.length; i += ROWS_PER_SLICE) {
+    matchInto(rows.slice(i, i + ROWS_PER_SLICE), catalog, known, index, out, memo);
+    onProgress?.(Math.min(rows.length, i + ROWS_PER_SLICE), rows.length);
+    await new Promise((r) => setImmediate(r));
+  }
+  return out;
+}
+
+/**
+ * Rezultatul potrivirii pentru un text de rând (titlu, artist, autori, ISRC). Aceeași piesă apare de mii de ori în
+ * listele radio, cu exact același text: o calculăm o dată. Potrivirea depinde doar de câmpurile din cheie, deci
+ * rezultatul e identic cu cel calculat rând cu rând.
+ */
+type Memo = Map<string, { split: boolean; n: NormalizedText; best?: ReturnType<typeof bestCandidates>[number] }>;
+
+function matchInto(
+  rows: UnidentifiedRow[],
+  catalog: Track[],
+  known: ReturnType<typeof knownArtists>,
+  index: CatalogIndex,
+  { matches, needsSplit }: { matches: Match[]; needsSplit: UnidentifiedRow[] },
+  memo: Memo,
+): void {
   for (const row of rows) {
-    const n = normalizeRow(row.rawTitle, row.rawArtist, known);
-    if (n.needsSplit && !row.isrc) needsSplit.push(row);
-    const [best] = bestCandidates(row, n, catalog, 3, index, REVIEW_THRESHOLD);
-    if (!best || best.score < REVIEW_THRESHOLD) continue;
+    const key = `${row.rawTitle}\u0000${row.rawArtist ?? ""}\u0000${row.rawAuthor ?? ""}\u0000${row.isrc ?? ""}`;
+    let hit = memo.get(key);
+    if (!hit) {
+      const n = normalizeRow(row.rawTitle, row.rawArtist, known);
+      const [best] = bestCandidates(row, n, catalog, 3, index, REVIEW_THRESHOLD);
+      hit = { split: !!n.needsSplit && !row.isrc, n, best: best && best.score >= REVIEW_THRESHOLD ? best : undefined };
+      memo.set(key, hit);
+    }
+    if (hit.split) needsSplit.push(row);
+    const { best, n } = hit;
+    if (!best) continue;
     matches.push({
       id: `m_${row.id}_${best.track.id}`,
       rowId: row.id,
       trackId: best.track.id,
       score: round(best.score),
       layer: best.layer,
-      reasons: best.reasons,
+      reasons: [...best.reasons],
       status: best.score >= AUTO_THRESHOLD ? "auto" : "pending",
-      normalized: { title: n.title, artists: n.artists, featured: n.featured, version: n.version },
+      normalized: { title: n.title, artists: [...n.artists], featured: [...n.featured], version: n.version },
     });
   }
-  return { matches, needsSplit };
 }
 
 function round(x: number): number {

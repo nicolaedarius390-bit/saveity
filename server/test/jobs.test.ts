@@ -6,10 +6,10 @@ import { after, test } from "node:test";
 process.env.DB_FILE = ":memory:";
 process.env.AI_OFFLINE = "1";
 const { app } = await import("../src/index.js");
-const { run } = await import("../src/db.js");
+const { all, one, run } = await import("../src/db.js");
 const jobs = await import("../src/jobs.js");
 const { runJob, scheduleDaily, summary } = await import("../src/worker.js");
-const { DATA_DIR, getState, mergeStates, saveState, withOrg } = await import("../src/store.js");
+const { DATA_DIR, forgetOrg, getState, mergeStates, resetState, saveState, withOrg } = await import("../src/store.js");
 
 const PASSWORD = "parola-buna-123";
 let n = 0;
@@ -100,6 +100,7 @@ test("îmbinarea: confirmarea omului rămâne, potrivirile noi ale worker-ului s
     catalog: [track("t1"), track("t2"), track("t3")],
     sources: [{ id: "doc_1" }],
     rows: [{ id: "row_1" }],
+    matchedCatalog: "cat-worker",
     matches: [match("m1", "t1", "pending"), match("m2", "t2", "auto"), match("m3", "t3", "auto")],
   } as any;
   for (const merged of [mergeStates(web, worker, "worker"), mergeStates(worker, web, "web")]) {
@@ -108,7 +109,34 @@ test("îmbinarea: confirmarea omului rămâne, potrivirile noi ale worker-ului s
     assert.equal(merged.rows.length, 1);
     assert.equal(merged.claims.length, 1);
     assert.equal(merged.catalog.length, 2);
+    // amprenta catalogului cu care s-a potrivit e a worker-ului (el potrivește); web-ul nu o pierde la salvare
+    assert.equal(merged.matchedCatalog, "cat-worker");
   }
+});
+
+test("rândurile listelor stau în org_rows: documentul rămâne mic, se recitesc la fel, Resetează le șterge, un document vechi se mută", async () => {
+  const { orgId } = await account();
+  const row = (src: string, i: number) => ({ id: `${src}_0_${i}`, sourceId: src, rawTitle: `T${i}` }) as any;
+  withOrg(orgId, () => {
+    const st = getState();
+    st.sources.push({ id: "doc_a" } as any, { id: "doc_b" } as any);
+    st.rows.push(row("doc_a", 1), row("doc_a", 2), row("doc_b", 1));
+    saveState();
+  });
+  const doc = JSON.parse(one<{ data: string }>("SELECT data FROM org_state WHERE org_id = ?", orgId)!.data);
+  assert.equal(doc.rows.length, 0, "documentul organizației nu mai ține rândurile");
+  assert.deepEqual(all<{ source_id: string }>("SELECT source_id FROM org_rows WHERE org_id = ? ORDER BY source_id", orgId).map((r) => r.source_id), ["doc_a", "doc_b"]);
+  // altă copie (procesul celălalt): le recitește din baza de date, în aceeași ordine
+  forgetOrg(orgId);
+  withOrg(orgId, () => assert.deepEqual(getState().rows.map((r) => r.id), ["doc_a_0_1", "doc_a_0_2", "doc_b_0_1"]));
+  withOrg(orgId, () => resetState());
+  assert.equal(one<{ n: number }>("SELECT COUNT(*) AS n FROM org_rows WHERE org_id = ?", orgId)!.n, 0);
+  // un document vechi, cu rândurile în el: la citire se mută în org_rows, iar rândurile rămân aceleași
+  run("UPDATE org_state SET data = ? WHERE org_id = ?", JSON.stringify({ catalog: [], sources: [{ id: "doc_v" }], rows: [row("doc_v", 7)], matches: [], claims: [], priorClaims: [] }), orgId);
+  forgetOrg(orgId);
+  withOrg(orgId, () => assert.deepEqual(getState().rows.map((r) => r.id), ["doc_v_0_7"]));
+  assert.equal(JSON.parse(one<{ data: string }>("SELECT data FROM org_state WHERE org_id = ?", orgId)!.data).rows.length, 0);
+  assert.equal(one<{ n: number }>("SELECT COUNT(*) AS n FROM org_rows WHERE org_id = ?", orgId)!.n, 1);
 });
 
 test("web-ul salvează după worker: nu-i pierde rezultatele", async () => {

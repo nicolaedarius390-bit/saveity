@@ -18,7 +18,7 @@ import { coveringPriorClaim, parsePriorClaim, priorClaimsFor } from "./priorClai
 import { fold } from "./normalize.js";
 import { fetchDeezerCatalog } from "./deezer.js";
 import { fetchCatalog } from "./spotify.js";
-import { DATA_DIR, getState, readJson, resetState, saveState, setOrgSetting } from "./store.js";
+import { DATA_DIR, getState, readJson, rowById, resetState, saveState, setOrgSetting } from "./store.js";
 import type { Claim, HolderProfile, MatchView, SourceSeed, Summary, Track } from "./types.js";
 import { deadlineFor, estimate, loadAssumptions, loadDeadlineRules, type Assumptions } from "./value.js";
 
@@ -94,7 +94,7 @@ function matchViews(artist?: string): MatchView[] {
   const rules = loadDeadlineRules();
   return s.matches
     .map((m): MatchView | null => {
-      const row = s.rows.find((r) => r.id === m.rowId);
+      const row = rowById(s, m.rowId);
       const track = s.catalog.find((t) => t.id === m.trackId);
       if (!row || !track) return null;
       const prior = coveringPriorClaim(s.priorClaims, track.id, row.ogc, artist);

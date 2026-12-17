@@ -436,6 +436,7 @@ export default function Crawler({ scan }: { scan: ScanStatus }) {
           {phase === "live" && (
             <>
               <LogoWeave onDone={onIntroDone} />
+              <LoadBanner scan={scan} />
               <LiveLog scan={scan} />
             </>
           )}
@@ -514,19 +515,87 @@ export default function Crawler({ scan }: { scan: ScanStatus }) {
 }
 
 /** Faza live: ultimele mesaje reale ale scanării, cu contorul de rânduri. */
+/**
+ * Sus, peste mini-joc: arată limpede că se încarcă ceva. Titlul „Se încarcă listele OGC”, o bară care alunecă,
+ * procentul, listele și rândurile citite, de cât timp rulează și pasul curent.
+ */
+function LoadBanner({ scan }: { scan: ScanStatus }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  const started = scan.startedAt ? Date.parse(scan.startedAt) : NaN;
+  const secs = Number.isFinite(started) ? Math.max(0, Math.floor((now - started) / 1000)) : null;
+  const lists = scan.progress?.sources ?? scan.sourceIds?.length ?? 0;
+  const rows = scan.progress?.rows ?? 0;
+  const last = scan.events[scan.events.length - 1];
+  const step = last?.message ?? (scan.queued ? "aștept să se elibereze worker-ul…" : "pornesc scanarea…");
+  // ce face acum, în cuvinte simple; listele mari durează minute, deci spunem că merge și că se poate pleca de pe pagină
+  const title = scan.queued
+    ? "În coadă, pornesc imediat"
+    : /potriv|catalog|Claude/i.test(last?.message ?? "")
+      ? "Potrivesc listele cu catalogul"
+      : "Se încarcă listele OGC";
+  const quiet = last ? Math.floor((now - Date.parse(last.at)) / 1000) : secs ?? 0;
+  // procentul vine de la server, pe etape; între două actualizări urcă lin până la el
+  const target = typeof scan.percent === "number" ? Math.max(0, Math.min(100, scan.percent)) : null;
+  const [pct, setPct] = useState(target ?? 0);
+  useEffect(() => {
+    if (target === null) return;
+    let raf = 0;
+    const tick = () => {
+      setPct((p) => {
+        const next = p + (target - p) * 0.12;
+        if (Math.abs(target - next) < 0.2) return target;
+        raf = requestAnimationFrame(tick);
+        return next;
+      });
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+  return (
+    <div role="status" aria-live="polite" className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-(--crawler-bg) via-(--crawler-bg)/85 to-transparent px-6 pb-6 pt-4 font-mono">
+      <div className="flex items-center gap-3">
+        <span className="load-ring" aria-hidden />
+        <span className="text-[13px] font-bold uppercase tracking-[0.18em] text-[#e7ecf2]" style={{ textShadow: `0 0 8px ${GREEN}66` }}>
+          {title}<span className="load-dots" aria-hidden />
+        </span>
+        {target !== null && (
+          <span className="text-[22px] font-bold leading-none tabular-nums" style={{ color: GREEN, textShadow: `0 0 10px ${GREEN}88` }}>
+            {Math.floor(pct)}%
+          </span>
+        )}
+        <span className="ml-auto whitespace-nowrap text-xs text-[#9aa4b0]">
+          <b className="text-[#e7ecf2]">{lists}</b> {lists === 1 ? "listă" : "liste"} · <b className="text-[#e7ecf2]">{rows.toLocaleString("ro-RO")}</b> rânduri
+          {secs !== null && <> · {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, "0")}</>}
+        </span>
+      </div>
+      <div className="scan-track mt-2.5 !h-[5px]">
+        {target !== null && (
+          // partea încărcată: plină, verde-roz; peste ea alunecă în continuare bara care arată că lucrează
+          <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${PINK}, ${GREEN})`, boxShadow: `0 0 8px ${GREEN}88` }} />
+        )}
+        <div className="scan-bar" />
+      </div>
+      <div className="mt-2 truncate text-[11px] text-[#c4ccd5]">{step}</div>
+      <div className="mt-1 text-[11px] text-[#7c8794]">
+        {quiet >= 8
+          ? `încă lucrez (ultimul pas a început acum ${quiet} s): listele mari durează câteva minute. `
+          : ""}
+        Scanarea merge pe server: poți schimba pagina sau închide tabul, rezultatele te așteaptă aici.
+      </div>
+    </div>
+  );
+}
+
 function LiveLog({ scan }: { scan: ScanStatus }) {
   const events = scan.events.slice(-4);
   const color = (k: string) => (k === "error" ? PINK : k === "found" || k === "extract" ? GREEN : k === "match" ? YELLOW : "#8b96a3");
   return (
     // jos, peste animația cu logoul: doar ultimele mesaje reale
     <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col justify-end gap-1 bg-gradient-to-t from-(--crawler-bg) via-(--crawler-bg)/90 to-transparent px-6 pb-5 pt-14 font-mono text-xs">
-      <div className="mb-3 flex items-center gap-3 text-[#7c8794]">
-        <span className="animate-pulse"><SpiderIcon /></span>
-        <span>
-          {(scan.sourceIds?.length ?? 0)} {scan.sourceIds?.length === 1 ? "listă citită" : "liste citite"} ·{" "}
-          {(scan.progress?.rows ?? 0).toLocaleString("ro-RO")} rânduri în aplicație
-        </span>
-      </div>
       {events.map((e, i) => (
         <div key={`${e.at}-${i}`} className="truncate animate-[popIn_.3s_ease-out]" style={{ opacity: 0.35 + (0.65 * (i + 1)) / events.length }}>
           <span style={{ color: color(e.kind) }}>{e.kind.padEnd(7)}</span> <span className="text-[#c4ccd5]">{e.message}</span>
@@ -701,7 +770,8 @@ function LogoWeave({ onDone }: { onDone: () => void }) {
     const H = el.clientHeight;
     const dispW = Math.min(W * 0.82, 760);
     const sc = dispW / img.naturalWidth;
-    const lb = { x: (W - dispW) / 2, y: H * 0.14, w: dispW, h: img.naturalHeight * sc };
+    // logoul stă puțin mai jos, sub bannerul „Se încarcă listele”
+    const lb = { x: (W - dispW) / 2, y: H * 0.24, w: dispW, h: img.naturalHeight * sc };
     Object.assign(img.style, { left: `${lb.x}px`, top: `${lb.y}px`, width: `${dispW}px`, opacity: "0" });
     const L = contours.current.map((c) => c.map((p) => ({ x: lb.x + p.x * sc, y: lb.y + p.y * sc })));
     // elasticitatea: fiecare punct al conturului e un arc (deplasare + viteză) legat de vecinii lui
@@ -779,7 +849,7 @@ function LogoWeave({ onDone }: { onDone: () => void }) {
       foe.hitAt = clock;
       ctl.hurt = true;
       burst(sp.x, sp.y, open ? 22 : 12, [CYAN, "#ffffff", YELLOW], open ? 260 : 200);
-      say(sp.x, sp.y - 30, open ? `-${dmg} critic!` : `-${dmg}`, open ? YELLOW : CYAN);
+      say(sp.x, sp.y - 30, `-${dmg}`, open ? YELLOW : CYAN); // lovitura dublă se vede doar prin culoare (galben) și scântei mai multe
       if (foe.hp <= 0) return knockOut();
       // lovitura îl aruncă înapoi
       if (mode === "hunt") atk = { ...atk, phase: "recoil", t: 0, rx: sp.x + (dx / d) * 70, ry: sp.y + (dy / d) * 70 };
@@ -1218,14 +1288,6 @@ function LogoWeave({ onDone }: { onDone: () => void }) {
           fx += `<text x="${sp.x.toFixed(1)}" y="${(by - 6).toFixed(1)}" fill="${YELLOW}" font-family="ui-monospace,Consolas,monospace" font-size="11" font-weight="700" text-anchor="middle">K.O. · ${left}</text>`;
         }
       }
-      const hint =
-        mouse.dead && mouse.inside ? "păianjenul a câștigat runda" :
-        mode === "down" ? "l-ai pus la pământ! rupe pânza cât stă jos" :
-        mode === "hunt" ? "click pe păianjen: îl lovești (dublu după ce sare) · repede: rupi firele" :
-        mode === "repair" ? "repară pânza…" :
-        mode === "hang" ? "rupe pânza cu mouse-ul, dacă îndrăznești" : "";
-      if (hint)
-        fx += `<text x="${(lb.x + lb.w / 2).toFixed(1)}" y="${(lb.y - 18).toFixed(1)}" fill="#7c8794" opacity=".75" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11">${hint}</text>`;
       if (web.current)
         web.current.innerHTML =
           `<g fill="none" stroke-linecap="round" stroke-linejoin="round">` +
