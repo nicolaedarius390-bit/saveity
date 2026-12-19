@@ -43,27 +43,30 @@ export default function ThemeToggle() {
     setTheme(t);
   }
 
-  /** Schimbă tema; noua temă apare ca un cerc care crește din punctul (x, y). */
-  function toggle(x: number, y: number) {
+  /** Schimbă tema prin dizolvare: tema veche se încețoșează și dispare, cea nouă apare clară. */
+  function toggle() {
     const next: Theme = current() === "dark" ? "light" : "dark";
     const start = (document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } }).startViewTransition;
     if (still || !start) return apply(next);
     const vt = start.call(document, () => apply(next));
-    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const root = document.documentElement;
     vt.ready
-      .then(() =>
-        document.documentElement.animate(
-          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-          { duration: 650, easing: "cubic-bezier(.6,.05,.3,1)", pseudoElement: "::view-transition-new(root)" },
-        ),
-      )
+      .then(() => {
+        root.animate(
+          { opacity: [1, 0], filter: ["blur(0)", "blur(14px)"] },
+          { duration: 600, easing: "ease-in", pseudoElement: "::view-transition-old(root)" },
+        );
+        root.animate(
+          { opacity: [0, 1], filter: ["blur(6px)", "blur(0)"] },
+          { duration: 600, easing: "ease-out", pseudoElement: "::view-transition-new(root)" },
+        );
+      })
       .catch(() => {});
   }
 
   /** Mânerul a fost tras (sau apăsat): comută, iar lănțișorul sare înapoi. */
   function pulled() {
-    const h = handle.current?.getBoundingClientRect();
-    toggle(h ? h.left + h.width / 2 : innerWidth - 40, h ? h.top + h.height / 2 : 60);
+    toggle();
     const s = sim.current;
     s.vLen -= 380; // reculul
     s.vAng += (Math.random() < 0.5 ? -1 : 1) * 2.2;
@@ -182,7 +185,7 @@ export default function ThemeToggle() {
       <button
         className={`grid h-10 w-10 cursor-pointer place-items-center rounded-full border-[1.5px] border-line transition hover:border-fg ${open ? "border-fg" : ""} ${on ? "text-[#f5b301]" : "text-fg"}`}
         onClick={() => {
-          if (still) return toggle(innerWidth - 40, 40);
+          if (still) return toggle();
           if (open) sim.current.target = 0;
           else setOpen(true);
         }}
@@ -202,8 +205,8 @@ export default function ThemeToggle() {
           <svg ref={chain} width="60" height="140" className="absolute left-0 top-0 overflow-visible" aria-hidden />
           <button
             ref={handle}
-            className="pointer-events-auto absolute left-[21px] top-0 grid h-[22px] w-[18px] cursor-grab touch-none place-items-center active:cursor-grabbing"
-            style={{ transformOrigin: "9px 0" }}
+            className="pointer-events-auto absolute left-[14px] top-0 flex h-[36px] w-[32px] cursor-grab touch-none items-start justify-center active:cursor-grabbing"
+            style={{ transformOrigin: "16px 0" }}
             onPointerDown={onDown}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
@@ -214,8 +217,8 @@ export default function ThemeToggle() {
             aria-label={`Trage: trece pe tema ${on ? "întunecată" : "luminoasă"}`}
             title={`Trage ca să treci pe tema ${on ? "întunecată" : "luminoasă"}`}
           >
-            {/* mânerul: o pară mică de lemn, ca la veioză */}
-            <svg width="14" height="20" viewBox="0 0 14 20" aria-hidden>
+            {/* mânerul: o pară mică de lemn, ca la veioză; zona de apucat e mai mare decât desenul */}
+            <svg width="18" height="26" viewBox="0 0 14 20" aria-hidden>
               <path d="M7 1 C7 1 3 7 3 12 a4 4 0 0 0 8 0 C11 7 7 1 7 1Z" fill={on ? "#f5b301" : "var(--neon)"} stroke="currentColor" strokeWidth="1" />
             </svg>
           </button>

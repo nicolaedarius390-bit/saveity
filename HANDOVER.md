@@ -61,7 +61,7 @@ github.com/nicolaedarius390-bit/saveity, ramura `main`: commit și push se fac d
   gradient discret, o linie de lumină sus, contur de 1 px și umbră moale, toate din `box-shadow` (nu schimbă dimensiunile;
   `ring`-ul Tailwind rămâne). Fără `backdrop-filter`, ca să nu încetinească.
 - **Tema, cu lănțișorul becului** (`ThemeToggle.tsx`): clic pe bec coboară un lănțișor; tras în jos (sau clic / Enter pe mâner)
-  schimbă tema cu un cerc care crește din mâner (View Transitions API; fără el, schimbare directă). Se strânge singur după ~2,5 s.
+  schimbă tema prin dizolvare: tema veche se încețoșează și dispare, cea nouă apare clară (View Transitions API; fără el, schimbare directă). Se strânge singur după ~2,5 s.
   Becul e aprins pe tema luminoasă. Cu „reduce mișcarea”: clic pe bec schimbă direct tema.
 - Crawlerul nu mai are butonul „Reia animația” la final.
 - **Scris „spooky”** (PLAN F13.I): titlurile h1–h3 în Audiowide (Google Fonts, are diacritice), cu strălucire neon; restul în Figtree.
