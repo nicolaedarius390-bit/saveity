@@ -87,10 +87,17 @@ github.com/nicolaedarius390-bit/saveity, ramura `main`: commit și push se fac d
   durează ~4 ms. Un document vechi cu rândurile în el se mută singur la prima citire (~4 s, o dată). În memorie, `state.rows`
   are în continuare toate rândurile; după o salvare a celuilalt proces se citesc din baza de date doar listele noi.
   Rândurile se caută după id prin `rowById` (`store.ts`); cu `rows.find` pagina Confirmare aștepta ~14 s și părea goală.
+  Indexul se reface doar când crește lista (nu după `map.size`): o listă UCMR-ADA are 1.291 de id-uri dublate, iar comparația
+  cu `map.size` refăcea indexul la fiecare apel și bloca serverul web minute întregi (19 dec).
 - Potrivirea rulează pe bucăți de 1.000 de rânduri (`matchRowsAsync` în `match.ts`), cu pauză între ele: worker-ul trimite procentul și
   jurnalul în timp ce lucrează. Un text de rând repetat (aceeași piesă în multe liste) se potrivește o singură dată; ISRC-urile
   catalogului sunt curățate o dată în `CatalogIndex`; filtrul „pomenește catalogul” caută în set, nu ac cu ac. Rezultate verificate
   identice cu vechiul mod; re-potrivirea întregului milion de rânduri după o schimbare de catalog: ~2 min → ~32 s.
+- După importul catalogului: casetă cu „Scanează acum” sub import, iar „Scanează” din bara de sus pulsează (`.scan-nudge`)
+  cu „Catalog nou: caută piesele pe liste →” până pornește scanarea.
+- Performanță UI (19 dec): petele „aurora” sunt gradient radial, nu `filter: blur(90px)` (blurul animat costa ~30 ms pe cadru);
+  în `WebBackdrop` stratul cu fire se redesenează doar când se mișcă ceva, capul impulsurilor e un sprite, fizica stă cât pânza
+  e liniștită. Măsurat cu CPU încetinit 4×: ~46 → ~17 ms pe cadru. Crawlerul singur merge la 60 fps.
 - Panoul: „Scanează” arată imediat „Pornesc…”, iar bara de încărcare spune ce face (în coadă / încarcă listele / potrivește),
   cât timp a trecut de la ultimul pas și că scanarea continuă pe server dacă pleci de pe pagină.
 - Potrivirea e incrementală: o scanare potrivește doar rândurile listelor citite atunci; toate rândurile se reverifică doar

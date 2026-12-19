@@ -580,11 +580,9 @@ function LoadBanner({ scan }: { scan: ScanStatus }) {
         <div className="scan-bar" />
       </div>
       <div className="mt-2 truncate text-[11px] text-[#c4ccd5]">{step}</div>
-      <div className="mt-1 text-[11px] text-[#7c8794]">
-        {quiet >= 8
-          ? `încă lucrez (ultimul pas a început acum ${quiet} s): listele mari durează câteva minute. `
-          : ""}
-        Scanarea merge pe server: poți schimba pagina sau închide tabul, rezultatele te așteaptă aici.
+      {/* un singur rând, ca să nu intre peste logo */}
+      <div className="mt-1 truncate text-[11px] text-[#7c8794]" title="Scanarea merge pe server: poți schimba pagina sau închide tabul, rezultatele te așteaptă aici.">
+        {quiet >= 8 ? `încă lucrez (pasul ăsta durează de ${quiet} s) · ` : ""}scanarea merge pe server: poți închide tabul
       </div>
     </div>
   );

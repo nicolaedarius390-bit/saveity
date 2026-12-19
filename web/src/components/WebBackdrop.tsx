@@ -34,17 +34,26 @@ interface Seg {
   born: number;
   /** fir de rază (de la colț spre margine, `a` e capătul dinspre colț); altfel fir de inel */
   spoke: boolean;
-  /** când a trecut ultima oară un impuls pe el */
+  /** când a trecut ultima oară un impuls pe el, și culoarea lui (r,g,b) */
   lit: number;
+  litRgb?: string;
 }
 
-/** impulsurile de date: cât de des pornește unul (s), viteza (px/s), câte fire parcurge, lungimea dârei (puncte) */
-const PULSE_EVERY: [number, number] = [0.12, 0.32];
-const PULSE_SPEED: [number, number] = [260, 420];
-const PULSE_HOPS: [number, number] = [6, 16];
-const PULSE_TRAIL = 24;
+/**
+ * Impulsurile de date: cât de des pornește unul (s), viteza de croazieră (px/s), câte fire parcurge, cât durează dâra (s).
+ * Ca un semnal real: pornește încet și se aprinde treptat, încetinește în noduri (uneori zăbovește puțin acolo),
+ * iar la capăt nu dispare brusc, ci se stinge pe loc.
+ */
+const PULSE_EVERY: [number, number] = [0.15, 0.4];
+const PULSE_SPEED: [number, number] = [55, 95];
+const PULSE_HOPS: [number, number] = [5, 12];
+const PULSE_TRAIL = 1.1;
+/** cât se aprinde un impuls la pornire și cât se stinge la capăt (s); cât poate zăbovi într-un nod (s) */
+const PULSE_FADE_IN = 0.7;
+const PULSE_FADE_OUT = 0.9;
+const PULSE_LINGER: [number, number] = [0.15, 0.6];
 /** cât strălucește firul după ce trece impulsul (s) */
-const PULSE_LIT = 0.6;
+const PULSE_LIT = 1.6;
 
 /** după câte secunde se reface singur un fir rupt, cât durează țesutul lui, cât strălucește firul nou */
 const HEAL_AFTER = 5;
@@ -119,7 +128,12 @@ interface Pulse {
   hops: number;
   max: number;
   color: string;
-  trail: { x: number; y: number }[];
+  rgb: string;
+  /** când a pornit; când s-a oprit (se stinge pe loc); până când zăbovește în nodul curent */
+  born: number;
+  died: number;
+  hold: number;
+  trail: { x: number; y: number; t: number }[];
 }
 
 /** Segmentul p1–p2 taie segmentul p3–p4? */
@@ -151,6 +165,8 @@ export default function WebBackdrop() {
     let last = 0;
     /** câte cadre mai desenăm după ultima mișcare (pânza se liniștește singură) */
     let awake = 0;
+    /** câte cadre la rând a stat pânza nemișcată */
+    let restFrames = 0;
     const mouse = { x: -999, y: -999, px: -999, py: -999, at: -99, speed: 0 };
     let pulses: Pulse[] = [];
     let nextPulse = 0;
@@ -168,12 +184,37 @@ export default function WebBackdrop() {
       gg.setTransform(dpr, 0, 0, dpr, 0, 0);
       web = buildWebs(W, H);
       pulses = [];
-      draw();
+      draw(true);
     };
 
     const dark = () => document.documentElement.getAttribute("data-theme") === "dark";
-    const draw = () => {
-      g.clearRect(0, 0, W, H);
+    /**
+     * Stratul cu pânzele se redesenează doar cât se mișcă ceva (fizică, cursor, fire rupte sau care se refac).
+     * Impulsurile sunt pe stratul de deasupra, deci pânza liniștită nu mai e redesenată la fiecare cadru.
+     */
+    let baseFrames = 2;
+    /** strălucirea capului unui impuls, desenată o singură dată (un `shadowBlur` la fiecare cadru costă mult) */
+    const sprites = new Map<string, HTMLCanvasElement>();
+    const glowSprite = (color: string) => {
+      let c = sprites.get(color);
+      if (!c) {
+        c = document.createElement("canvas");
+        c.width = c.height = 32;
+        const x = c.getContext("2d")!;
+        const r = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+        r.addColorStop(0, "rgba(255,255,255,1)");
+        r.addColorStop(0.14, "rgba(255,255,255,0.95)");
+        r.addColorStop(0.3, color);
+        r.addColorStop(1, "rgba(0,0,0,0)");
+        x.fillStyle = r;
+        x.fillRect(0, 0, 32, 32);
+        sprites.set(color, c);
+      }
+      return c;
+    };
+    const draw = (force = false) => {
+      const base = force || baseFrames > 0;
+      if (base) g.clearRect(0, 0, W, H);
       gg.clearRect(0, 0, W, H);
       const { nodes, segs } = web;
       const P = (i: number) => ({ x: nodes[i].x + nodes[i].dx, y: nodes[i].y + nodes[i].dy });
@@ -221,18 +262,20 @@ export default function WebBackdrop() {
         else normal = true;
       }
       g.lineWidth = 1;
-      if (normal) {
+      if (base && normal) {
         g.strokeStyle = `rgba(${silk},${isDark ? 0.14 : 0.13})`;
         g.stroke(pathNormal);
       }
-      if (lit) {
+      if (base && lit) {
         g.strokeStyle = `rgba(${silk},${isDark ? 0.42 : 0.36})`;
         g.lineWidth = 1.2;
         g.stroke(pathLit);
       }
-      g.lineWidth = 1;
-      g.strokeStyle = `rgba(${silk},0.12)`;
-      g.stroke(pathLoose);
+      if (base) {
+        g.lineWidth = 1;
+        g.strokeStyle = `rgba(${silk},0.12)`;
+        g.stroke(pathLoose);
+      }
       // firul refăcut: neon în culorile logoului (roz → verde, în sensuri alternate), pe stratul de deasupra:
       // un halou larg și estompat, firul colorat și un miez alb subțire, ca un tub de neon
       gg.lineCap = "round";
@@ -283,32 +326,44 @@ export default function WebBackdrop() {
         if (k <= 0 || s.state !== 0) continue;
         const a = P(s.a);
         const b = P(s.b);
-        gg.strokeStyle = `rgba(255,120,190,${0.08 + 0.35 * k})`;
+        gg.strokeStyle = `rgba(${s.litRgb ?? "255,120,190"},${(0.04 + 0.2 * k) * k})`;
         gg.beginPath();
         gg.moveTo(a.x, a.y);
         gg.lineTo(b.x, b.y);
         gg.stroke();
       }
-      gg.lineWidth = 2.6;
+      gg.lineWidth = 1.6;
       for (const p of pulses) {
+        // cât de aprins e: crește la pornire, scade după ce s-a oprit; plus o pâlpâire ușoară
+        const env =
+          Math.min(1, (clock - p.born) / PULSE_FADE_IN) *
+          (p.died < 0 ? 1 : Math.max(0, 1 - (clock - p.died) / PULSE_FADE_OUT)) *
+          (0.85 + 0.15 * Math.sin(clock * 9 + p.born * 7));
         gg.strokeStyle = p.color;
-        gg.shadowColor = p.color;
-        gg.shadowBlur = 6;
-        for (let i = 1; i < p.trail.length; i++) {
-          gg.globalAlpha = (i / p.trail.length) * 0.95;
+        // dâra pe 6 bucăți, fiecare cu transparența ei (mai puține apeluri decât un segment pe cadru)
+        const n = p.trail.length;
+        const parts = 6;
+        for (let q = 0; q < parts; q++) {
+          const i0 = Math.floor((q * (n - 1)) / parts);
+          const i1 = Math.floor(((q + 1) * (n - 1)) / parts);
+          if (i1 <= i0) continue;
+          const age = (clock - p.trail[i1].t) / PULSE_TRAIL;
+          const alpha = Math.max(0, 1 - age) ** 1.6 * 0.75 * env;
+          if (alpha <= 0.01) continue;
           gg.beginPath();
-          gg.moveTo(p.trail[i - 1].x, p.trail[i - 1].y);
-          gg.lineTo(p.trail[i].x, p.trail[i].y);
+          gg.moveTo(p.trail[i0].x, p.trail[i0].y);
+          for (let i = i0 + 1; i <= i1; i++) gg.lineTo(p.trail[i].x, p.trail[i].y);
+          gg.globalAlpha = alpha * 0.25; // halou
+          gg.lineWidth = 5;
+          gg.stroke();
+          gg.globalAlpha = alpha;
+          gg.lineWidth = 1.6;
           gg.stroke();
         }
-        const h = p.trail[p.trail.length - 1];
-        if (!h) continue;
-        gg.globalAlpha = 1;
-        gg.shadowBlur = 14;
-        gg.fillStyle = "#ffffff";
-        gg.beginPath();
-        gg.arc(h.x, h.y, 2.8, 0, Math.PI * 2);
-        gg.fill();
+        const h = p.trail[n - 1];
+        if (!h || env <= 0) continue;
+        gg.globalAlpha = env;
+        gg.drawImage(glowSprite(p.color), h.x - 8, h.y - 8, 16, 16);
       }
       gg.globalAlpha = 1;
       gg.shadowBlur = 0;
@@ -331,38 +386,52 @@ export default function WebBackdrop() {
             speed: rnd(PULSE_SPEED),
             hops: 0,
             max: Math.floor(rnd(PULSE_HOPS)),
-            color: Math.random() < 0.5 ? NEON[0][0] : NEON[0][1],
+            ...(Math.random() < 0.5 ? { color: NEON[0][0], rgb: "255,20,104" } : { color: NEON[0][1], rgb: "18,240,140" }),
+            born: clock,
+            died: -1,
+            hold: 0,
             trail: [],
           });
         }
       }
+      const stop = (p: Pulse) => {
+        if (p.died < 0) p.died = clock;
+      };
       for (const p of pulses) {
+        while (p.trail.length > 1 && clock - p.trail[0].t > PULSE_TRAIL) p.trail.shift();
+        if (p.died >= 0 || clock < p.hold) continue;
         const s = segs[p.seg];
         if (s.state !== 0) {
-          p.hops = p.max; // firul s-a rupt sub el: impulsul se stinge
+          stop(p); // firul s-a rupt sub el: impulsul se stinge pe loc
           continue;
         }
         const a = P(p.node);
         const b = P(other(p.seg, p.node));
-        p.f += (p.speed * dt) / Math.max(1, Math.hypot(b.x - a.x, b.y - a.y));
+        // încetinește spre noduri și accelerează la mijlocul firului
+        const ease = 0.45 + 0.55 * Math.sin(Math.PI * Math.min(1, p.f));
+        p.f += (p.speed * ease * dt) / Math.max(1, Math.hypot(b.x - a.x, b.y - a.y));
         s.lit = clock;
+        s.litRgb = p.rgb;
         const t = Math.min(1, p.f);
-        p.trail.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
-        if (p.trail.length > PULSE_TRAIL) p.trail.shift();
+        p.trail.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, t: clock });
         if (p.f < 1) continue;
         p.node = other(p.seg, p.node);
         p.f = 0;
-        if (++p.hops >= p.max) continue;
+        if (++p.hops >= p.max) {
+          stop(p);
+          continue;
+        }
+        if (Math.random() < 0.3) p.hold = clock + rnd(PULSE_LINGER);
         const next = adj[p.node].filter((i) => i !== p.seg && segs[i].state === 0);
         if (next.length === 0) {
-          p.hops = p.max;
+          stop(p);
           continue;
         }
         // de obicei mai departe pe rază, spre margine; altfel pe un fir oarecare (inel)
         const outward = next.find((i) => segs[i].spoke && segs[i].a === p.node);
         p.seg = outward !== undefined && Math.random() < 0.65 ? outward : next[Math.floor(Math.random() * next.length)];
       }
-      pulses = pulses.filter((p) => p.hops < p.max);
+      pulses = pulses.filter((p) => p.died < 0 || clock - p.died < Math.max(PULSE_FADE_OUT, PULSE_TRAIL));
     };
 
     /** Elasticitatea: arc spre locul de repaus + legătura cu vecinii prin firele întregi; capetele libere atârnă. */
@@ -460,10 +529,16 @@ export default function WebBackdrop() {
       cursor(dt);
       mouse.px = mouse.x;
       mouse.py = mouse.y;
-      const moving = physics(dt);
+      // pânza liniștită și fără cursor: fizica nu are ce mișca, o sărim
+      const calm = restFrames > 30 && clock - mouse.at > 1.6;
+      const moving = calm ? 0 : physics(dt);
+      restFrames = moving > 0.02 ? 0 : restFrames + 1;
       const busy = heal();
       if (!still) movePulses(dt);
+      // stratul cu pânzele: cât se mișcă ceva, plus încă un cadru ca să rămână curat
+      if (moving > 0.02 || busy || clock - mouse.at < 1.6) baseFrames = 2;
       draw();
+      baseFrames = Math.max(0, baseFrames - 1);
       // se oprește când pânza s-a liniștit și nu mai are nimic de refăcut; o trezește mouse-ul
       // impulsurile țin animația pornită (fără ele, doar cu „reduce mișcarea”, se oprește)
       if (!still || moving > 0.5 || busy || clock - mouse.at < 1.6) awake = 30;
@@ -501,7 +576,7 @@ export default function WebBackdrop() {
     };
     window.addEventListener("resize", onResize);
     // tema (data-theme pe <html>) schimbă culoarea firelor
-    const theme = new MutationObserver(draw);
+    const theme = new MutationObserver(() => draw(true));
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     if (!still) {
       wake();

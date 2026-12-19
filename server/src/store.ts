@@ -227,14 +227,18 @@ export function initialState(): State {
  * Rândul după id, printr-un index (listele reale au peste un milion de rânduri: `rows.find` pe fiecare potrivire
  * lua ~14 s pentru câteva sute de potriviri). Indexul se reface singur când lista de rânduri se schimbă.
  */
-const rowIndexes = new WeakMap<UnidentifiedRow[], Map<string, UnidentifiedRow>>();
+const rowIndexes = new WeakMap<UnidentifiedRow[], { length: number; map: Map<string, UnidentifiedRow> }>();
 export function rowById(s: Pick<State, "rows">, id: string): UnidentifiedRow | undefined {
   let ix = rowIndexes.get(s.rows);
-  if (!ix || ix.size !== s.rows.length) {
-    ix = new Map(s.rows.map((r) => [r.id, r]));
+  // se reface doar când lista a crescut. Nu compara cu `map.size`: id-urile dublate (aceeași listă citită de două ori)
+  // îl țin mai mic decât lista, iar indexul s-ar reface la fiecare apel (pagina Panou stătea blocată minute întregi).
+  if (!ix || ix.length !== s.rows.length) {
+    const map = new Map<string, UnidentifiedRow>();
+    for (const r of s.rows) if (!map.has(r.id)) map.set(r.id, r); // primul, ca rows.find
+    ix = { length: s.rows.length, map };
     rowIndexes.set(s.rows, ix);
   }
-  return ix.get(id);
+  return ix.map.get(id);
 }
 
 export function getState(): State {

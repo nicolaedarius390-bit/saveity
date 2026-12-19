@@ -160,46 +160,49 @@ textarea {
   max-width: 760px;
   max-height: 760px;
   border-radius: 50%;
-  filter: blur(90px);
-  opacity: 0.16;
+  /* pata difuză din gradient, nu din filter: blur(90px). Arată la fel, dar un blur atât de mare pe un element
+     animat se recalcula la fiecare cadru și încetinea toată pagina (mai ales cu păianjenul pornit) */
+  background: radial-gradient(closest-side, var(--blob) 0%, color-mix(in srgb, var(--blob) 55%, transparent) 45%, transparent 100%);
+  transform: scale(1.35);
+  opacity: 0.21;
   will-change: transform;
 }
 /* paleta „Noapte electrică”: violet și albastru electric sus, o urmă de roz jos */
 .aurora-violet {
-  background: #7c3aed;
+  --blob: #7c3aed;
   top: -18vw;
   left: -12vw;
   animation: aurora-drift-1 26s ease-in-out infinite alternate;
 }
 .aurora-blue {
-  background: #2563eb;
+  --blob: #2563eb;
   top: -10vw;
   right: -16vw;
   animation: aurora-drift-2 32s ease-in-out infinite alternate;
 }
 .aurora-pink {
-  background: var(--pink);
+  --blob: var(--pink);
   bottom: -28vw;
   left: 25vw;
   animation: aurora-drift-3 38s ease-in-out infinite alternate;
 }
 @keyframes aurora-drift-3 {
   to {
-    transform: translate(-14vw, -16vw) scale(1.1);
+    transform: translate(-14vw, -16vw) scale(1.49);
   }
 }
 @keyframes aurora-drift-1 {
   to {
-    transform: translate(18vw, 14vw) scale(1.15);
+    transform: translate(18vw, 14vw) scale(1.55);
   }
 }
 @keyframes aurora-drift-2 {
   to {
-    transform: translate(-20vw, 22vw) scale(0.9);
+    transform: translate(-20vw, 22vw) scale(1.22);
   }
 }
 [data-theme="dark"] .aurora-blob {
-  opacity: 0.13;
+  opacity: 0.18;
 }
 
 /*
@@ -423,5 +426,21 @@ a:hover > .logo-glow {
   .load-dots::after {
     animation: none;
     content: "...";
+  }
+}
+
+/* „Scanează” după ce s-a schimbat catalogul: un inel care pulsează, ca să se vadă care e pasul următor */
+.scan-nudge:not(:disabled) {
+  animation: scan-nudge 1.6s ease-out infinite;
+}
+@keyframes scan-nudge {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent, #12f08c) 60%, transparent); }
+  70% { box-shadow: 0 0 0 12px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan-nudge:not(:disabled) {
+    animation: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent, #12f08c) 45%, transparent);
   }
 }

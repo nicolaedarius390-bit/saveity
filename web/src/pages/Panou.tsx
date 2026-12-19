@@ -68,11 +68,14 @@ export default function Panou() {
 
   /** între click și primul răspuns de la server: butonul arată imediat că s-a pornit ceva */
   const [starting, setStarting] = useState(false);
+  /** catalogul tocmai s-a schimbat: „Scanează” atrage atenția până e apăsat */
+  const [nudge, setNudge] = useState(false);
 
   async function startScan() {
     const asDemo = demoTools && mainDemo;
     const asMini = demoTools && mini && !asDemo;
     setStarting(true);
+    setNudge(false);
     try {
       // Scanarea trece mereu prin crawler (listele noi de pe site-urile OGC). Excepție: uneltele de demo,
       // care citesc doar listele locale (mini demo) sau starea pregătită (demo principal).
@@ -167,7 +170,14 @@ export default function Panou() {
             )}
           </>
         )}
-        <button className="btn-primary inline-flex items-center gap-2" onClick={startScan} disabled={scan?.running || starting}>
+        {nudge && !scan?.running && !starting && (
+          <span className="animate-[popIn_.3s_ease-out] text-sm font-medium text-accent">Catalog nou: caută piesele pe liste →</span>
+        )}
+        <button
+          className={`btn-primary inline-flex items-center gap-2 ${nudge && !scan?.running && !starting ? "scan-nudge" : ""}`}
+          onClick={startScan}
+          disabled={scan?.running || starting}
+        >
           {(scan?.running || starting) && <span className="load-ring !h-3.5 !w-3.5" aria-hidden />}
           {starting ? "Pornesc…" : scan?.running ? (scan.queued ? "În coadă…" : "Scanez…") : "Scanează"}
         </button>
@@ -249,7 +259,14 @@ export default function Panou() {
         {canWork && (
         <section>
           <h2 className="mb-1 mt-0 text-2xl font-extrabold">Liste și catalog</h2>
-          <CatalogPanel onImported={bump} />
+          <CatalogPanel
+            onImported={() => {
+              bump();
+              setNudge(true);
+            }}
+            onScan={() => void startScan()}
+            scanning={!!scan?.running || starting}
+          />
           <ListUpload
             busy={!!scan?.running}
             onStarted={poll}
@@ -482,7 +499,7 @@ function ListUpload({ busy, onStarted }: { busy: boolean; onStarted: () => void 
   );
 }
 
-function CatalogPanel({ onImported }: { onImported: () => void }) {
+function CatalogPanel({ onImported, onScan, scanning }: { onImported: () => void; onScan: () => void; scanning: boolean }) {
   const [count, setCount] = useState<number>();
   const [replace, setReplace] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -525,9 +542,16 @@ function CatalogPanel({ onImported }: { onImported: () => void }) {
         <input ref={input} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => upload(e.target.files?.[0])} />
       </div>
       {result?.ok && (
-        <p className="mt-2 text-accent">
-          {result.ok.imported} piese importate, catalog: {result.ok.total}. Apasă „Scanează” ca să le cauți pe liste.
-        </p>
+        // pasul următor, chiar aici: fără el nu e evident că piesele trebuie căutate acum pe liste
+        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-accent/40 bg-accent/5 p-3">
+          <span className="text-sm text-accent">
+            ✓ {result.ok.imported} piese importate (catalog: {result.ok.total}).
+            <span className="block text-xs text-muted">Pasul următor: caută-le pe listele OGC ca să vezi unde au fost difuzate.</span>
+          </span>
+          <button className="btn-primary scan-nudge ml-auto" disabled={scanning} onClick={onScan}>
+            {scanning ? "Scanez…" : "Scanează acum"}
+          </button>
+        </div>
       )}
       {result?.error && <p className="mt-2 text-danger">Import eșuat: {result.error}</p>}
       {result?.errors && result.errors.length > 0 && (
