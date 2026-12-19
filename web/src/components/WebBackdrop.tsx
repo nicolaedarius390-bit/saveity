@@ -205,7 +205,7 @@ export default function WebBackdrop() {
         r.addColorStop(0, "rgba(255,255,255,1)");
         r.addColorStop(0.14, "rgba(255,255,255,0.95)");
         r.addColorStop(0.3, color);
-        r.addColorStop(1, "rgba(0,0,0,0)");
+        r.addColorStop(1, `${color}00`); // aceeași culoare, transparentă: fără margine gri pe tema luminoasă
         x.fillStyle = r;
         x.fillRect(0, 0, 32, 32);
         sprites.set(color, c);

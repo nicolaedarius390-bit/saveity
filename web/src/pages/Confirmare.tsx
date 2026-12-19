@@ -124,9 +124,9 @@ export default function Confirmare() {
               cards.current[i] = el;
             }}
             onClick={() => setActive(i)}
-            className={`grid scroll-mt-4 overflow-hidden rounded-2xl border-[1.5px] md:grid-cols-2 ${i === active ? "border-neon ring-2 ring-neon/40" : "border-line"}`}
+            className={`glass grid scroll-mt-4 overflow-hidden rounded-2xl border-[1.5px] md:grid-cols-2 ${i === active ? "border-neon ring-2 ring-neon/40" : "border-line"}`}
           >
-            <div className="space-y-3 bg-panel p-5">
+            <div className="space-y-3 p-5">
               <div className="text-[15px] font-semibold text-muted">Rândul de pe listă</div>
               <RowCell m={m} large />
               {!m.row.simulated && <div className="text-base font-semibold text-fg">din lista publică</div>}
@@ -137,7 +137,7 @@ export default function Confirmare() {
                 </span>
               </div>
             </div>
-            <div className="border-line bg-panel p-5 md:border-l-[1.5px]">
+            <div className="border-line p-5 md:border-l-[1.5px]">
               <div className="text-[15px] font-semibold text-muted">Piesa din catalog</div>
               <div className="mt-1 text-lg">
                 <TrackCell m={m} />
@@ -154,7 +154,7 @@ export default function Confirmare() {
                 {m.layer === "llm" && <em className="mt-1 block text-[13px] text-muted">Explicație generată cu AI.</em>}
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-2.5 border-t-[1.5px] border-line bg-panel p-4 md:col-span-2">
+            <div className="flex flex-wrap items-center gap-2.5 border-t-[1.5px] border-line p-4 md:col-span-2">
               <button className="btn-primary" onClick={() => act(m.id, true)} title="Tasta Y">Confirmă potrivirea</button>
               <button className="btn-ghost" onClick={() => act(m.id, false)} title="Tasta N">Nu e piesa noastră</button>
               {sameTrack(m).length > 1 && (

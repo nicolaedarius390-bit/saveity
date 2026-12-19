@@ -444,3 +444,36 @@ a:hover > .logo-glow {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent, #12f08c) 45%, transparent);
   }
 }
+
+/*
+ * Cardurile (stilul „sticlă”, 19 dec): un gradient discret de sus în jos, o linie fină de lumină pe muchia de sus,
+ * un contur de 1 px și o umbră moale. Fără backdrop-filter (blurul încetinea pagina). Conturul și lumina sunt umbre
+ * interioare, nu border, ca să nu schimbe dimensiunile cardurilor. Se aplică pe .card, pe cardurile rotunjite cu
+ * bg-panel și pe .glass (cardul din Confirmare).
+ */
+.card,
+.glass,
+.bg-panel[class*="rounded-2xl"],
+.bg-panel[class*="rounded-[14px]"] {
+  --glass-top: light-dark(rgba(250, 251, 253, 0.92), rgba(35, 42, 54, 0.85));
+  --glass-bottom: light-dark(rgba(236, 239, 244, 0.92), rgba(22, 27, 35, 0.85));
+  background: linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
+  /* ring-ul Tailwind (cardul activ din Confirmare) rămâne: și el e un box-shadow */
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
+    inset 0 0 0 1px light-dark(rgba(15, 23, 42, 0.08), rgba(255, 255, 255, 0.08)),
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.1)),
+    0 10px 30px -12px light-dark(rgba(20, 30, 45, 0.22), rgba(0, 0, 0, 0.67));
+}
+
+/* schimbarea temei de la lănțișor: noua temă intră ca un cerc (animat din ThemeToggle), fără efectul implicit de estompare */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+/* becul aprins (tema luminoasă) */
+.bulb-on {
+  filter: drop-shadow(0 0 4px rgba(245, 179, 1, 0.7));
+}

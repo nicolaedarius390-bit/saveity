@@ -463,7 +463,6 @@ export default function Crawler({ scan }: { scan: ScanStatus }) {
                   din {ids.length} {ids.length === 1 ? "listă" : "liste"} · {drawers.pending.length} de confirmat
                   {drawers.rejected > 0 && ` · ${drawers.rejected} respinse`}
                 </div>
-                <button className="btn-ghost mt-4 !border-[#2a3340] !text-[#e7ecf2]" onClick={() => void play()}>↻ Reia animația</button>
               </div>
             </div>
           )}
