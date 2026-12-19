@@ -51,7 +51,8 @@ github.com/nicolaedarius390-bit/saveity, ramura `main`: commit și push se fac d
 - **UI Saveity** (după `Saveity_demo.html`): logo, temă luminoasă/întunecată, fundal „Aurora” discret, contrast mărit,
   cardurile din Cereri cu fundal plin. Toate funcțiile vechi au rămas.
 - **Pânze de păianjen în UI** (PLAN F13.F, F13.G): în colțurile ecranului (`WebBackdrop.tsx`; pe ecrane late și câte o jumătate pe margini),
-  ordonate, câte una în fiecare loc (varianta neregulată, suprapusă, a fost încercată și scoasă pe 19 dec). Plus fire între
+  ordonate, câte una în fiecare loc (varianta neregulată, suprapusă, a fost încercată și scoasă pe 19 dec); Pe fire aleargă mereu
+  „impulsuri de date” roz și verzi, pornite din colțuri (`movePulses`, constantele `PULSE_*`); cu „reduce mișcarea” nu apar. Plus fire între
   cuvintele titlurilor și între rândurile paragrafelor (`ContentWebs.tsx`); pânzele din colțul cardurilor sunt oprite (`CARD_WEBS`).
   La schimbarea paginii firele se aleg imediat (în cadrul următor), iar cele ale elementelor scoase dispar pe loc.
   Mouse-ul repede le rupe; se refac singure după 5 s, firele din fundal în neon roz-verde, indiferent de pagină.
