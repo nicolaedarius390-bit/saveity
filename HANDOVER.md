@@ -57,6 +57,13 @@ github.com/nicolaedarius390-bit/saveity, ramura `main`: commit și push se fac d
   La schimbarea paginii firele se aleg imediat (în cadrul următor), iar cele ale elementelor scoase dispar pe loc.
   Mouse-ul repede le rupe; se refac singure după 5 s, firele din fundal în neon roz-verde, indiferent de pagină.
   Cu „reduce mișcarea” stau pe loc; pe touch nu reacționează.
+- **Carduri „sticlă”** (19 dec, `index.css`): `.card`, cardurile rotunjite cu `bg-panel` și `.glass` (cardul din Confirmare) au un
+  gradient discret, o linie de lumină sus, contur de 1 px și umbră moale, toate din `box-shadow` (nu schimbă dimensiunile;
+  `ring`-ul Tailwind rămâne). Fără `backdrop-filter`, ca să nu încetinească.
+- **Tema, cu lănțișorul becului** (`ThemeToggle.tsx`): clic pe bec coboară un lănțișor; tras în jos (sau clic / Enter pe mâner)
+  schimbă tema cu un cerc care crește din mâner (View Transitions API; fără el, schimbare directă). Se strânge singur după ~2,5 s.
+  Becul e aprins pe tema luminoasă. Cu „reduce mișcarea”: clic pe bec schimbă direct tema.
+- Crawlerul nu mai are butonul „Reia animația” la final.
 - **Scris „spooky”** (PLAN F13.I): titlurile h1–h3 în Audiowide (Google Fonts, are diacritice), cu strălucire neon; restul în Figtree.
   Fontul se schimbă din `--font-display` în `web/src/index.css`. Logoul strălucește verde (`.logo-glow`, mai tare la hover).
 - **„Surse scanate” pe Panou** (F13.K, `components/SilkSources.tsx`): fir de mătase cu un păianjen mic, câte un cocon pentru fiecare
