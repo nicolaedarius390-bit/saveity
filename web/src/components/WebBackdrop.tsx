@@ -1,9 +1,8 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Pânzele de păianjen din fundal (lângă „Aurora”): în colțurile ecranului (doar sus pe ecrane înguste) și, pe ecranele
- * late, pe marginile din stânga și dreapta. „Neorganizate”, dar întinse: în fiecare loc 2 pânze mari suprapuse pe margine, rotite diferit, cu raze
- * rupte, inele strâmbe și fire lipsă, plus fire rătăcite între ele.
+ * Pânzele de păianjen din fundal (lângă „Aurora”): câte o pânză în colțurile ecranului (doar sus pe ecrane înguste)
+ * și, pe ecranele late, câte o jumătate de pânză pe marginile din stânga și dreapta.
  * Cursorul mișcat încet întinde firele, mișcat repede le rupe; firele din jurul cursorului se luminează puțin.
  * Un fir rupt se țese singur la loc după HEAL_AFTER secunde, cu strălucirea verde a firului nou.
  * Pânza-logo din crawler (Crawler.tsx) e separată: pe aceea o repară doar păianjenul.
@@ -53,97 +52,37 @@ function buildWebs(W: number, H: number) {
   const node = (x: number, y: number, pinned = false) => nodes.push({ x, y, dx: 0, dy: 0, vx: 0, vy: 0, pinned }) - 1;
   const link = (a: number, b: number) => segs.push({ a, b, state: 0, t: 0, born: -99 });
   const rnd = (a: number, b: number) => a + Math.random() * (b - a);
-  const chance = (p: number) => Math.random() < p;
-  const base = Math.min(560, Math.max(320, Math.max(W, H) * 0.36));
-
-  /**
-   * O pânză rotundă, „veche”: raze neregulate (unele mai scurte), inele strâmbe și distanțate inegal,
-   * câteva fire de inel lipsă. Întoarce nodurile de pe margine (capătul fiecărei raze), pentru firele rătăcite.
-   */
-  const orb = (cx: number, cy: number, a0: number, span: number, R: number, pinHub: boolean): number[] => {
-    const spokes = Math.max(4, Math.round((span / (Math.PI / 2)) * rnd(5, 7)));
-    const rings = Math.round(rnd(5, 8));
-    const hub = node(cx, cy, pinHub);
-    // distanța inelelor: nu egală, unele mai înghesuite
-    const steps: number[] = [];
-    let acc = 0;
-    for (let k = 0; k < rings; k++) steps.push((acc += rnd(0.8, 1.25)));
+  const base = Math.min(440, Math.max(260, Math.max(W, H) * 0.28));
+  // colțul și direcția primei raze (în coordonatele ecranului, cu y în jos); pânza ocupă un sfert de cerc spre interior
+  // în colțuri: un sfert de cerc spre interior; pe marginile din stânga și dreapta (ecrane late): o jumătate de cerc
+  const corners = [
+    { x: 0, y: 0, a0: 0, size: 1, span: Math.PI / 2 },
+    { x: W, y: 0, a0: Math.PI / 2, size: 0.85, span: Math.PI / 2 },
+    { x: W, y: H, a0: Math.PI, size: 0.75, span: Math.PI / 2 },
+    { x: 0, y: H, a0: -Math.PI / 2, size: 0.65, span: Math.PI / 2 },
+    { x: 0, y: H * 0.58, a0: -Math.PI / 2, size: 0.42, span: Math.PI },
+    { x: W, y: H * 0.42, a0: Math.PI / 2, size: 0.38, span: Math.PI },
+  ].slice(0, W < 900 ? 2 : W < 1300 || H < 650 ? 4 : 6);
+  for (const c of corners) {
+    const R = base * c.size;
+    const spokes = c.span > 2 ? 15 : 9;
+    const rings = 10;
+    const hub = node(c.x, c.y, true);
     const grid: number[][] = [];
-    const edge: number[] = [];
     for (let i = 0; i < spokes; i++) {
-      const raw = a0 + (span * (i + rnd(-0.3, 0.3))) / Math.max(1, spokes - 1);
-      // pânza prinsă în colț sau pe margine: nicio rază pe marginea ecranului. Acolo ar fi o linie dreaptă pe care
-      // cursorul n-o poate tăia (două bare perpendiculare în colț).
-      const a = pinHub ? Math.min(a0 + span - 0.12, Math.max(a0 + 0.12, raw)) : raw;
-      const len = chance(0.25) ? Math.round(rings * rnd(0.45, 0.85)) : rings; // unele raze rupte de mult
+      const a = c.a0 + 0.07 + ((c.span - 0.14) * i) / (spokes - 1) + (i > 0 && i < spokes - 1 ? rnd(-0.04, 0.04) : 0);
       const row: number[] = [];
-      for (let k = 0; k < len; k++) {
-        const r = R * (steps[k] / acc) * rnd(0.94, 1.05);
-        const wob = rnd(-0.025, 0.025);
-        row.push(node(cx + Math.cos(a + wob) * r, cy + Math.sin(a + wob) * r));
+      for (let k = 0; k < rings; k++) {
+        const r = R * ((k + 1) / rings) ** 1.15 * rnd(0.95, 1.04);
+        row.push(node(c.x + Math.cos(a) * r, c.y + Math.sin(a) * r));
       }
       grid.push(row);
-      if (row.length) edge.push(row[row.length - 1]);
     }
+    // razele (din colț spre margine) și inelele (între razele vecine)
     for (let i = 0; i < spokes; i++) {
-      if (grid[i].length) link(hub, grid[i][0]);
-      for (let k = 0; k < grid[i].length - 1; k++) link(grid[i][k], grid[i][k + 1]);
-      if (i < spokes - 1) {
-        const n = Math.min(grid[i].length, grid[i + 1].length);
-        for (let k = 0; k < n; k++) {
-          if (chance(0.1)) continue; // fir de inel lipsă
-          // uneori inelul sare pe inelul vecin: pânza arată cârpită
-          const k2 = chance(0.05) ? Math.min(n - 1, k + 1) : k;
-          link(grid[i][k], grid[i + 1][k2]);
-        }
-      }
-    }
-    return edge;
-  };
-
-  // ancorele: colțurile ecranului (sfert de cerc spre interior) și, pe ecranele late, mijlocul marginilor (jumătate de cerc)
-  const anchors = [
-    { x: 0, y: 0, a0: 0, size: 1, span: Math.PI / 2 },
-    { x: W, y: 0, a0: Math.PI / 2, size: 0.9, span: Math.PI / 2 },
-    { x: W, y: H, a0: Math.PI, size: 0.8, span: Math.PI / 2 },
-    { x: 0, y: H, a0: -Math.PI / 2, size: 0.7, span: Math.PI / 2 },
-    { x: 0, y: H * 0.58, a0: -Math.PI / 2, size: 0.45, span: Math.PI },
-    { x: W, y: H * 0.42, a0: Math.PI / 2, size: 0.42, span: Math.PI },
-  ].slice(0, W < 900 ? 2 : W < 1300 || H < 650 ? 4 : 6);
-  const pin = (x: number, y: number) => node(Math.min(W, Math.max(0, x)), Math.min(H, Math.max(0, y)), true);
-
-  for (const c of anchors) {
-    // pânza principală, prinsă în colț
-    const edges = [...orb(c.x, c.y, c.a0 + rnd(-0.05, 0.05), c.span, base * c.size, true)];
-    // 1–2 pânze mai mici peste ea, mutate și rotite: puse una peste alta, fără ordine
-    const extra = 1;
-    for (let j = 0; j < extra; j++) {
-      const mid = c.a0 + c.span / 2 + rnd(-c.span / 3, c.span / 3);
-      const off = base * c.size * rnd(0.45, 0.75);
-      const cx = c.x + Math.cos(mid) * off;
-      const cy = c.y + Math.sin(mid) * off;
-      const R = base * c.size * rnd(0.55, 0.8);
-      const span = c.span * rnd(0.7, 1.3) + (chance(0.4) ? Math.PI / 2 : 0);
-      const outer = orb(cx, cy, mid - span / 2 + rnd(-0.3, 0.3), span, R, false);
-      edges.push(...outer);
-      // pânza mică e legată de margine cu 2 fire lungi, ca să nu plutească
-      for (let g = 0; g < 2; g++) {
-        const from = outer[Math.floor(Math.random() * outer.length)];
-        if (from === undefined) continue;
-        const toward = chance(0.5) ? { x: nodes[from].x, y: c.y } : { x: c.x, y: nodes[from].y };
-        link(from, pin(toward.x + rnd(-40, 40), toward.y + rnd(-40, 40)));
-      }
-    }
-    // fire rătăcite: între două puncte de pe margini, unele lungi, unele care atârnă libere
-    for (let k = 0; k < 2; k++) {
-      const p = edges[Math.floor(Math.random() * edges.length)];
-      const q = edges[Math.floor(Math.random() * edges.length)];
-      if (p === undefined || q === undefined || p === q) continue;
-      if (chance(0.35)) {
-        // un fir care atârnă: două bucăți, capătul liber
-        const m = node(nodes[p].x + rnd(-25, 25), nodes[p].y + rnd(20, 60));
-        link(p, m);
-      } else link(p, q);
+      link(hub, grid[i][0]);
+      for (let k = 0; k < rings - 1; k++) link(grid[i][k], grid[i][k + 1]);
+      if (i < spokes - 1) for (let k = 0; k < rings; k++) link(grid[i][k], grid[i + 1][k]);
     }
   }
   return { nodes, segs };

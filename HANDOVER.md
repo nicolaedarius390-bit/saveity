@@ -1,4 +1,4 @@
-# Royalty Radar / Saveity: predare (actualizat 17 dec 2026)
+# Royalty Radar / Saveity: predare (actualizat 19 dec 2026)
 
 Termen livrabil: **13 dec, ora 10:00**. După **ora 03:00 nu mai adăugăm funcții**. Planul complet e în `PLAN.md`.
 
@@ -14,6 +14,12 @@ Teste: `npm test` (**112 din 113 trec**, 17 dec). Singurul care pică, „UPFR: 
 „Global Records” are `confirmare_bancara_noua: true`, așa că în dosar intră și `upfr-a-actualizare-date.html`. Nu e o eroare în cod;
 ori scoți bifa din profil, ori ajustezi testul. Tipuri: `npm run typecheck`. Alte comenzi: `npm run warm` (pregătește starea de demo),
 `npm run lists:demo`, `npm run catalog:import`.
+
+## Git
+
+Folderul de lucru (`saveity-main\saveity-main`, unde rulează `npm run dev`) e chiar depozitul git, legat de
+github.com/nicolaedarius390-bit/saveity, ramura `main`: commit și push se fac de aici. Datele locale (`data/app.db`, `profile.json`,
+`.env`, `demo-state.json`, cache-ul AI nou) nu se urcă.
 
 ## Ce merge
 
@@ -44,9 +50,8 @@ ori scoți bifa din profil, ori ajustezi testul. Tipuri: `npm run typecheck`. Al
 - **Listă încărcată din UI**: „Trage aici lista OGC” pe Panou.
 - **UI Saveity** (după `Saveity_demo.html`): logo, temă luminoasă/întunecată, fundal „Aurora” discret, contrast mărit,
   cardurile din Cereri cu fundal plin. Toate funcțiile vechi au rămas.
-- **Pânze de păianjen în UI** (PLAN F13.F, F13.G): în colțurile ecranului (`WebBackdrop.tsx`; pe ecrane late și pe margini), câte
-  2 pânze mari suprapuse, neregulate (raze scurte, inele strâmbe, fire lipsă, fire rătăcite), alese la întâmplare la fiecare încărcare.
-  Razele pânzelor prinse în colț stau la ~7° de marginea ecranului (pe margine nu le-ar putea tăia cursorul). Plus fire între
+- **Pânze de păianjen în UI** (PLAN F13.F, F13.G): în colțurile ecranului (`WebBackdrop.tsx`; pe ecrane late și câte o jumătate pe margini),
+  ordonate, câte una în fiecare loc (varianta neregulată, suprapusă, a fost încercată și scoasă pe 19 dec). Plus fire între
   cuvintele titlurilor și între rândurile paragrafelor (`ContentWebs.tsx`); pânzele din colțul cardurilor sunt oprite (`CARD_WEBS`).
   La schimbarea paginii firele se aleg imediat (în cadrul următor), iar cele ale elementelor scoase dispar pe loc.
   Mouse-ul repede le rupe; se refac singure după 5 s, firele din fundal în neon roz-verde, indiferent de pagină.
