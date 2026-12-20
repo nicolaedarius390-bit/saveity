@@ -494,7 +494,7 @@ export default function Crawler({ scan }: { scan: ScanStatus }) {
         <span className="rounded-full border border-[#5eead4]/50 px-3 py-1 font-mono text-xs text-[#5eead4]">
           {replay ? `${replay.source.ogc} ${shortName(replay)}` : "—"} · {counts.rows.toLocaleString("ro-RO")}
           {replay ? ` / ${replay.rowCount.toLocaleString("ro-RO")}` : ""} rânduri · {counts.matches} {counts.matches === 1 ? "potrivire" : "potriviri"}
-          {replay?.source.simulated && <span className="ml-2 rounded bg-[#ff1468] px-1 text-[10px] font-bold text-white">SIMULAT</span>}
+          {replay?.source.simulated && <span className="ml-2 rounded bg-[#c8104f] px-1 text-[11px] font-bold text-white">SIMULAT</span>}
         </span>
         <span className={`flex items-center gap-1.5 font-mono text-xs ${phase === "final" ? "text-[#7c8794]" : "text-[#ff1468]"}`}>
           <i className={`inline-block h-2 w-2 rounded-full ${phase === "final" ? "bg-[#55606c]" : "animate-pulse bg-[#ff1468]"}`} /> LIVE

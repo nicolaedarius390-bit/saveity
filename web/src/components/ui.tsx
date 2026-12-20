@@ -13,7 +13,7 @@ export function AiTag() {
 /** Scorul ca pastilă plină, ca în design: verde = sigur, chihlimbar = de confirmat, roz = slab. */
 export function Score({ m }: { m: MatchView }) {
   const pct = Math.round(m.score * 100);
-  const bg = m.score >= 0.9 ? "bg-neon text-[#111]" : m.score >= 0.6 ? "bg-amber text-[#111]" : "bg-pink text-[#fff]";
+  const bg = m.score >= 0.9 ? "bg-neon text-[#111]" : m.score >= 0.6 ? "bg-amber text-[#111]" : "bg-pink-deep text-[#fff]";
   const layer = m.layer === "llm" ? "AI" : m.layer === "isrc" ? "ISRC" : "fuzzy";
   return (
     <div className="flex items-center gap-2 whitespace-nowrap">

@@ -27,8 +27,11 @@
   --card-c: light-dark(#f0f2f5, #1b2029);
   --pink: #ff1468;
   --neon: #12f08c;
-  --red: light-dark(#e0105a, #ff1468);
-  --grn: light-dark(#08945a, #12f08c);
+  /* culorile de text trec 4,5:1 (WCAG AA) și pe cardurile de sticlă, și pe fundalurile nuanțate ale etichetelor */
+  --red: light-dark(#b80d4b, #ff4d8a);
+  --grn: light-dark(#056b42, #12f08c);
+  /* rozul de sub text alb (insigne, inițiala contului): #ff1468 are doar 3,8:1 cu albul */
+  --pink-deep: #c8104f;
 }
 
 @theme {
@@ -41,8 +44,9 @@
   --color-accent: var(--grn);
   --color-neon: var(--neon);
   --color-pink: var(--pink);
+  --color-pink-deep: var(--pink-deep);
   --color-fg: var(--fg);
-  --color-warn: light-dark(#b45309, #ffb547);
+  --color-warn: light-dark(#8f4207, #ffb547);
   /* fundalul pastilei „de confirmat” (60–90%): chihlimbar deschis în ambele teme, cu text închis */
   --color-amber: #ffc46b;
   --color-danger: var(--red);
@@ -96,6 +100,19 @@ body {
   outline-offset: 2px;
 }
 
+::placeholder {
+  color: light-dark(#6b7280, #8b93a0);
+  opacity: 1;
+}
+
+/* bara de derulare ascunsă (meniul de pagini pe telefon se derulează cu degetul) */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /*
  * Câmpurile în care scrii sau alegi (input, select, textarea): conturul roz stă exact peste chenarul lor
  * (1,5 px), nu în afara lui, și urmează colțurile rotunjite.
@@ -144,6 +161,59 @@ table.data td {
 }
 table.data tr:hover td {
   @apply bg-white/[0.02];
+}
+table.data tr[tabindex]:focus-visible {
+  outline-offset: -3px;
+}
+
+/*
+ * Pe telefon (sub 640 px), tabelul de potriviri devine o listă de carduri: piesa și scorul sus,
+ * rândul de pe listă la mijloc, valoarea și termenul jos, starea la final. Pe calculator rămâne tabel.
+ * Ordinea coloanelor: 1 piesa, 2 rândul, 3 scorul, 4 valoarea, 5 termenul, 6 starea.
+ */
+@media (max-width: 639px) {
+  table.data-cards,
+  table.data-cards tbody {
+    display: block;
+  }
+  table.data-cards thead {
+    display: none;
+  }
+  table.data-cards tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+    row-gap: 8px;
+    margin-top: 10px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--color-panel);
+    box-shadow: inset 0 0 0 1px light-dark(rgba(15, 23, 42, 0.08), rgba(255, 255, 255, 0.08));
+  }
+  table.data-cards td {
+    display: block;
+    border: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  table.data-cards tr:hover td {
+    background: transparent;
+  }
+  table.data-cards td:nth-child(1) { grid-column: 1; grid-row: 1; }
+  table.data-cards td:nth-child(3) { grid-column: 2; grid-row: 1; justify-self: end; }
+  table.data-cards td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  table.data-cards td:nth-child(4) { grid-column: 1; grid-row: 3; }
+  table.data-cards td:nth-child(5) { grid-column: 2; grid-row: 3; justify-self: end; }
+  table.data-cards td:nth-child(6) { grid-column: 1 / -1; grid-row: 4; }
+  /* detaliile deschise ale unei potriviri: lipite de cardul ei */
+  table.data-cards tr.row-detail {
+    display: block;
+    margin-top: -6px;
+    border-radius: 0 0 14px 14px;
+  }
+  table.data-cards tr.row-detail td {
+    display: block;
+  }
 }
 
 input,

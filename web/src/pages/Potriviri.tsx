@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useState, type KeyboardEvent } from "react";
 import { api, fmtMoney, type Deadline, type MatchView } from "../api";
 import { useView } from "../App";
 import { DaysLeft, Empty, RowCell, Score, TrackCell } from "../components/ui";
@@ -100,7 +100,7 @@ export default function Potriviri() {
         <div className="flex flex-wrap items-center gap-2.5">
           <input
             type="search"
-            className="w-64 min-h-11 rounded-[10px] border-[1.5px] border-line bg-ink px-3 py-2 text-[15px]"
+            className="min-h-11 w-full rounded-[10px] sm:w-64 border-[1.5px] border-line bg-ink px-3 py-2 text-[15px]"
             placeholder="Caută titlu, artist, autor, ISRC…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -134,7 +134,7 @@ export default function Potriviri() {
         <Empty>{rows.length === 0 ? "Nicio potrivire. Rulează o scanare din Panou." : "Nicio potrivire pentru filtrele alese."}</Empty>
       ) : (
         <div className="overflow-x-auto">
-          <table className="data">
+          <table className="data data-cards">
             <thead>
               <tr>
                 <th>Piesa din catalog</th>
@@ -173,6 +173,20 @@ function rowIds(items: MatchView[]): string {
   return (items.some((m) => m.row.ref) ? "ID " : "") + ids.slice(0, 4).join(", ") + (ids.length > 4 ? ` +${ids.length - 4}` : "");
 }
 
+/** Rândul se deschide și de la tastatură: Tab ajunge la el, Enter sau Space îl deschide. */
+function rowKeys(onToggle: () => void) {
+  return {
+    tabIndex: 0,
+    onKeyDown: (e: KeyboardEvent) => {
+      if (e.target !== e.currentTarget) return;
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        onToggle();
+      }
+    },
+  };
+}
+
 function GroupRow({ items, expanded, onToggle }: { items: MatchView[]; expanded: boolean; onToggle: () => void }) {
   const first = items[0];
   const best = items.reduce((a, b) => (b.score > a.score ? b : a));
@@ -181,7 +195,7 @@ function GroupRow({ items, expanded, onToggle }: { items: MatchView[]; expanded:
   const counts = new Map<MatchView["status"], number>();
   for (const m of items) counts.set(m.status, (counts.get(m.status) ?? 0) + 1);
   return (
-    <tr className="cursor-pointer" onClick={onToggle}>
+    <tr className="cursor-pointer" onClick={onToggle} {...rowKeys(onToggle)} aria-expanded={expanded}>
       <td><TrackCell m={first} /></td>
       <td>
         <div className="flex items-center gap-2">
@@ -194,7 +208,7 @@ function GroupRow({ items, expanded, onToggle }: { items: MatchView[]; expanded:
       <td><Score m={best} /></td>
       <td className="font-mono text-sm">
         {fmtMoney(low, high, first.estimate.currency)}
-        <div className="text-[10px] text-muted">total{items.some((m) => m.estimate.basis === "assumption") ? ", estimare" : ""}</div>
+        <div className="text-xs text-muted">total{items.some((m) => m.estimate.basis === "assumption") ? ", estimare" : ""}</div>
       </td>
       <td><DaysLeft d={earliest(items.map((m) => m.deadline))} /></td>
       <td className="space-y-1">
@@ -212,13 +226,13 @@ function GroupRow({ items, expanded, onToggle }: { items: MatchView[]; expanded:
 function MatchRow({ m, open, onToggle, nested }: { m: MatchView; open: boolean; onToggle: () => void; nested?: boolean }) {
   return (
     <>
-      <tr className={`cursor-pointer ${nested ? "bg-white/[0.015]" : ""}`} onClick={onToggle}>
+      <tr className={`cursor-pointer ${nested ? "bg-white/[0.015]" : ""}`} onClick={onToggle} {...rowKeys(onToggle)} aria-expanded={open}>
         <td className={nested ? "pl-10" : ""}>{nested ? <span className="text-xs text-muted">↳ aceeași piesă</span> : <TrackCell m={m} />}</td>
         <td><RowCell m={m} /></td>
         <td><Score m={m} /></td>
         <td className="font-mono text-sm">
           {fmtMoney(m.estimate.low, m.estimate.high, m.estimate.currency)}
-          {m.estimate.basis === "assumption" && <div className="text-[10px] text-muted">estimare</div>}
+          {m.estimate.basis === "assumption" && <div className="text-xs text-muted">estimare</div>}
         </td>
         <td><DaysLeft d={m.deadline} /></td>
         <td>
@@ -227,9 +241,9 @@ function MatchRow({ m, open, onToggle, nested }: { m: MatchView; open: boolean; 
         </td>
       </tr>
       {open && (
-        <tr>
+        <tr className="row-detail">
           <td colSpan={6} className="bg-white/[0.02]">
-            <div className="grid grid-cols-2 gap-6 py-2 text-xs">
+            <div className="grid gap-6 py-2 text-xs sm:grid-cols-2">
               <div>
                 <div className="mb-1 font-medium text-muted">Motive</div>
                 <ul className="list-disc space-y-0.5 pl-4">

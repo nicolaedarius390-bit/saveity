@@ -145,29 +145,66 @@ export default function Panou() {
       {/* Bara de scanare: aceleași acțiuni ca înainte, în stilul butoanelor din design */}
       {canWork && (
       <div className="flex flex-wrap items-center justify-end gap-3">
-        {demoTools && (
+        {/* uneltele de demo și resetarea: pe calculator în bară, pe telefon într-un meniu „Mai multe”, ca să nu împingă conținutul în jos */}
+        {(demoTools || canReset) && (
           <>
-            <label className="flex items-center gap-2 whitespace-nowrap text-sm text-muted" title="Scanează doar listele în care catalogul are potriviri (marcate cu npm run lists:demo)">
-              <input type="checkbox" checked={mini && !mainDemo} disabled={mainDemo} onChange={(e) => setMini(e.target.checked)} />
-              mini demo
-            </label>
-            <label className="flex items-center gap-2 whitespace-nowrap text-sm text-muted" title="Încarcă scanarea completă pregătită cu npm run warm și o redă rapid cu păianjenul (câteva secunde, fără internet)">
-              <input type="checkbox" checked={mainDemo} onChange={(e) => setMainDemo(e.target.checked)} />
-              demo principal
-            </label>
-          </>
-        )}
-        {canReset && (
-          <>
-            <button
-              className="btn-ghost"
-              onClick={() => window.confirm("Ștergi listele, potrivirile și cererile organizației? Catalogul rămâne.") && void reset()}
-            >
-              Resetează
-            </button>
+            <div className="hidden sm:contents">
             {demoTools && (
-              <button className="btn-ghost" onClick={resetDemo} title="Încarcă starea pregătită cu npm run warm (potriviri și cereri gata)">Resetează la demo</button>
+              <>
+                <label className="flex items-center gap-2 whitespace-nowrap text-sm text-muted" title="Scanează doar listele în care catalogul are potriviri (marcate cu npm run lists:demo)">
+                  <input type="checkbox" checked={mini && !mainDemo} disabled={mainDemo} onChange={(e) => setMini(e.target.checked)} />
+                  mini demo
+                </label>
+                <label className="flex items-center gap-2 whitespace-nowrap text-sm text-muted" title="Încarcă scanarea completă pregătită cu npm run warm și o redă rapid cu păianjenul (câteva secunde, fără internet)">
+                  <input type="checkbox" checked={mainDemo} onChange={(e) => setMainDemo(e.target.checked)} />
+                  demo principal
+                </label>
+              </>
             )}
+            {canReset && (
+              <>
+                <button
+                  className="btn-ghost"
+                  onClick={() => window.confirm("Ștergi listele, potrivirile și cererile organizației? Catalogul rămâne.") && void reset()}
+                >
+                  Resetează
+                </button>
+                {demoTools && (
+                  <button className="btn-ghost" onClick={resetDemo} title="Încarcă starea pregătită cu npm run warm (potriviri și cereri gata)">Resetează la demo</button>
+                )}
+              </>
+            )}
+            </div>
+            <details className="relative sm:hidden">
+              <summary className="btn-ghost cursor-pointer list-none" aria-label="Mai multe acțiuni">Mai multe ⋯</summary>
+              <div className="card absolute right-0 top-full z-30 mt-2 flex w-[240px] flex-col items-start gap-3 p-3">
+            {demoTools && (
+              <>
+                <label className="flex items-center gap-2 whitespace-nowrap text-sm text-muted" title="Scanează doar listele în care catalogul are potriviri (marcate cu npm run lists:demo)">
+                  <input type="checkbox" checked={mini && !mainDemo} disabled={mainDemo} onChange={(e) => setMini(e.target.checked)} />
+                  mini demo
+                </label>
+                <label className="flex items-center gap-2 whitespace-nowrap text-sm text-muted" title="Încarcă scanarea completă pregătită cu npm run warm și o redă rapid cu păianjenul (câteva secunde, fără internet)">
+                  <input type="checkbox" checked={mainDemo} onChange={(e) => setMainDemo(e.target.checked)} />
+                  demo principal
+                </label>
+              </>
+            )}
+            {canReset && (
+              <>
+                <button
+                  className="btn-ghost"
+                  onClick={() => window.confirm("Ștergi listele, potrivirile și cererile organizației? Catalogul rămâne.") && void reset()}
+                >
+                  Resetează
+                </button>
+                {demoTools && (
+                  <button className="btn-ghost" onClick={resetDemo} title="Încarcă starea pregătită cu npm run warm (potriviri și cereri gata)">Resetează la demo</button>
+                )}
+              </>
+            )}
+              </div>
+            </details>
           </>
         )}
         {nudge && !scan?.running && !starting && (
@@ -243,7 +280,7 @@ export default function Panou() {
       </div>
 
       {artist && s && s.featAlerts > 0 && (
-        <div className="rounded-lg border-l-4 border-fg bg-panel px-3.5 py-2.5 text-sm">
+        <div className="rounded-lg border-[1.5px] border-warn/50 bg-warn/10 px-3.5 py-2.5 text-sm">
           <strong>Atenție:</strong> {artist} apare ca invitat (feat.) pe {s.featAlerts}{" "}
           {s.featAlerts === 1 ? "piesă găsită" : "piese găsite"}, iar partea de interpret nu e revendicată de nimeni.{" "}
           <Link to="/cereri" className="underline">Generează cererea CREDIDAM</Link>

@@ -100,7 +100,7 @@ export default function Confirmare() {
         title="Coada de confirmare"
         right={
           rows.length > 0 && (
-            <p className="m-0 text-sm text-muted">
+            <p className="m-0 hidden text-sm text-muted sm:block">
               <Key>Y</Key> confirm · <Key>N</Key> nu e piesa · <Key>Shift</Key>+ toate ale piesei · <Key>↑</Key>
               <Key>↓</Key> următoarea
             </p>
@@ -139,20 +139,25 @@ export default function Confirmare() {
             </div>
             <div className="border-line p-5 md:border-l-[1.5px]">
               <div className="text-[15px] font-semibold text-muted">Piesa din catalog</div>
-              <div className="mt-1 text-lg">
+              <div className="mt-1 flex items-start justify-between gap-3 text-lg">
                 <TrackCell m={m} />
-              </div>
-              <div className="my-2.5 rounded-lg border-l-4 border-fg bg-ink px-3.5 py-2.5 text-sm">
-                <div className="mb-1.5">
+                <span className="shrink-0">
                   <Score m={m} />
-                </div>
-                <ul className="m-0 list-disc space-y-0.5 pl-4">
-                  {m.reasons.map((r, j) => (
-                    <li key={j} className={r.startsWith("AI:") ? "text-ai" : ""}>{r}</li>
-                  ))}
-                </ul>
-                {m.layer === "llm" && <em className="mt-1 block text-[13px] text-muted">Explicație generată cu AI.</em>}
+                </span>
               </div>
+              {/* motivele direct în card: bifă pentru ce s-a potrivit, semn de întrebare pentru ce trebuie verificat */}
+              <ul className="m-0 mt-3 list-none space-y-1 p-0 text-sm">
+                {m.reasons.map((r, j) => {
+                  const check = /verific/i.test(r);
+                  return (
+                    <li key={j} className={`flex gap-2 ${r.startsWith("AI:") ? "text-ai" : ""}`}>
+                      <ReasonIcon check={check} />
+                      <span>{r}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+              {m.layer === "llm" && <em className="mt-2 block text-[13px] text-muted">Explicație generată cu AI.</em>}
             </div>
             <div className="flex flex-wrap items-center gap-2.5 border-t-[1.5px] border-line p-4 md:col-span-2">
               <button className="btn-primary" onClick={() => act(m.id, true)} title="Tasta Y">Confirmă potrivirea</button>
@@ -178,4 +183,19 @@ export default function Confirmare() {
 
 function Key({ children }: { children: React.ReactNode }) {
   return <kbd className="mx-0.5 rounded border border-line bg-panel px-1.5 py-0.5 font-mono text-xs text-fg">{children}</kbd>;
+}
+
+/** Bifă (s-a potrivit) sau semn de întrebare (de verificat), în fața fiecărui motiv. */
+function ReasonIcon({ check }: { check: boolean }) {
+  return check ? (
+    <svg className="mt-[3px] h-3.5 w-3.5 shrink-0 text-warn" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-label="de verificat" role="img">
+      <circle cx="8" cy="8" r="6.5" strokeWidth="1.6" />
+      <path d="M6.3 6.2a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.6-.7 1.1" />
+      <path d="M8 11.4h.01" />
+    </svg>
+  ) : (
+    <svg className="mt-[3px] h-3.5 w-3.5 shrink-0 text-accent" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M3 8.5l3.2 3L13 4.5" />
+    </svg>
+  );
 }

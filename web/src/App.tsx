@@ -94,15 +94,15 @@ function UserMenu() {
   return (
     <div ref={box} className="relative">
       <button
-        className={`flex min-h-10 cursor-pointer items-center gap-2 rounded-full border-[1.5px] px-3 py-1.5 text-[15px] font-semibold transition hover:border-fg ${open ? "border-fg" : "border-transparent bg-white/[0.08]"}`}
+        className={`flex min-h-10 cursor-pointer items-center gap-2 rounded-full border-[1.5px] px-1.5 py-1.5 sm:px-3 text-[15px] font-semibold transition hover:border-fg ${open ? "border-fg" : "border-transparent bg-white/[0.08]"}`}
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Contul: ${me!.user.name}, ${org.orgName}`}
       >
-        <span className="grid h-7 w-7 place-items-center rounded-full bg-pink text-[13px] text-[#fff]">{me!.user.name.slice(0, 1).toUpperCase()}</span>
-        <span className="max-w-[160px] truncate">{org.orgName}</span>
-        <span aria-hidden className={`transition ${open ? "rotate-180" : ""}`}>▾</span>
+        <span className="grid h-7 w-7 place-items-center rounded-full bg-pink-deep text-[13px] text-[#fff]">{me!.user.name.slice(0, 1).toUpperCase()}</span>
+        <span className="hidden max-w-[160px] truncate sm:inline">{org.orgName}</span>
+        <span aria-hidden className={`hidden transition sm:inline ${open ? "rotate-180" : ""}`}>▾</span>
       </button>
       {open && (
         <div role="menu" aria-label="Contul" className="theme-menu absolute right-0 top-full z-50 mt-2 w-[280px] rounded-xl border-[1.5px] border-line bg-ink p-1.5 shadow-[0_12px_32px_rgba(0,0,0,.25)]">
@@ -200,7 +200,8 @@ function Shell() {
               <NavLink to="/" className="flex items-center" aria-label="Saveity, Panou">
                 <img src="/saveity-logo.png" alt="Saveity" className="logo-glow block h-[26px] w-auto rounded-[10px] px-2.5 py-1.5 dark:bg-[#eef0f3]" />
               </NavLink>
-              <div className="flex flex-wrap items-center gap-2">
+              {/* pe telefon: logo, bec și cont pe primul rând; vederea (casa de discuri / artist) pe al doilea */}
+              <div className="order-3 flex w-full flex-wrap items-center gap-2 sm:order-none sm:w-auto sm:flex-1 sm:justify-end">
                 {lockedArtist ? (
                   <span className="rounded-full bg-white/[0.08] px-4 py-2 text-[15px] font-semibold">Artist: {lockedArtist}</span>
                 ) : (
@@ -225,23 +226,26 @@ function Shell() {
                     ))}
                   </select>
                 )}
+              </div>
+              <div className="order-2 flex items-center gap-2 sm:order-none">
                 <ThemeToggle />
                 <UserMenu />
               </div>
             </div>
-            <nav className="-mb-px flex gap-1 overflow-x-auto">
+            {/* pe telefon meniul se derulează cu degetul; marginea dreaptă se estompează ca să se vadă că mai sunt pagini */}
+            <nav className="no-scrollbar -mb-px flex gap-1 overflow-x-auto [mask-image:linear-gradient(90deg,#000_calc(100%-32px),transparent)] sm:[mask-image:none]">
               {NAV.map(([to, label]) => (
                 <NavLink
                   key={to}
                   to={to}
                   end={to === "/"}
                   className={({ isActive }) =>
-                    `whitespace-nowrap border-b-4 px-3.5 py-3 font-semibold ${isActive ? "border-neon text-fg" : "border-transparent text-muted hover:text-fg"}`
+                    `whitespace-nowrap border-b-4 px-2.5 py-3 font-semibold sm:px-3.5 ${isActive ? "border-neon text-fg" : "border-transparent text-muted hover:text-fg"}`
                   }
                 >
                   {label}
                   {to === "/confirmare" && pending > 0 && (
-                    <b className="ml-1 rounded-full bg-pink px-[7px] text-[13px] text-[#fff]">{pending}</b>
+                    <b className="ml-1 rounded-full bg-pink-deep px-[7px] text-[13px] text-[#fff]">{pending}</b>
                   )}
                 </NavLink>
               ))}

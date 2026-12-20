@@ -9,6 +9,8 @@ Termen livrabil: **13 dec, ora 10:00**. După **ora 03:00 nu mai adăugăm func�
    pe contul logat. Pentru demo fără internet: `AI_OFFLINE=1` (citește doar din `data/cache/ai/`).
 3. `npm run reset`, apoi `npm run dev`. Terminalul rămâne deschis.
 4. Deschide http://localhost:5173 și apasă „Scanează”.
+5. De pe telefon, în același Wi-Fi: `http://<IP-ul laptopului>:5173` (îl arată `npm run dev` la „Network:”). Parolă uitată, fără
+   emailuri reale: „Ai uitat parola?” scrie linkul în `data/outbox/` și în terminal; pe telefon pui IP-ul în loc de `localhost`.
 
 Teste: `npm test` (**112 din 113 trec**, 17 dec). Singurul care pică, „UPFR: coproducția”, ține de `data/profile.json` local:
 „Global Records” are `confirmare_bancara_noua: true`, așa că în dosar intră și `upfr-a-actualizare-date.html`. Nu e o eroare în cod;
@@ -64,6 +66,13 @@ github.com/nicolaedarius390-bit/saveity, ramura `main`: commit și push se fac d
   schimbă tema prin dizolvare: tema veche se încețoșează și dispare, cea nouă apare clară (View Transitions API; fără el, schimbare directă). Se strânge singur după ~2,5 s.
   Becul e aprins pe tema luminoasă. Cu „reduce mișcarea”: clic pe bec schimbă direct tema.
 - Crawlerul nu mai are butonul „Reia animația” la final.
+- **Audit Impeccable** (20 dec; pluginul `impeccable` din Claude Code, detectorul rulat pe toate paginile, în ambele teme și la lățime
+  de telefon). Reparat: antetul pe telefon (logo, bec, inițiala contului pe un rând; meniul de pagini se derulează fără bară,
+  cu marginea estompată; uneltele de demo și „Resetează” în „Mai multe ⋯” pe Panou), Potriviri ca listă de carduri sub 640 px
+  (`table.data-cards` în `index.css`), rândurile din Potriviri merg cu Tab și Enter/Space, contrast WCAG AA pe text
+  (`--pink-deep` #c8104f sub text alb; `--grn`, `--red`, `--color-warn` ajustate; placeholder mai lizibil; fără text de 10 px),
+  motivele din Confirmare direct în card cu bifă / semn de întrebare (fără card în card și bară pe stânga). Lăsate intenționat:
+  pata violet și strălucirile neon (alegerea designului), zona punctată de încărcare din Panou (detectorul o vede ca card în card).
 - **Scris „spooky”** (PLAN F13.I): titlurile h1–h3 în Audiowide (Google Fonts, are diacritice), cu strălucire neon; restul în Figtree.
   Fontul se schimbă din `--font-display` în `web/src/index.css`. Logoul strălucește verde (`.logo-glow`, mai tare la hover).
 - **„Surse scanate” pe Panou** (F13.K, `components/SilkSources.tsx`): fir de mătase cu un păianjen mic, câte un cocon pentru fiecare
@@ -135,5 +144,4 @@ Hackathonul s-a terminat; Saveity devine o aplicație web folosită de mai multe
 
 - Commit direct pe `main`, mesaje în română. `PLAN.md`, `README.md`, `CLAUDE.md` și acest fișier se scriu în română.
 - Înainte de push: `git pull --rebase` (cu modificări locale: `git stash`, pull, `git stash pop`).
-- Folderul local nu e un repo git (copie descărcată): modificările din 14–15 dec trebuie puse peste un clone înainte de commit.
 - La Claude nu ajung liste întregi și nici date personale; PDF-urile cu text se citesc din coordonate, fără AI.
