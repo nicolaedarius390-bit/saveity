@@ -12,7 +12,8 @@
     "catalog:import": "tsx src/catalog-cli.ts",
     "lists:demo": "tsx src/demo-lists.ts",
     "worker": "tsx --env-file-if-exists=../.env src/worker.ts",
-    "dev:worker": "tsx watch --env-file-if-exists=../.env src/worker.ts"
+    "dev:worker": "tsx watch --env-file-if-exists=../.env src/worker.ts",
+    "mail:test": "tsx --env-file-if-exists=../.env src/mail-test.ts"
   },
   "dependencies": {
     "@hono/node-server": "^1.13.0",
@@ -20,6 +21,7 @@
     "cheerio": "^1.0.0",
     "exceljs": "^4.4.0",
     "hono": "^4.6.0",
+    "nodemailer": "^10.6.8",
     "papaparse": "^5.4.1",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
@@ -27,6 +29,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
+    "@types/nodemailer": "^8.0.2",
     "@types/papaparse": "^5.3.15",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0"

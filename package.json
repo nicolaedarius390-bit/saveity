@@ -13,7 +13,8 @@
     "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
     "catalog:import": "npm run catalog:import -w server --",
     "lists:demo": "npm run lists:demo -w server",
-    "worker": "npm run worker -w server"
+    "worker": "npm run worker -w server",
+    "mail:test": "npm run mail:test -w server --"
   },
   "devDependencies": {
     "concurrently": "^9.1.0"

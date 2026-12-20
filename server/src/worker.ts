@@ -21,7 +21,7 @@ const WORKER_ID = `${os.hostname()}:${process.pid}`;
 const POLL_MS = Number(process.env.WORKER_POLL_MS ?? 1500);
 const PROGRESS_MS = 1000;
 const CRAWL_DAILY = process.env.CRAWL_DAILY !== "0";
-const CRAWL_HOUR = Number(process.env.CRAWL_HOUR ?? 4);
+const CRAWL_HOUR = Number(process.env.CRAWL_HOUR || 4);
 
 const copy = (s: ScanStatus): ScanStatus => JSON.parse(JSON.stringify(s));
 /** Data locală AAAA-LL-ZZ (cheia crawl-ului zilnic). */

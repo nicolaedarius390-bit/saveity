@@ -178,7 +178,7 @@ function migrate(d: DatabaseSync) {
 /** Conexiunea (deschisă la primul apel). */
 export function db(): DatabaseSync {
   if (conn) return conn;
-  const file = process.env.DB_FILE ?? DEFAULT_FILE;
+  const file = process.env.DB_FILE || DEFAULT_FILE; // gol în .env = fișierul implicit
   if (file !== ":memory:") fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
   conn = new DatabaseSync(file);
   conn.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");

@@ -99,12 +99,13 @@ bandă de avertizare); înainte de lansare le verifică un avocat. Lista complet
 Hackathonul s-a terminat; Saveity devine o aplicație web folosită de mai multe organizații. De aceea lucrăm la funcționalitate
 și design. Ce e încă „de demo” și trebuie înlocuit:
 
-1. **Emailuri reale** (următorul pas). Acum `deliver` din `server/src/auth/mailer.ts` doar scrie în `data/outbox/` și în consolă:
-   resetarea parolei, confirmarea și invitațiile nu ajung la nimeni. Planul: trimitere prin SMTP cu `nodemailer`, configurată
-   din `.env` (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`); fără ele rămâne outbox-ul de acum.
-   În prima fază: un cont Gmail făcut pentru aplicație, cu parolă de aplicație (cere verificarea în doi pași; ~500 de emailuri pe zi).
-   Apoi: domeniul `saveity.ro` (pe 20 dec nu apărea înregistrat; `saveity.com` e luat, parcat) și un serviciu ca Resend,
-   cu SPF/DKIM/DMARC. Tot atunci: emailuri HTML cu buton, limită de cereri la „am uitat parola”, reîncercare la eșec.
+1. **Emailuri reale** (făcut în cod, 20 dec). `server/src/auth/mailer.ts` trimite prin SMTP cu `nodemailer` când în `.env` sunt
+   `SMTP_HOST` și `SMTP_USER` (plus `SMTP_PORT`, `SMTP_PASS`, `MAIL_FROM`); altfel rămâne outbox-ul (`data/outbox/` și consola).
+   Trimiterea e în fundal (ruta răspunde imediat), cu 2 reîncercări la erori temporare; erorile apar în consola serverului.
+   Emailurile au variantă HTML (buton) și text. Test: `npm run mail:test -- adresa@exemplu.ro`.
+   Prima fază: contul Gmail al aplicației, cu parolă de aplicație (cere verificarea în doi pași; ~500 de emailuri pe zi).
+   Apoi: domeniul `saveity.ro` (pe 20 dec nu apărea înregistrat; `saveity.com` e luat) și un serviciu ca Resend, cu SPF/DKIM/DMARC:
+   se schimbă doar `.env`. Linkurile din emailuri folosesc `APP_URL` (pentru telefon: IP-ul laptopului).
 2. **Găzduire**: VPS sau serviciu cu disc permanent pentru `data/` (SQLite, liste, încărcări), backup zilnic, Chromium pentru PDF,
    2–4 GB RAM (listele au peste un milion de rânduri), web-ul compilat servit de server, HTTPS (Let's Encrypt), `APP_URL` pe domeniu.
 3. **AI prin cheie de API**: `claude -p` merge pe abonamentul personal al contului logat; pentru un serviciu cu mai mulți

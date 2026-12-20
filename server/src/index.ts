@@ -481,7 +481,7 @@ app.post("/reset", (c) => {
 
 // Pornit direct (npm run dev / start), nu importat din teste.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const port = Number(process.env.PORT ?? 3001);
+  const port = Number(process.env.PORT || 3001);
   serve({ fetch: app.fetch, port });
   purgeExpired();
   setInterval(purgeExpired, 3600_000).unref();
