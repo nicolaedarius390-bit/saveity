@@ -2,6 +2,14 @@
 
 Termen livrabil: **13 dec, ora 10:00**. După **ora 03:00 nu mai adăugăm funcții**. Planul complet e în `PLAN.md`.
 
+## Unde am rămas (20 dec)
+
+- **Emailurile prin Gmail**: codul e gata; `.env` local are `SMTP_HOST=smtp.gmail.com` și `SMTP_USER=saveity.app@gmail.com`.
+  Lipsește `SMTP_PASS` (parola de aplicație Gmail: verificarea în doi pași, apoi myaccount.google.com/apppasswords).
+  După ce o pui: `npm run mail:test` (fără adresă trimite către contul aplicației), apoi repornește `npm run dev`.
+- Poza de profil a contului Gmail: `saveity-avatar.jpg` pe Desktop („S” roz → verde pe fundal închis).
+- Partea juridică: textele sunt de lucru, de completat la înființarea firmei (vezi „Juridic” și `docs/JURIDIC.md`).
+
 ## Pornire
 
 1. `git pull`, apoi `npm install`.
