@@ -12,7 +12,7 @@ Termen livrabil: **13 dec, ora 10:00**. După **ora 03:00 nu mai adăugăm func�
 5. De pe telefon, în același Wi-Fi: `http://<IP-ul laptopului>:5173` (îl arată `npm run dev` la „Network:”). Parolă uitată, fără
    emailuri reale: „Ai uitat parola?” scrie linkul în `data/outbox/` și în terminal; pe telefon pui IP-ul în loc de `localhost`.
 
-Teste: `npm test` (**112 din 113 trec**, 17 dec). Singurul care pică, „UPFR: coproducția”, ține de `data/profile.json` local:
+Teste: `npm test` (**113 din 114 trec**, 20 dec). Singurul care pică, „UPFR: coproducția”, ține de `data/profile.json` local:
 „Global Records” are `confirmare_bancara_noua: true`, așa că în dosar intră și `upfr-a-actualizare-date.html`. Nu e o eroare în cod;
 ori scoți bifa din profil, ori ajustezi testul. Tipuri: `npm run typecheck`. Alte comenzi: `npm run warm` (pregătește starea de demo),
 `npm run lists:demo`, `npm run catalog:import`.
@@ -77,6 +77,22 @@ github.com/nicolaedarius390-bit/saveity, ramura `main`: commit și push se fac d
   Fontul se schimbă din `--font-display` în `web/src/index.css`. Logoul strălucește verde (`.logo-glow`, mai tare la hover).
 - **„Surse scanate” pe Panou** (F13.K, `components/SilkSources.tsx`): fir de mătase cu un păianjen mic, câte un cocon pentru fiecare
   organism, bara de sumă e un fir verde cu o picătură de rouă. A înlocuit linia de metrou (`MetroStop`).
+
+## Juridic (20 dec)
+
+Pe site (publice, merg și fără cont; textele în `web/src/pages/Legal.tsx`): `/confidentialitate`, `/termeni`, `/cookie-uri`,
+`/rambursare`, `/accesibilitate`, `/informatii-legale`; linkurile sunt în subsol (`LegalFooter`) și sub formularele de logare.
+**Sunt texte de lucru**: datele firmei sunt „[DE COMPLETAT]” în `web/src/legal/company.ts` (cât `ready: false`, paginile arată o
+bandă de avertizare); înainte de lansare le verifică un avocat. Lista completă (legi, riscuri, ce mai e de făcut) e în `docs/JURIDIC.md`.
+
+- Bannerul de cookie-uri (`CookieBanner.tsx`, logica în `web/src/legal/consent.ts`): „Accept statisticile” / „Refuz”, alegerea ține
+  6 luni (`saveity-consent` în localStorage), „Setări cookie-uri” îl redeschide. Google Analytics pornește doar după acord și doar
+  cu `VITE_GA_ID` în `.env` (vite citește acum `.env` din rădăcină, `envDir: ".."`); la retragere se șterg cookie-urile `_ga`.
+  Vizualizările se trimit doar cu calea paginii, fără parametri (linkurile de resetare au tokenuri în URL).
+- Fonturile sunt găzduite de noi (`web/public/fonts`, `web/src/fonts.css`, licențe OFL lângă ele): nicio cerere la Google Fonts.
+- Date doar cât e nevoie: `purgeExpired` șterge IP-ul din `audit_log` după 90 de zile și jurnalul după 2 ani (test în `auth.test.ts`).
+- Titlul Panoului spune „poate avea bani” doar dacă scanarea a găsit potriviri; suma e „orientativă”.
+- Dacă schimbi ce date colectăm, cookie-urile sau furnizorii, actualizează și paginile legale și `LEGAL_UPDATED`.
 
 ## Direcția de acum (20 dec): aplicație reală, nu demo
 

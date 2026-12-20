@@ -1,15 +1,24 @@
-import type { InputHTMLAttributes, ReactNode } from "react";
+import { useId, type InputHTMLAttributes, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { LEGAL_LINKS } from "./LegalFooter";
+import { openConsent } from "../legal/consent";
 
 export function Field({ label, hint, ...input }: { label: string; hint?: ReactNode } & InputHTMLAttributes<HTMLInputElement>) {
+  // indicația (de ex. „Cel puțin 10 caractere”) e legată de câmp, ca s-o citească și cititorul de ecran
+  const hintId = useId();
   return (
     <label className="block">
       <span className="mb-1 block text-sm font-semibold">{label}</span>
       <input
         className="min-h-11 w-full rounded-[10px] border-[1.5px] border-line bg-ink px-3 py-2 text-[15px] disabled:opacity-60"
+        aria-describedby={hint ? hintId : undefined}
         {...input}
       />
-      {hint && <span className="mt-1 block text-[13px] text-muted">{hint}</span>}
+      {hint && (
+        <span id={hintId} className="mt-1 block text-[13px] text-muted">
+          {hint}
+        </span>
+      )}
     </label>
   );
 }
@@ -38,6 +47,16 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
           <div className="mt-5">{children}</div>
         </div>
         {footer && <div className="mt-4 text-center text-sm text-muted">{footer}</div>}
+        <nav aria-label="Informații legale" className="mt-6 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[13px] text-muted">
+          {LEGAL_LINKS.map(([to, label]) => (
+            <Link key={to} to={to} className="hover:text-fg hover:underline">
+              {label}
+            </Link>
+          ))}
+          <button type="button" className="hover:text-fg hover:underline" onClick={openConsent}>
+            Setări cookie-uri
+          </button>
+        </nav>
       </div>
     </div>
   );

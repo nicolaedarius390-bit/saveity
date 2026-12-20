@@ -231,7 +231,14 @@ export default function Panou() {
       <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div>
           <h1 className="m-0 text-[clamp(30px,5vw,48px)] font-extrabold leading-[1.05]">
-            {artist ? `${artist} are bani nerevendicați ca autor și interpret` : "Labelul are bani nerevendicați în listele din România"}
+            {/* titlul afirmă că sunt bani doar dacă scanarea a găsit potriviri; altfel invită la scanare */}
+            {s && s.matches > 0
+              ? artist
+                ? `${artist} poate avea bani nerevendicați ca autor și interpret`
+                : "Labelul poate avea bani nerevendicați în listele din România"
+              : artist
+                ? `Caută banii nerevendicați ai lui ${artist}`
+                : "Caută banii nerevendicați ai labelului în listele din România"}
           </h1>
           <p className="mt-1.5 text-muted">
             {artist
@@ -242,7 +249,7 @@ export default function Panou() {
           <div className="mb-1.5 mt-4 text-[clamp(40px,8vw,80px)] font-extrabold leading-none underline decoration-neon decoration-[8px] underline-offset-[10px]">
             {s ? fmtMoney(s.foundLow, s.foundHigh, s.currency) : "—"}
           </div>
-          <div className="text-muted">suma totală estimată găsită</div>
+          <div className="text-muted">suma totală estimată găsită (orientativă: suma finală o stabilește organismul)</div>
           {s && s.alreadyClaimed > 0 && (
             <p className="mt-2 text-sm text-muted">
               {s.alreadyClaimed} {s.alreadyClaimed === 1 ? "potrivire e" : "potriviri sunt"} în cereri depuse deja (pagina Cereri) și nu intră în sumă.

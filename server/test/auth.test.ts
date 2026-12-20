@@ -262,3 +262,20 @@ test("CSRF: o cerere din alt site e refuzată", async () => {
   const ok = await b.call("POST", "/reset", undefined, { origin: "http://localhost:5173", host: "localhost:5173" });
   assert.equal(ok.status, 200);
 });
+
+test("datele doar cât e nevoie: IP-ul din jurnal dispare după 90 de zile, jurnalul după 2 ani", async () => {
+  const { run, all } = await import("../src/db.js");
+  const { purgeExpired } = await import("../src/auth/service.js");
+  const day = 86_400_000;
+  const at = new Date("2027-06-01T00:00:00Z");
+  const ago = (d: number) => new Date(at.getTime() - d * day).toISOString();
+  run("INSERT INTO audit_log (action, ip, at) VALUES ('test.nou', '10.0.0.1', ?)", ago(10));
+  run("INSERT INTO audit_log (action, ip, at) VALUES ('test.vechi', '10.0.0.2', ?)", ago(120));
+  run("INSERT INTO audit_log (action, ip, at) VALUES ('test.foarte-vechi', '10.0.0.3', ?)", ago(800));
+  purgeExpired(at);
+  const rows = all<{ action: string; ip: string | null }>("SELECT action, ip FROM audit_log WHERE action LIKE 'test.%' ORDER BY action").map((r) => ({ ...r }));
+  assert.deepEqual(rows, [
+    { action: "test.nou", ip: "10.0.0.1" },
+    { action: "test.vechi", ip: null },
+  ]);
+});

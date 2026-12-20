@@ -709,10 +709,18 @@ export function orgAudit(actor: AuthContext): AuditEntry[] {
   ).map((a) => ({ at: a.at, action: a.action, user: a.name ?? undefined, detail: a.detail ?? undefined }));
 }
 
-/** Curățenie periodică: sesiuni și linkuri expirate. */
-export function purgeExpired() {
-  const t = now();
+/** Câte zile păstrăm IP-ul din jurnalul de activitate (securitate); după aceea rămâne doar acțiunea. */
+export const AUDIT_IP_DAYS = 90;
+/** Câte zile păstrăm jurnalul de activitate al organizației. */
+export const AUDIT_KEEP_DAYS = 730;
+
+/** Curățenie periodică: sesiuni și linkuri expirate; IP-urile și jurnalul vechi (păstrăm datele doar cât e nevoie). */
+export function purgeExpired(at = new Date()) {
+  const t = at.toISOString();
+  const daysAgo = (d: number) => new Date(at.getTime() - d * 86_400_000).toISOString();
   run("DELETE FROM sessions WHERE expires_at < ?", t);
   run("DELETE FROM tokens WHERE expires_at < ? OR used_at IS NOT NULL", t);
   run("DELETE FROM invites WHERE accepted_at IS NULL AND expires_at < ?", t);
+  run("UPDATE audit_log SET ip = NULL WHERE ip IS NOT NULL AND at < ?", daysAgo(AUDIT_IP_DAYS));
+  run("DELETE FROM audit_log WHERE at < ?", daysAgo(AUDIT_KEEP_DAYS));
 }

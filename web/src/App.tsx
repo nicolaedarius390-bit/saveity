@@ -5,6 +5,10 @@ import { useAuth } from "./auth";
 import ThemeToggle from "./components/ThemeToggle";
 import Background from "./components/Background";
 import ContentWebs from "./components/ContentWebs";
+import CookieBanner from "./components/CookieBanner";
+import LegalFooter from "./components/LegalFooter";
+import { applyConsent, trackPage } from "./legal/consent";
+import { Accesibilitate, Confidentialitate, CookieUri, InformatiiLegale, Rambursare, Termeni } from "./pages/Legal";
 import { AcceptInvite, ForgotPassword, Login, NoOrg, ResetPassword, Signup, VerifyEmail } from "./pages/Autentificare";
 import Cereri from "./pages/Cereri";
 import Cont from "./pages/Cont";
@@ -35,10 +39,21 @@ const NAV = [
 ] as const;
 
 export default function App() {
+  const { pathname } = useLocation();
+  // statisticile: pornesc doar cu acord (legal/consent.ts); câte o vizualizare la fiecare pagină, doar calea, fără parametri
+  useEffect(() => applyConsent(), []);
+  useEffect(() => trackPage(pathname), [pathname]);
   return (
     <>
       <Background />
       <Routes>
+        {/* paginile legale: publice */}
+        <Route path="/termeni" element={<Termeni />} />
+        <Route path="/confidentialitate" element={<Confidentialitate />} />
+        <Route path="/cookie-uri" element={<CookieUri />} />
+        <Route path="/rambursare" element={<Rambursare />} />
+        <Route path="/accesibilitate" element={<Accesibilitate />} />
+        <Route path="/informatii-legale" element={<InformatiiLegale />} />
         {/* fără cont: logare, înregistrare și linkurile din emailuri */}
         <Route path="/autentificare" element={<Login />} />
         <Route path="/inregistrare" element={<Signup />} />
@@ -50,6 +65,7 @@ export default function App() {
       </Routes>
       {/* pânzele mici din colțurile cardurilor și dintre cuvinte, peste conținut */}
       <ContentWebs />
+      <CookieBanner />
     </>
   );
 }
@@ -193,6 +209,9 @@ function Shell() {
   return (
     <Ctx.Provider value={{ artist, setArtist, version, bump: () => setVersion((v) => v + 1) }}>
       <div className="relative z-[1] flex min-h-full flex-col">
+        <a href="#continut" className="sr-only z-[70] rounded-lg bg-fg px-4 py-2 font-semibold text-ink focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
+          Sari la conținut
+        </a>
         <VerifyBanner />
         <header className="bg-[radial-gradient(60%_140%_at_0%_0%,rgba(255,20,104,.07),transparent_70%),radial-gradient(60%_140%_at_100%_0%,rgba(18,240,140,.08),transparent_70%),linear-gradient(180deg,light-dark(rgba(236,238,241,.85),rgba(27,31,39,.85)),transparent)]">
           <div className="mx-auto max-w-[1240px] px-5">
@@ -253,7 +272,7 @@ function Shell() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1240px] flex-1 px-5 pb-16 pt-6">
+        <main id="continut" tabIndex={-1} className="mx-auto w-full max-w-[1240px] flex-1 px-5 pb-16 pt-6 outline-none">
           <Routes>
             <Route path="/" element={<Panou />} />
             <Route path="/potriviri" element={<Potriviri />} />
@@ -266,12 +285,7 @@ function Shell() {
           </Routes>
         </main>
 
-        <footer className="border-t border-line py-5 text-sm text-muted">
-          <div className="mx-auto max-w-[1240px] px-5">
-            Saveity citește listele publice de fonograme neidentificate (UCMR-ADA, UPFR, CREDIDAM) și catalogul labelului.
-            Datele fictive sunt marcate SIMULAT. Revendicarea se depune din contul titularului; aplicația nu colectează bani.
-          </div>
-        </footer>
+        <LegalFooter note="Saveity citește listele publice de fonograme neidentificate (UCMR-ADA, UPFR, CREDIDAM) și catalogul labelului. Datele fictive sunt marcate SIMULAT. Sumele sunt estimări. Revendicarea se depune din contul titularului; aplicația nu colectează bani." />
       </div>
     </Ctx.Provider>
   );

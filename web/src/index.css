@@ -547,3 +547,69 @@ a:hover > .logo-glow {
 .bulb-on {
   filter: drop-shadow(0 0 4px rgba(245, 179, 1, 0.7));
 }
+
+/* Paginile legale: text lung, ușor de citit (rând de ~70 de caractere, spațiu între secțiuni, tabele care se derulează pe telefon). */
+.legal {
+  line-height: 1.65;
+}
+.legal p {
+  margin: 0.8em 0;
+}
+.legal > p,
+.legal > ul,
+.legal > dl {
+  max-width: 58ch;
+}
+.legal p,
+.legal li {
+  text-wrap: pretty;
+}
+.legal h2 {
+  margin: 2em 0 0.5em;
+  font-size: 1.25rem;
+}
+.legal ul {
+  padding-left: 1.2em;
+}
+.legal li + li {
+  margin-top: 0.35em;
+}
+.legal a,
+.legal button.underline {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.legal table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 14px;
+  margin: 0.75em 0;
+}
+.legal th,
+.legal td {
+  border-bottom: 1px solid var(--line-c);
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+  min-width: 140px;
+}
+.legal th {
+  font-weight: 600;
+  color: var(--mut);
+}
+.legal dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 18px;
+}
+.legal dt {
+  color: var(--mut);
+}
+.legal dd {
+  margin: 0;
+}
+.legal code {
+  font-size: 0.9em;
+}

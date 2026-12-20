@@ -109,7 +109,16 @@ export function Signup() {
         <label className="flex items-start gap-2 text-sm text-muted">
           <input type="checkbox" className="mt-1" checked={terms} onChange={(e) => setTerms(e.target.checked)} required />
           <span>
-            Am citit că Saveity doar găsește piesele și pregătește cererile: nu le depune în numele meu și nu încasează bani.
+            Accept{" "}
+            <Link to="/termeni" target="_blank" className="underline">
+              Termenii și condițiile
+            </Link>
+            . Am citit că Saveity doar găsește piesele și pregătește cererile: nu le depune în numele meu, nu încasează bani, iar
+            sumele sunt estimări. Datele mele sunt prelucrate conform{" "}
+            <Link to="/confidentialitate" target="_blank" className="underline">
+              Politicii de confidențialitate
+            </Link>
+            .
           </span>
         </label>
         <button className="btn-primary w-full" disabled={busy || !terms}>
