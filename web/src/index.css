@@ -35,7 +35,7 @@
 }
 
 @theme {
-  --font-display: "Audiowide", "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Audiowide", "Saveity Accente", "Figtree", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --color-ink: var(--bg);
   --color-panel: var(--card-c);
@@ -64,7 +64,7 @@ html {
 }
 
 /*
- * Titlurile în Audiowide (modern, lat, are ă, î, ș, ț), cu o strălucire neon verde-roz ca logoul;
+ * Titlurile în Audiowide (modern, lat; ș și ț vin din „Saveity Accente”, construit din el, vezi fonts.css), cu o strălucire neon verde-roz ca logoul;
  * restul textului rămâne în Figtree, ca să se citească ușor, cu o strălucire verde abia vizibilă pe tema întunecată.
  */
 h1,

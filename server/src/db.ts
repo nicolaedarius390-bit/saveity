@@ -181,9 +181,37 @@ export function db(): DatabaseSync {
   const file = process.env.DB_FILE || DEFAULT_FILE; // gol în .env = fișierul implicit
   if (file !== ":memory:") fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
   conn = new DatabaseSync(file);
-  conn.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
+  // journal_size_limit: după fiecare checkpoint jurnalul WAL se taie la 64 MB, nu rămâne la cât a crescut odată
+  conn.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000; PRAGMA journal_size_limit = 67108864;");
   migrate(conn);
+  if (file !== ":memory:") enableIncrementalVacuum(conn);
   return conn;
+}
+
+/**
+ * Spațiul eliberat (de ex. rândurile listelor după „Resetează”) rămâne în fișier dacă nu-l dăm înapoi.
+ * Cu auto_vacuum = INCREMENTAL, `compactDb` îl dă înapoi discului din oră în oră. Trecerea unei baze vechi pe acest mod
+ * cere un VACUUM, o singură dată; el copiază doar datele vii (repede), iar dacă baza e ocupată se reîncearcă la pornirea următoare.
+ */
+function enableIncrementalVacuum(d: DatabaseSync) {
+  const { auto_vacuum } = d.prepare("PRAGMA auto_vacuum").get() as { auto_vacuum: number };
+  if (auto_vacuum === 2) return;
+  try {
+    d.exec("PRAGMA auto_vacuum = INCREMENTAL; VACUUM;");
+    d.exec("PRAGMA wal_checkpoint(TRUNCATE)");
+  } catch (e) {
+    console.warn(`[db] compactarea bazei a fost amânată: ${(e as Error).message}`);
+  }
+}
+
+/** Dă înapoi discului paginile libere și taie jurnalul WAL. Rulează din oră în oră, din server. */
+export function compactDb() {
+  if (!conn) return;
+  try {
+    conn.exec("PRAGMA incremental_vacuum; PRAGMA wal_checkpoint(TRUNCATE);");
+  } catch {
+    // ocupată (o scanare scrie): data viitoare
+  }
 }
 
 /** Rulează `fn` într-o tranzacție: totul sau nimic. */

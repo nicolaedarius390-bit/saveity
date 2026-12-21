@@ -547,7 +547,7 @@ export function InformatiiLegale() {
         <li>Sigla și designul Saveity ne aparțin.</li>
         <li>
           Fonturile Figtree și Audiowide sunt folosite sub licența SIL Open Font License 1.1 (
-          <a href="/fonts/OFL-Figtree.txt">Figtree</a>, <a href="/fonts/OFL-Audiowide.txt">Audiowide</a>).
+          <a href="/fonts/OFL-Figtree.txt">Figtree</a>, <a href="/fonts/OFL-Audiowide.txt">Audiowide</a>). Literele ș și ț din titluri vin dintr-o versiune modificată a Audiowide, „Saveity Accente”, sub aceeași licență.
         </li>
         <li>Site-ul nu folosește fotografii sau imagini de stoc.</li>
         <li>

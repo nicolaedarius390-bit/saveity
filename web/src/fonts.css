@@ -35,3 +35,15 @@
   src: url(/fonts/figtree-latin.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+
+/* „Saveity Accente”: doar ș ț Ș Ț (virgulă dedesubt), pe care Audiowide nu le are. Construit din literele s, S, t, T și
+   virgula de sub literă (U+0326) ale Audiowide, sub licența OFL (versiune modificată, deci alt nume; vezi OFL-Audiowide.txt).
+   Stă în --font-display imediat după Audiowide, așa că browserul îl ia doar pentru aceste patru litere. */
+@font-face {
+  font-family: "Saveity Accente";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/saveity-accente.woff2) format("woff2");
+  unicode-range: U+0218-021B;
+}

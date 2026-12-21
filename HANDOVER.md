@@ -1,10 +1,24 @@
-# Royalty Radar / Saveity: predare (actualizat 20 dec 2026)
+# Royalty Radar / Saveity: predare (actualizat 22 dec 2026)
 
 Termen livrabil: **13 dec, ora 10:00**. După **ora 03:00 nu mai adăugăm funcții**. Planul complet e în `PLAN.md`.
 
-## Unde am rămas (20 dec)
+## Unde am rămas (22 dec)
 
-- **Emailurile prin Gmail**: codul e gata; `.env` local are `SMTP_HOST=smtp.gmail.com` și `SMTP_USER=saveity.app@gmail.com`.
+- **Baza de date nu mai crește la nesfârșit**: `db.ts` limitează jurnalul WAL (`journal_size_limit` 64 MB), trece fișierul pe
+  `auto_vacuum=INCREMENTAL` (un VACUUM o singură dată, la prima pornire) și `compactDb()` rulează din oră în oră (din `index.ts`,
+  împreună cu `purgeExpired`). Local, `app.db` a scăzut de la 1,6 GB la 0,6 MB, cu datele intacte.
+- **Diacriticele în titluri**: Audiowide nu are ș/ț. Literele astea vin din `web/public/fonts/saveity-accente.woff2`
+  („Saveity Accente”, derivat din Audiowide, redenumit din cauza Reserved Font Name din OFL; `unicode-range: U+0218-021B`),
+  pus în `--font-display` imediat după Audiowide. Mențiunea e în pagina legală.
+- **Lănțișorul de temă**: mai puțin elastic (arcuri amortizate, recul și leagăn mici), mânerul atârnă mai sus (nu mai cade peste
+  „Resetează”), zona de apucat e 48×52 px, stă deschis 4,5 s; butonul cu becul are 48 px.
+- **Video promo** (pentru artiști și labeluri, fără nume de firme): pe Desktop, `Saveity-promo-sunet.mp4` (62 s, cu muzică și
+  efecte generate din cod), `Saveity-promo.mp4` (fără sunet) și `Saveity-promo-coloana-sonora.wav`. E filmat din aplicație, pe o
+  copie de test cu date demo și nume de artiști inventate. Scripturile (înregistrare prin Chrome/CDP, păianjenul, sinteza audio)
+  stau în folderul temporar al sesiunii Claude, nu în depozit.
+- **De reparat în aplicație**: la o scanare foarte rapidă, animația cu țesutul siglei din crawler se poate opri la jumătate
+  (redarea pornește înainte să se termine intro-ul; vezi `introDone` / `onIntroDone` în `Crawler.tsx`).
+- **Emailurile prin Gmail** (20 dec): codul e gata; `.env` local are `SMTP_HOST=smtp.gmail.com` și `SMTP_USER=saveity.app@gmail.com`.
   Lipsește `SMTP_PASS` (parola de aplicație Gmail: verificarea în doi pași, apoi myaccount.google.com/apppasswords).
   După ce o pui: `npm run mail:test` (fără adresă trimite către contul aplicației), apoi repornește `npm run dev`.
 - Poza de profil a contului Gmail: `saveity-avatar.jpg` pe Desktop („S” roz → verde pe fundal închis).

@@ -10,10 +10,10 @@ function current(): Theme {
 }
 
 /** lungimea lănțișorului în repaus (px), cât trebuie tras ca să comute, cât se poate întinde, după cât timp se strânge (ms) */
-const REST = 64;
+const REST = 44;
 const PULL = 20;
 const STRETCH = 46;
-const HIDE_AFTER = 2600;
+const HIDE_AFTER = 4500;
 /** distanța dintre bile (px) */
 const BEAD = 6.5;
 
@@ -68,8 +68,8 @@ export default function ThemeToggle() {
   function pulled() {
     toggle();
     const s = sim.current;
-    s.vLen -= 380; // reculul
-    s.vAng += (Math.random() < 0.5 ? -1 : 1) * 2.2;
+    s.vLen -= 160; // un recul mic: mânerul rămâne aproape de locul unde l-ai lăsat
+    s.vAng += (Math.random() < 0.5 ? -1 : 1) * 0.5;
     s.idle = performance.now();
   }
 
@@ -79,7 +79,7 @@ export default function ThemeToggle() {
     const s = sim.current;
     s.len = still ? REST : 0;
     s.vLen = 0;
-    s.ang = still ? 0 : 0.35;
+    s.ang = still ? 0 : 0.08;
     s.vAng = 0;
     s.target = REST;
     s.idle = performance.now();
@@ -108,10 +108,10 @@ export default function ThemeToggle() {
       const dt = Math.min(0.033, (now - last) / 1000);
       last = now;
       if (!s.drag) {
-        // arcuri: lungimea spre țintă, unghiul spre vertical
-        s.vLen += ((s.target - s.len) * 220 - s.vLen * 13) * dt;
+        // arcuri bine amortizate (aproape fără oscilații): mânerul se oprește repede, ca să poată fi nimerit
+        s.vLen += ((s.target - s.len) * 220 - s.vLen * 27) * dt;
         s.len += s.vLen * dt;
-        s.vAng += (-s.ang * 38 - s.vAng * 2.6) * dt;
+        s.vAng += (-s.ang * 38 - s.vAng * 10) * dt;
         s.ang += s.vAng * dt;
         if (s.target === REST && now - s.idle > HIDE_AFTER) s.target = 0;
         if (s.target === 0 && s.len < 2) {
@@ -183,7 +183,7 @@ export default function ThemeToggle() {
   return (
     <div ref={box} className="relative">
       <button
-        className={`grid h-10 w-10 cursor-pointer place-items-center rounded-full border-[1.5px] border-line transition hover:border-fg ${open ? "border-fg" : ""} ${on ? "text-[#f5b301]" : "text-fg"}`}
+        className={`grid h-12 w-12 cursor-pointer place-items-center rounded-full border-[1.5px] border-line transition hover:border-fg ${open ? "border-fg" : ""} ${on ? "text-[#f5b301]" : "text-fg"}`}
         onClick={() => {
           if (still) return toggle();
           if (open) sim.current.target = 0;
@@ -194,19 +194,19 @@ export default function ThemeToggle() {
         title="Tema"
       >
         {/* becul: pe tema luminoasă e aprins (plin, cu raze) */}
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={on ? "bulb-on" : ""}>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={on ? "bulb-on" : ""}>
           <path d="M9 18h6M10 21h4" />
           <path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2V16h5v-.1c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3Z" fill={on ? "currentColor" : "none"} fillOpacity={on ? 0.35 : 0} />
         </svg>
       </button>
       {open && (
         // lănțișorul atârnă din bec: doar mânerul primește clicuri
-        <div className="pointer-events-none absolute left-1/2 top-[34px] z-50 h-0 w-[60px] -translate-x-1/2 text-muted">
+        <div className="pointer-events-none absolute left-1/2 top-[42px] z-50 h-0 w-[60px] -translate-x-1/2 text-muted">
           <svg ref={chain} width="60" height="140" className="absolute left-0 top-0 overflow-visible" aria-hidden />
           <button
             ref={handle}
-            className="pointer-events-auto absolute left-[14px] top-0 flex h-[36px] w-[32px] cursor-grab touch-none items-start justify-center active:cursor-grabbing"
-            style={{ transformOrigin: "16px 0" }}
+            className="pointer-events-auto absolute left-[6px] top-0 flex h-[52px] w-[48px] cursor-grab touch-none items-start justify-center active:cursor-grabbing"
+            style={{ transformOrigin: "24px 0" }}
             onPointerDown={onDown}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
@@ -218,7 +218,7 @@ export default function ThemeToggle() {
             title={`Trage ca să treci pe tema ${on ? "întunecată" : "luminoasă"}`}
           >
             {/* mânerul: o pară mică de lemn, ca la veioză; zona de apucat e mai mare decât desenul */}
-            <svg width="18" height="26" viewBox="0 0 14 20" aria-hidden>
+            <svg width="20" height="29" viewBox="0 0 14 20" aria-hidden>
               <path d="M7 1 C7 1 3 7 3 12 a4 4 0 0 0 8 0 C11 7 7 1 7 1Z" fill={on ? "#f5b301" : "var(--neon)"} stroke="currentColor" strokeWidth="1" />
             </svg>
           </button>

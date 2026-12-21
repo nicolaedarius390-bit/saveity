@@ -7,6 +7,7 @@ import type { Context } from "hono";
 import { pathToFileURL } from "node:url";
 import { accountRoutes, authErrors, authRoutes, orgRoutes, orgsRoutes, requireOrg, sameOrigin, type Env } from "./auth/routes.js";
 import { purgeExpired, requireRole } from "./auth/service.js";
+import { compactDb } from "./db.js";
 import { exportCatalogCsv, importCatalogCsv, mergeCatalog } from "./catalog.js";
 import { claimCsv, claimPdf, createClaims } from "./claims.js";
 import type { UploadMeta } from "./pipeline.js";
@@ -483,7 +484,11 @@ app.post("/reset", (c) => {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port = Number(process.env.PORT || 3001);
   serve({ fetch: app.fetch, port });
-  purgeExpired();
-  setInterval(purgeExpired, 3600_000).unref();
+  const hourly = () => {
+    purgeExpired();
+    compactDb();
+  };
+  hourly();
+  setInterval(hourly, 3600_000).unref();
   console.log(`Royalty Radar API pe http://localhost:${port}/api`);
 }
