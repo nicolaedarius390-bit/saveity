@@ -1,4 +1,4 @@
-# Royalty Radar / Saveity: predare (actualizat 22 dec 2026)
+# Royalty Radar / Saveity: predare (actualizat 27 dec 2026)
 
 Termen livrabil: **13 dec, ora 10:00**. După **ora 03:00 nu mai adăugăm funcții**. Planul complet e în `PLAN.md`.
 
@@ -15,7 +15,7 @@ Termen livrabil: **13 dec, ora 10:00**. După **ora 03:00 nu mai adăugăm func�
 - **Video promo** (pentru artiști și labeluri, fără nume de firme): pe Desktop, `Saveity-promo-sunet.mp4` (62 s, cu muzică și
   efecte generate din cod), `Saveity-promo.mp4` (fără sunet) și `Saveity-promo-coloana-sonora.wav`. E filmat din aplicație, pe o
   copie de test cu date demo și nume de artiști inventate. Scripturile (înregistrare prin Chrome/CDP, păianjenul, sinteza audio)
-  stau în folderul temporar al sesiunii Claude, nu în depozit.
+  sunt în `tools/promo-video/`; pașii de refacere, în `tools/promo-video/README.md`.
 - **De reparat în aplicație**: la o scanare foarte rapidă, animația cu țesutul siglei din crawler se poate opri la jumătate
   (redarea pornește înainte să se termine intro-ul; vezi `introDone` / `onIntroDone` în `Crawler.tsx`).
 - **Emailurile prin Gmail** (20 dec): codul e gata; `.env` local are `SMTP_HOST=smtp.gmail.com` și `SMTP_USER=saveity.app@gmail.com`.
